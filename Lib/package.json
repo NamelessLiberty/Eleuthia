@@ -1,0 +1,15 @@
+{
+  "name": "@NamelessLiberty/eleuthia-lib",
+  "version": "0.1.0",
+  "description": "Self hosted user management",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "peerDependencies": {
+    "elysia": ">=2.0.0-rc.0"
+  }
+}

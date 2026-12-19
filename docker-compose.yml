@@ -1,0 +1,12 @@
+services:
+  eleuthia:
+    container_name: eleuthia
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env.eleuthia
+    ports:
+      - "10005:10005"
+      - "11005:11005"
+    restart: unless-stopped
