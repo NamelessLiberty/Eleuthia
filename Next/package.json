@@ -8,13 +8,15 @@
     "start": "next start"
   },
   "dependencies": {
+    "@NamelessLiberty/eleuthia-lib": "workspace:*",
+    "@NamelessLiberty/hephaestus": "github:NamelessLiberty/Hephaestus",
+    "@elysia/eden": "^2.0.0-rc.2",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "@NamelessLiberty/hephaestus": "workspace:*"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/postcss": "4.2.2",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

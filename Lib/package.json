@@ -1,15 +1,54 @@
 {
   "name": "@NamelessLiberty/eleuthia-lib",
   "version": "0.1.0",
-  "description": "Self hosted user management",
+  "description": "Self hosted user management client & Elysia auth plugin",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/Lib/src/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "default": "./src/index.ts"
+      "types": "./dist/Lib/src/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/Lib/src/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./settings": {
+      "types": "./dist/Lib/src/settings.d.ts",
+      "default": "./dist/settings.js"
     }
   },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "bun build src/index.ts src/react.tsx src/settings.tsx --outdir dist --splitting --target bun --external elysia --external @elysia/eden --external @NamelessLiberty/hephaestus --external next --external react --external react-dom && bunx tsc -p tsconfig.build.json",
+    "check-types": "bunx tsc --noEmit"
+  },
   "peerDependencies": {
-    "elysia": ">=2.0.0-rc.0"
+    "@NamelessLiberty/hephaestus": "*",
+    "elysia": ">=2.0.0-rc.0",
+    "react": ">=19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@NamelessLiberty/hephaestus": {
+      "optional": true
+    },
+    "elysia": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4"
+  },
+  "dependencies": {
+    "@elysia/eden": "^2.0.0-rc.2",
+    "qrcode": "^1.5.4"
   }
 }

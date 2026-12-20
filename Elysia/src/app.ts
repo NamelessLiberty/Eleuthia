@@ -1,42 +1,38 @@
-import { Elysia, t } from "elysia";
-import { compress } from "@elysia/compress";
-import { cors } from "@elysia/cors";
-import { fromTypes, openapi } from "@elysia/openapi";
-import { serverTiming } from "@elysia/server-timing";
-import { elysiaLogger } from "@logtape/elysia";
-import { hmac, ip, rateLimit } from "elysia-nazli";
-import appConfig from "../../eleuthia.json";
-import { env } from "./env/env";
+import { Elysia } from "elysia"
+import { compress } from "@elysia/compress"
+import { fromTypes, openapi } from "@elysia/openapi"
+import { serverTiming } from "@elysia/server-timing"
+import {
+  corsPlugin,
+  DEFAULT_RATE_LIMIT_CONFIG,
+  dynamicRateLimitPlugin,
+  healthcheckPlugin,
+  httpLogger,
+  infoPlugin,
+} from "@NamelessLiberty/elysia"
+import appConfig from "../../eleuthia.json"
+import { LOGIN_RATE_LIMIT, REGISTER_RATE_LIMIT } from "./constants"
+import { env } from "./env/env"
+import { cleanupCronPlugin } from "./plugins/cleanup-cron"
+import { apiKeyRoutes } from "./routes/apikeys"
+import { appDiscoveryRoutes, startSelfAppHeartbeat } from "./routes/apps"
+import { authRoutes } from "./routes/auth"
+import { backupCodeRoutes } from "./routes/backup-codes"
+import { bookmarkRoutes } from "./routes/bookmarks"
+import { configManager, configRoutes } from "./routes/config"
+import { email2faRoutes } from "./routes/email-2fa"
+import { externalAuthRoutes } from "./routes/external"
+import { oauthRoutes } from "./routes/oauth"
+import { passkeyRoutes } from "./routes/passkeys"
+import { profileRoutes } from "./routes/profile"
+import { qcRoutes } from "./routes/qc"
+import { sessionRoutes } from "./routes/sessions"
+import { totpRoutes } from "./routes/totp"
+import { wellKnownRoutes } from "./routes/well-known"
 
 export const app = new Elysia({ name: "eleuthia-api" })
-  .use(cors())
-  .use(
-    elysiaLogger({
-      category: ["eleuthia", "http"],
-      format: (ctx, responseTime) => {
-        const status = Number(ctx.set.status ?? 200);
-        const color =
-          status >= 500
-            ? "\x1b[31m"
-            : status >= 400
-              ? "\x1b[33m"
-              : status >= 300
-                ? "\x1b[36m"
-                : "\x1b[32m";
-        return (
-          ctx.request.method +
-          " " +
-          ctx.path +
-          " " +
-          color +
-          status +
-          "\x1b[0m - " +
-          responseTime.toFixed(2) +
-          "ms"
-        );
-      },
-    }),
-  )
+  .use(corsPlugin())
+  .use(httpLogger(["eleuthia", "http"]))
   .use(
     openapi({
       provider: "scalar",
@@ -51,32 +47,59 @@ export const app = new Elysia({ name: "eleuthia-api" })
         },
       },
       references: fromTypes("src/index.ts"),
-    }),
+    })
   )
   .use(serverTiming())
   .use(compress())
   .use(
-    rateLimit({
-      algorithm: "gcra",
-      limit: 150,
-      window: "1m",
-      key: hmac("rl", ip(), {
-        secret: env.RATE_LIMIT_SECRET,
-      }),
-    }),
+    dynamicRateLimitPlugin({
+      secret: env.RATE_LIMIT_SECRET,
+      internalSecret: env.INTERNAL_SERVICE_SECRET,
+      getConfig: ({ path, method }) => {
+        if (method === "POST" && path === "/eleuthia/auth/register") return REGISTER_RATE_LIMIT
+        if (method === "POST" && path === "/eleuthia/auth/login") return LOGIN_RATE_LIMIT
+        return configManager.getCached()?.settings.rateLimit ?? DEFAULT_RATE_LIMIT_CONFIG
+      },
+    })
   )
-  .get(
-    "/health",
-    {
-      response: t.Object({
-        ok: t.Boolean(),
-        service: t.String(),
-      }),
-    },
-    () => ({
-      ok: true,
-      service: "eleuthia",
-    }),
-  );
+  .use(configRoutes)
+  .use(cleanupCronPlugin)
+  .use(healthcheckPlugin("eleuthia"))
+  .use(
+    infoPlugin({
+      name: appConfig.name,
+      description: appConfig.description,
+      gradient: appConfig.gradient,
+      logo: `${env.APP_URL}/logo.png`,
+    })
+  )
+  .use(wellKnownRoutes)
+  .group("/eleuthia", (group) =>
+    group
+      .use(appDiscoveryRoutes)
+      .use(authRoutes)
+      .use(sessionRoutes)
+      .use(apiKeyRoutes)
+      .use(totpRoutes)
+      .use(passkeyRoutes)
+      .use(profileRoutes)
+      .use(email2faRoutes)
+      .use(backupCodeRoutes)
+      .use(bookmarkRoutes)
+      .use(qcRoutes)
+      .use(externalAuthRoutes)
+      .use(oauthRoutes)
+  )
 
-export type App = typeof app;
+startSelfAppHeartbeat({
+  id: "eleuthia",
+  name: appConfig.name,
+  description: appConfig.description,
+  version: appConfig.version,
+  gradient: appConfig.gradient,
+  logo: `${env.APP_URL}/logo.png`,
+  url: env.APP_URL,
+  elysiaUrl: env.ELEUTHIA_URL,
+})
+
+export type App = typeof app

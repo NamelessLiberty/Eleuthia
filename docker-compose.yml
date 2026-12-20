@@ -6,6 +6,8 @@ services:
       dockerfile: Dockerfile
     env_file:
       - .env.eleuthia
+    volumes:
+      - ./eleuthia.json:/app/eleuthia.json
     ports:
       - "10005:10005"
       - "11005:11005"

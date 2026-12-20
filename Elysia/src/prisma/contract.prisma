@@ -1,0 +1,216 @@
+// use prisma-8
+
+model AppConfig {
+  id        String   @id @map("_id")
+  settings  Json?
+  updatedAt DateTime @onCreate(now())
+
+  @@map("config")
+}
+
+model User {
+  id                String    @id @map("_id")
+  username          String    @unique
+  email             String?   @unique
+  passwordHash      String
+  passwordChangedAt DateTime?
+  totpSecret        String?
+  totpEnabled       Boolean
+  emailMfaEnabled   Boolean
+  backupCodes       String[]
+  displayName       String?
+  pronouns          String?
+  status            String?
+  nameFont          String?
+  nameEffect        String?
+  aboutMe           String?
+  avatarUrl         String?
+  avatarFrame       String?
+  bannerUrl         String?
+  bannerFrame       String?
+  nameplate         String?
+  accentColor       String?
+  externalLinks     Json?
+  birthday          String?
+  country           String?
+  region            String?
+  timezone          String?
+  website           String?
+  createdAt         DateTime  @onCreate(now())
+  updatedAt         DateTime  @onCreate(now())
+
+  @@map("users")
+}
+
+model Session {
+  id               String   @id @map("_id")
+  userId           String
+  accessTokenHash  String   @unique
+  refreshTokenHash String   @unique
+  accessExpiresAt  DateTime
+  refreshExpiresAt DateTime?
+  userAgent        String?
+  lastIpAddress    String?
+  lastActiveAt     DateTime @onCreate(now())
+  createdAt        DateTime @onCreate(now())
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model ApiKey {
+  id         String    @id @map("_id")
+  userId     String
+  name       String
+  prefix     String
+  hash       String    @unique
+  disabled   Boolean?
+  expiresAt  DateTime?
+  lastUsedAt DateTime?
+  createdAt  DateTime  @onCreate(now())
+
+  @@index([userId])
+  @@map("api_keys")
+}
+
+model Passkey {
+  id           String   @id @map("_id")
+  userId       String
+  credentialId String   @unique
+  publicKey    String
+  counter      Int
+  transports   String[]
+  deviceType   String?
+  backedUp     Boolean
+  name         String
+  createdAt    DateTime @onCreate(now())
+
+  @@index([userId])
+  @@map("passkeys")
+}
+
+model OAuthAccount {
+  id                String    @id @map("_id")
+  userId            String
+  provider          String
+  providerAccountId String
+  accessToken       String?
+  refreshToken      String?
+  expiresAt         DateTime?
+  createdAt         DateTime  @onCreate(now())
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("oauth_accounts")
+}
+
+model OAuthClient {
+  id           String   @id @map("_id")
+  clientId     String   @unique
+  clientSecret String?
+  name         String
+  redirectUris String[]
+  grantTypes   String[]
+  isPublic     Boolean
+  ownerId      String?
+  createdAt    DateTime @onCreate(now())
+  updatedAt    DateTime @onCreate(now())
+
+  @@map("oauth_clients")
+}
+
+model OAuthAuthorizationCode {
+  id                  String   @id @map("_id")
+  codeHash            String   @unique
+  clientId            String
+  userId              String
+  redirectUri         String
+  codeChallenge       String?
+  codeChallengeMethod String?
+  nonce               String?
+  expiresAt           DateTime
+  createdAt           DateTime @onCreate(now())
+
+  @@index([clientId])
+  @@index([userId])
+  @@map("oauth_authorization_codes")
+}
+
+model OAuthAccessToken {
+  id        String   @id @map("_id")
+  tokenHash String   @unique
+  clientId  String
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @onCreate(now())
+
+  @@index([clientId])
+  @@index([userId])
+  @@map("oauth_access_tokens")
+}
+
+model OAuthRefreshToken {
+  id        String   @id @map("_id")
+  tokenHash String   @unique
+  clientId  String
+  userId    String
+  expiresAt DateTime
+  revoked   Boolean
+  createdAt DateTime @onCreate(now())
+
+  @@index([clientId])
+  @@index([userId])
+  @@map("oauth_refresh_tokens")
+}
+
+model OAuthConsent {
+  id        String   @id @map("_id")
+  userId    String
+  clientId  String
+  createdAt DateTime @onCreate(now())
+  updatedAt DateTime @onCreate(now())
+
+  @@unique([userId, clientId])
+  @@map("oauth_consents")
+}
+
+model QuickConnect {
+  id        String   @id @map("_id")
+  code      String   @unique
+  secret    String   @unique
+  userId    String?
+  approved  Boolean
+  expiresAt DateTime
+  createdAt DateTime @onCreate(now())
+
+  @@map("quick_connect")
+}
+
+model EmailMfaChallenge {
+  id        String   @id @map("_id")
+  userId    String
+  codeHash  String
+  expiresAt DateTime
+  createdAt DateTime @onCreate(now())
+
+  @@index([userId])
+  @@map("email_mfa_challenges")
+}
+
+model Bookmark {
+  id        String   @id @map("_id")
+  userId    String
+  title     String
+  url       String
+  icon      String?
+  color     String?
+  pinned    Boolean
+  appId     String?
+  group     String?
+  order     Int
+  createdAt DateTime @onCreate(now())
+  updatedAt DateTime @onCreate(now())
+
+  @@index([userId])
+  @@map("bookmarks")
+}
