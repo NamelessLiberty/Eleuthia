@@ -12,7 +12,9 @@ import {
   IconExternalLink,
   IconTrash,
   ScrollContainer,
+  SwipeActions,
   cn,
+  type SwipeAction,
 } from "@NamelessLiberty/hephaestus"
 import { AppSelector } from "./app-selector"
 import { useEleuthia } from "./eleuthia-provider"
@@ -29,7 +31,6 @@ export interface NotificationsPanelProps {
 
 const SWIPE_READ_THRESHOLD_PX = 52
 const SWIPE_DELETE_THRESHOLD_PX = 135
-const SWIPE_MAX_OFFSET_PX = 180
 
 function getGradientTextStyle(gradient?: string): React.CSSProperties | undefined {
   if (!gradient) return undefined
@@ -59,96 +60,44 @@ function SwipeableNotificationItem({
   onAction,
   onNavigate,
 }: SwipeableNotificationItemProps) {
-  const [offsetX, setOffsetX] = React.useState(0)
-  const [dragging, setDragging] = React.useState(false)
-  const startXRef = React.useRef<number | null>(null)
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLElement
-    if (target.closest("button, input, a, select")) return
-    startXRef.current = e.clientX
-    setDragging(true)
-    e.currentTarget.setPointerCapture(e.pointerId)
-  }
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (startXRef.current === null) return
-    const delta = e.clientX - startXRef.current
-    if (delta >= 0) {
-      setOffsetX(0)
-      return
-    }
-    setOffsetX(Math.max(-SWIPE_MAX_OFFSET_PX, delta))
-  }
-
-  const finishSwipe = () => {
-    if (startXRef.current === null) return
-    startXRef.current = null
-    setDragging(false)
-    const abs = Math.abs(offsetX)
-    if (abs >= SWIPE_DELETE_THRESHOLD_PX) {
-      setOffsetX(0)
-      void onDelete(item.id)
-      return
-    }
-    if (abs >= SWIPE_READ_THRESHOLD_PX && !item.read) {
-      setOffsetX(0)
-      void onRead(item.id)
-      return
-    }
-    setOffsetX(0)
-  }
-
-  const absOffset = Math.abs(offsetX)
-  const isDeleteIntent = absOffset >= SWIPE_DELETE_THRESHOLD_PX
-  const isReadIntent = absOffset >= SWIPE_READ_THRESHOLD_PX && !isDeleteIntent
   const appLogo = resolveBrowserUrl(app?.logo)
 
-  return (
-    <div className="relative overflow-hidden rounded-(--radius-md)">
-      {absOffset > 6 ? (
-        <div
-          className={cn(
-            "absolute inset-0 flex items-center justify-end gap-1.5 rounded-(--radius-md) px-4 text-xs font-medium transition-colors",
-            isDeleteIntent
-              ? "bg-(--color-negative-vibrant)/25 text-(--color-negative-vibrant)"
-              : isReadIntent
-                ? "bg-(--color-primary-vibrant)/20 text-(--color-primary-vibrant)"
-                : "bg-(--surface)/60 text-muted-foreground"
-          )}
-        >
-          {isDeleteIntent ? (
-            <>
-              <IconTrash className="size-4" />
-              <span>Delete</span>
-            </>
-          ) : (
-            <>
-              <IconCheck className="size-4" />
-              <span>{item.read ? "Release to delete" : "Mark read"}</span>
-            </>
-          )}
-        </div>
-      ) : null}
+  const rightActions = React.useMemo<SwipeAction[]>(() => {
+    const actions: SwipeAction[] = [
+      {
+        id: "delete",
+        label: "Delete",
+        icon: <IconTrash className="size-4" />,
+        tone: "destructive",
+        onAction: () => onDelete(item.id),
+      },
+    ]
+    if (!item.read) {
+      actions.unshift({
+        id: "read",
+        label: "Mark read",
+        icon: <IconCheck className="size-4" />,
+        tone: "primary",
+        onAction: () => onRead(item.id),
+      })
+    }
+    return actions
+  }, [item.id, item.read, onDelete, onRead])
 
-      <div
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={finishSwipe}
-        onPointerCancel={finishSwipe}
-        style={{
-          transform: `translateX(${offsetX}px)`,
-          transition: dragging ? "none" : "transform 180ms cubic-bezier(0.22, 1, 0.36, 1)",
-        }}
-        className="relative touch-pan-y select-none"
+  return (
+    <SwipeActions
+      releaseMode="stepped"
+      partialThreshold={SWIPE_READ_THRESHOLD_PX}
+      fullSwipeThreshold={SWIPE_DELETE_THRESHOLD_PX}
+      rightActions={rightActions}
+    >
+      <Alert
+        priority={item.priority}
+        className={cn(
+          "group items-start p-2.5 transition-opacity",
+          item.read && "border-border/50 opacity-50"
+        )}
       >
-        <Alert
-          priority={item.priority}
-          className={cn(
-            "group items-start p-2.5 transition-opacity",
-            item.read && "border-border/50 opacity-50"
-          )}
-        >
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <AlertHeader className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-1.5">
@@ -223,8 +172,7 @@ function SwipeableNotificationItem({
             ) : null}
           </div>
         </Alert>
-      </div>
-    </div>
+    </SwipeActions>
   )
 }
 
