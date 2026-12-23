@@ -7,13 +7,17 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  IconBell,
   IconKey,
   IconLink,
   IconLock,
   IconShield,
   IconUser,
 } from "@NamelessLiberty/hephaestus"
+import { EleuthiaAdminConnectionsSettings } from "./settings-admin"
 import { EleuthiaApiKeysSettings } from "./settings-apikeys"
+import { EleuthiaConnectionsSettings } from "./settings-connections"
+import { AppNotificationsSettings } from "./settings-notifications"
 import { EleuthiaProfileSettings } from "./settings-profile"
 import { EleuthiaSecuritySettings } from "./settings-security"
 import type { AppSettingsTab } from "./settings-types"
@@ -27,20 +31,6 @@ function EleuthiaPrivacySettings() {
       </CardHeader>
       <CardContent className="text-sm text-muted-foreground">
         Privacy settings will appear here.
-      </CardContent>
-    </Card>
-  )
-}
-
-function EleuthiaConnectionsSettings() {
-  return (
-    <Card effect="frost">
-      <CardHeader>
-        <CardTitle>Connections</CardTitle>
-        <CardDescription>Manage linked external accounts and OAuth connections.</CardDescription>
-      </CardHeader>
-      <CardContent className="text-sm text-muted-foreground">
-        Connections will appear here.
       </CardContent>
     </Card>
   )
@@ -89,6 +79,19 @@ export const settingsTabs: AppSettingsTab[] = [
     label: "Connections",
     icon: <IconLink className="size-4" />,
     component: EleuthiaConnectionsSettings,
+  },
+  {
+    id: "notifications",
+    label: "Notifications",
+    icon: <IconBell className="size-4" />,
+    component: () => <AppNotificationsSettings appId="eleuthia" appName="Eleuthia" />,
+  },
+  {
+    id: "admin-eleuthia",
+    label: "Admin Eleuthia",
+    icon: <IconShield className="size-4" />,
+    sections: [{ id: "connection-providers", label: "Connection Providers" }],
+    component: EleuthiaAdminConnectionsSettings,
   },
 ]
 

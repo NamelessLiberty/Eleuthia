@@ -2,9 +2,28 @@
 
 import * as React from "react"
 import { AlertBus, AlertBusProvider } from "@NamelessLiberty/hephaestus"
-import { EleuthiaProvider } from "./eleuthia-provider"
+import { EleuthiaProvider, useEleuthia } from "./eleuthia-provider"
 import type { AppSettingsLoader } from "./settings-types"
 import { createEleuthiaTreaty } from "./treaty"
+
+const LazyEleuthiaDevTools = React.lazy(() => import("./dev-tools").then((mod) => ({ default: mod.EleuthiaDevTools })))
+
+function DevToolsGate({ isDev }: { isDev?: boolean }) {
+  const { user, isLoading, refresh } = useEleuthia()
+  if (!isDev) return null
+  return (
+    <React.Suspense fallback={null}>
+      <LazyEleuthiaDevTools
+        appState={{
+          user,
+          authStatus: isLoading ? "loading" : user ? "authenticated" : "unauthenticated",
+          onRefreshSession: refresh,
+          onRefreshUser: refresh,
+        }}
+      />
+    </React.Suspense>
+  )
+}
 
 export interface RegisteredAppInfo {
   id: string
@@ -30,6 +49,7 @@ export interface AppProviderProps {
   apiBaseUrl?: string
   cacheTtlMs?: number
   settingsLoaders?: Record<string, AppSettingsLoader>
+  isDev?: boolean
 }
 
 const STORAGE_KEY = "eleuthia:apps:cache"
@@ -81,9 +101,10 @@ const AppContext = React.createContext<AppContextValue>({
   },
 })
 
-export function AppProvider({ children, apiBaseUrl = DEFAULT_API_BASE, cacheTtlMs = DEFAULT_CACHE_TTL_MS, settingsLoaders }: AppProviderProps) {
+export function AppProvider({ children, apiBaseUrl = DEFAULT_API_BASE, cacheTtlMs = DEFAULT_CACHE_TTL_MS, settingsLoaders, isDev = false }: AppProviderProps) {
   const base = apiBaseUrl.replace(/\/$/, "")
   const [apps, setApps] = React.useState<RegisteredAppInfo[]>([])
+  const [runtimeIsDev, setRuntimeIsDev] = React.useState<boolean>(false)
   const [isLoading, setIsLoading] = React.useState<boolean>(true)
   const [error, setError] = React.useState<string | null>(null)
 
@@ -94,6 +115,16 @@ export function AppProvider({ children, apiBaseUrl = DEFAULT_API_BASE, cacheTtlM
         if (cached) {
           setApps(cached)
           setIsLoading(false)
+          if (!isDev) {
+            void createEleuthiaTreaty(base)
+              .eleuthia.apps.get()
+              .then(({ data }) => {
+                if (data && "isDev" in data && Boolean((data as { isDev?: boolean }).isDev)) {
+                  setRuntimeIsDev(true)
+                }
+              })
+              .catch(() => {})
+          }
           return
         }
       }
@@ -107,6 +138,9 @@ export function AppProvider({ children, apiBaseUrl = DEFAULT_API_BASE, cacheTtlM
           throw new Error(`Failed to fetch apps (${treatyError.status})`)
         }
         const list = Array.isArray(data?.apps) ? data.apps : []
+        if (data && "isDev" in data) {
+          setRuntimeIsDev(Boolean((data as { isDev?: boolean }).isDev))
+        }
         writeCachedApps(list)
         setApps(list)
       } catch (err) {
@@ -149,6 +183,7 @@ export function AppProvider({ children, apiBaseUrl = DEFAULT_API_BASE, cacheTtlM
         <EleuthiaProvider apiBaseUrl={base}>
           {children}
           <AlertBus position="top-right" />
+          <DevToolsGate isDev={isDev || runtimeIsDev} />
         </EleuthiaProvider>
       </AlertBusProvider>
     </AppContext.Provider>
@@ -184,6 +219,21 @@ export {
   type EleuthiaProviderProps,
 } from "./eleuthia-provider"
 export { toSafeUser, type SafeUser, type SafeUserExternalLink } from "./safe-user"
+export { AppNotificationsSettings, type AppNotificationsSettingsProps } from "./settings-notifications"
+export {
+  deleteDevicePinRecord,
+  getDevicePinRecord,
+  saveDevicePinRecord,
+  unlockWithDevicePin,
+  unwrapPqePrivateKey,
+  type DevicePinRecord,
+} from "./pin-crypto"
+export type {
+  NotificationBlock,
+  NotificationPreferenceRecord,
+  NotificationPriority,
+  NotificationRecord,
+} from "./notifications-types"
 export { SettingsSheet, type SettingsSheetProps } from "./settings-sheet"
 export type { AppSettingsLoader, AppSettingsModule, AppSettingsTab } from "./settings-types"
 export { UserMenu, type UserMenuProps, type UserMenuUser } from "./user-menu"

@@ -35,8 +35,11 @@ model User {
   country           String?
   region            String?
   timezone          String?
-  website           String?
-  createdAt         DateTime  @onCreate(now())
+  website                String?
+  pqePublicKey           String?
+  pqeEncryptedPrivateKey String?
+  pqeKeyVersion          Int?
+  createdAt              DateTime  @onCreate(now())
   updatedAt         DateTime  @onCreate(now())
 
   @@map("users")
@@ -213,4 +216,86 @@ model Bookmark {
 
   @@index([userId])
   @@map("bookmarks")
+}
+
+model Notification {
+  id               String    @id @map("_id")
+  userId           String
+  appId            String
+  tag              String?
+  title            String
+  body             String?
+  icon             String?
+  image            String?
+  link             String?
+  priority         String
+  blocks           Json?
+  actionState      Json?
+  callbackAction   String?
+  callbackPath     String?
+  read             Boolean
+  readAt           DateTime?
+  expiresAt        DateTime?
+  createdAt        DateTime  @onCreate(now())
+  updatedAt        DateTime  @onCreate(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, appId, tag])
+  @@map("notifications")
+}
+
+model PushSubscription {
+  id        String   @id @map("_id")
+  userId    String
+  appId     String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @onCreate(now())
+  updatedAt DateTime @onCreate(now())
+
+  @@index([userId, appId])
+  @@map("push_subscriptions")
+}
+
+model NotificationPreference {
+  id           String    @id @map("_id")
+  userId       String
+  appId        String
+  inAppEnabled Boolean
+  toastEnabled Boolean
+  pushEnabled  Boolean
+  mutedUntil   DateTime?
+  updatedAt    DateTime  @onCreate(now())
+
+  @@unique([userId, appId])
+  @@map("notification_preferences")
+}
+
+model Connection {
+  id                  String    @id @map("_id")
+  userId              String
+  provider            String
+  label               String?
+  isDefault           Boolean
+  apiUrl              String?
+  credentialsEnc      String
+  visibility          String
+  showOnProfile       Boolean
+  syncProfile         Boolean
+  externalId          String?
+  externalUsername    String?
+  externalDisplayName String?
+  externalAvatarUrl   String?
+  externalUrl         String?
+  metadata            Json?
+  settings            Json?
+  lastSyncedAt        DateTime?
+  createdAt           DateTime  @onCreate(now())
+  updatedAt           DateTime  @onCreate(now())
+
+  @@index([userId])
+  @@index([userId, provider])
+  @@map("connections")
 }

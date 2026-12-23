@@ -3,11 +3,12 @@ WORKDIR /app
 
 COPY eleuthia.json ./
 COPY --from=shared-elysia . /packages/elysia
+COPY --from=shared-connections . /packages/connections
 COPY --from=eleuthia-lib . /packages/eleuthia-lib
 COPY Elysia/package.json ./Elysia/
 COPY Next/package.json ./Next/
 
-RUN --mount=type=cache,target=/root/.bun/install/cache apk add --no-cache git && bun -e "const p=await Bun.file('Elysia/package.json').json(); p.dependencies['@NamelessLiberty/elysia']='file:/packages/elysia'; await Bun.write('Elysia/package.json', JSON.stringify(p,null,2)); const n=await Bun.file('Next/package.json').json(); n.dependencies['@NamelessLiberty/eleuthia-lib']='file:/packages/eleuthia-lib'; await Bun.write('Next/package.json', JSON.stringify(n,null,2));" && bun install --cwd Elysia && bun install --cwd Next
+RUN --mount=type=cache,target=/root/.bun/install/cache apk add --no-cache git && bun -e "const p=await Bun.file('Elysia/package.json').json(); p.dependencies['@NamelessLiberty/elysia']='file:/packages/elysia'; p.dependencies['@NamelessLiberty/connections']='file:/packages/connections'; await Bun.write('Elysia/package.json', JSON.stringify(p,null,2)); const n=await Bun.file('Next/package.json').json(); n.dependencies['@NamelessLiberty/eleuthia-lib']='file:/packages/eleuthia-lib'; await Bun.write('Next/package.json', JSON.stringify(n,null,2));" && bun install --cwd Elysia && bun install --cwd Next
 
 COPY Elysia ./Elysia
 COPY Next ./Next

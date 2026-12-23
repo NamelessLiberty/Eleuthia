@@ -11,6 +11,7 @@ declare global {
       ELEUTHIA_URL: string;
       ENCRYPTION_KEY: string;
       INTERNAL_SERVICE_SECRET: string;
+      MAL_CODE_CHALLENGE: string;
       MONGO_DB: string;
       MONGO_HOST: string;
       MONGO_PASS: string;
@@ -29,6 +30,9 @@ declare global {
       S3_REGION: string;
       S3_SECRET_KEY: string;
       S3_URL: string;
+      VAPID_PRIVATE_KEY: string;
+      VAPID_PUBLIC_KEY: string;
+      VAPID_SUBJECT: string;
     }
   }
 }

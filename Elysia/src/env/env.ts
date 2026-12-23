@@ -16,6 +16,7 @@ export const env = {
   ELEUTHIA_URL: requireEnv("ELEUTHIA_URL"),
   ENCRYPTION_KEY: requireEnv("ENCRYPTION_KEY"),
   INTERNAL_SERVICE_SECRET: requireEnv("INTERNAL_SERVICE_SECRET"),
+  MAL_CODE_CHALLENGE: requireEnv("MAL_CODE_CHALLENGE"),
   MONGO_DB: requireEnv("MONGO_DB"),
   MONGO_HOST: requireEnv("MONGO_HOST"),
   MONGO_PASS: requireEnv("MONGO_PASS"),
@@ -34,4 +35,7 @@ export const env = {
   S3_REGION: requireEnv("S3_REGION"),
   S3_SECRET_KEY: requireEnv("S3_SECRET_KEY"),
   S3_URL: requireEnv("S3_URL"),
+  VAPID_PRIVATE_KEY: requireEnv("VAPID_PRIVATE_KEY"),
+  VAPID_PUBLIC_KEY: requireEnv("VAPID_PUBLIC_KEY"),
+  VAPID_SUBJECT: requireEnv("VAPID_SUBJECT"),
 } as const;

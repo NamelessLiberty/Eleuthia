@@ -15,6 +15,7 @@ import { cache } from "../../utils/cache"
 import {
   decryptSecret,
   generateHexId,
+  generatePqeKeysFromPassword,
   generatePrefixedToken,
   hashPassword,
   sha256Hex,
@@ -22,6 +23,7 @@ import {
   verifyTotpCode,
 } from "../../utils/crypto"
 import { configManager } from "../config"
+import { sendOrUpsertNotification } from "../notifications/service"
 import type { LoginBody, RegisterBody } from "./model"
 
 export interface IssuedSessionResult {
@@ -133,6 +135,7 @@ export async function registerUser(
   }
 
   const passwordHash = await hashPassword(body.password)
+  const pqeKeys = generatePqeKeysFromPassword(body.password)
   const created = await db.orm.users.create({
     id: generateHexId(),
     username: body.username,
@@ -143,6 +146,9 @@ export async function registerUser(
     totpEnabled: false,
     emailMfaEnabled: false,
     backupCodes: [],
+    pqePublicKey: pqeKeys.pqePublicKey,
+    pqeEncryptedPrivateKey: pqeKeys.pqeEncryptedPrivateKey,
+    pqeKeyVersion: pqeKeys.pqeKeyVersion,
   })
 
   const issued = await issueSessionForUser(created, meta)
@@ -194,6 +200,22 @@ export async function loginUser(
     }
   }
 
+  if (!user.pqePublicKey || !user.pqeEncryptedPrivateKey) {
+    const pqeKeys = generatePqeKeysFromPassword(body.password)
+    await db.orm.users.where({ id: user.id }).updateFirst({
+      pqePublicKey: pqeKeys.pqePublicKey,
+      pqeEncryptedPrivateKey: pqeKeys.pqeEncryptedPrivateKey,
+      pqeKeyVersion: pqeKeys.pqeKeyVersion,
+      updatedAt: new Date(),
+    })
+    void sendOrUpsertNotification({
+      userId: user.id,
+      appId: "eleuthia",
+      priority: "low",
+      title: "Encryption keys created",
+    }).catch(() => {})
+  }
+
   const issued = await issueSessionForUser(user, meta)
   return { ok: true, data: issued }
 }
@@ -220,6 +242,22 @@ export async function refreshSession(
 
   await cache.del(`${CACHE_PREFIX_SESSION}${existing.accessTokenHash}`)
   await db.orm.sessions.where({ id: existing.id }).deleteFirst()
+
+  if (!user.pqePublicKey || !user.pqeEncryptedPrivateKey) {
+    const pqeKeys = generatePqeKeysFromPassword(body.password)
+    await db.orm.users.where({ id: user.id }).updateFirst({
+      pqePublicKey: pqeKeys.pqePublicKey,
+      pqeEncryptedPrivateKey: pqeKeys.pqeEncryptedPrivateKey,
+      pqeKeyVersion: pqeKeys.pqeKeyVersion,
+      updatedAt: new Date(),
+    })
+    void sendOrUpsertNotification({
+      userId: user.id,
+      appId: "eleuthia",
+      priority: "low",
+      title: "Encryption keys created",
+    }).catch(() => {})
+  }
 
   const issued = await issueSessionForUser(user, meta)
   return { ok: true, data: issued }

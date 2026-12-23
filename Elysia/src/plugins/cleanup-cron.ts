@@ -3,6 +3,7 @@ import { cron, Patterns } from "@elysia/cron"
 import { getLogger } from "@logtape/logtape"
 import { CACHE_PREFIX_SESSION } from "../constants"
 import { db } from "../prisma/db"
+import { runMonthlyConnectionSync } from "../routes/connections/service"
 import { cache } from "../utils/cache"
 
 const logger = getLogger(["eleuthia", "cron"])
@@ -58,12 +59,21 @@ export async function runEleuthiaCleanup(): Promise<void> {
     }
   }
 
+  const notifications = await db.orm.notifications.all()
+  for (const n of notifications) {
+    if ((n.expiresAt && n.expiresAt.getTime() <= nowMs) || !validUserIds.has(n.userId)) {
+      await db.orm.notifications.where({ id: n.id }).deleteFirst()
+    }
+  }
+
   if (removedSessions > 0 || removedQuickConnects > 0) {
     logger.info("Cleanup finished: removed {sessions} sessions and {qcs} quick connects", {
       sessions: removedSessions,
       qcs: removedQuickConnects,
     })
   }
+
+  await runMonthlyConnectionSync()
 }
 
 export const cleanupCronPlugin: Elysia = new Elysia({ name: "eleuthia-cleanup-cron" }).use(

@@ -42,6 +42,7 @@ import {
   resolveColorValue,
   toast,
 } from "@NamelessLiberty/hephaestus"
+import { AppSelector } from "./app-selector"
 import { resolveBrowserUrl, useApps } from "./react"
 import type { RegisteredAppInfo } from "./react"
 import { createEleuthiaTreaty } from "./treaty"
@@ -582,46 +583,7 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <Dropdown>
-                  <DropdownTrigger variant="outline" size="s" className="h-8 w-full justify-between rounded-xl px-2.5 text-xs font-normal">
-                    <span className="flex min-w-0 items-center gap-1.5">
-                      {bmAppId && apps.find((a) => a.id === bmAppId) ? (
-                        <>
-                          <Avatar size="xs" className="size-3.5 rounded-(--radius-xs)">
-                            <AvatarImage src={resolveBrowserUrl(apps.find((a) => a.id === bmAppId)?.logo) ?? "/logo.png"} alt={bmAppId} />
-                            <AvatarFallback className="text-[8px] font-bold">{(bmAppId[0] ?? "N").toUpperCase()}</AvatarFallback>
-                          </Avatar>
-                          <span className="truncate">{apps.find((a) => a.id === bmAppId)?.name}</span>
-                        </>
-                      ) : (
-                        <span className="truncate text-muted-foreground">No app</span>
-                      )}
-                    </span>
-                  </DropdownTrigger>
-                  <DropdownContent side="bottom" align="start" offset={4} className="z-[90]! min-w-44 rounded-2xl p-1.5">
-                    <DropdownItem onClick={() => setBmAppId("")} className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs">
-                      <span className="text-muted-foreground">No app</span>
-                      {!bmAppId ? <IconCheck className="size-3.5 text-(--color-primary-vibrant)" /> : null}
-                    </DropdownItem>
-                    <DropdownSeparator />
-                    {apps.map((app) => (
-                      <DropdownItem
-                        key={app.id}
-                        onClick={() => setBmAppId(app.id)}
-                        className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", bmAppId === app.id && "font-semibold text-(--color-primary-vibrant)")}
-                      >
-                        <span className="flex items-center gap-2">
-                          <Avatar size="xs" className="size-3.5 rounded-(--radius-xs)">
-                            <AvatarImage src={resolveBrowserUrl(app.logo) ?? "/logo.png"} alt={app.name} />
-                            <AvatarFallback className="text-[8px] font-bold">{(app.name[0] ?? "N").toUpperCase()}</AvatarFallback>
-                          </Avatar>
-                          <span>{app.name}</span>
-                        </span>
-                        {bmAppId === app.id ? <IconCheck className="size-3.5" /> : null}
-                      </DropdownItem>
-                    ))}
-                  </DropdownContent>
-                </Dropdown>
+                <AppSelector value={bmAppId} onChange={setBmAppId} emptyLabel="No app" triggerClassName="w-full" />
 
                 <Dropdown>
                   <DropdownTrigger variant="outline" size="s" className="h-8 w-full justify-between rounded-xl px-2.5 text-xs font-normal">

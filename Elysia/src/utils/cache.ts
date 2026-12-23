@@ -9,6 +9,7 @@ interface MemoryEntry {
 class EleuthiaCache {
   private redis: RedisClient | null = null
   private memory = new Map<string, MemoryEntry>()
+  private memorySets = new Map<string, Set<string>>()
 
   init(redisUrl?: string): void {
     if (!redisUrl) {
@@ -53,10 +54,40 @@ class EleuthiaCache {
       return
     }
     this.memory.delete(key)
+    this.memorySets.delete(key)
+  }
+
+  async sadd(key: string, member: string): Promise<void> {
+    if (this.redis) {
+      await this.redis.sadd(key, member)
+      return
+    }
+    let set = this.memorySets.get(key)
+    if (!set) {
+      set = new Set()
+      this.memorySets.set(key, set)
+    }
+    set.add(member)
+  }
+
+  async srem(key: string, member: string): Promise<void> {
+    if (this.redis) {
+      await this.redis.srem(key, member)
+      return
+    }
+    this.memorySets.get(key)?.delete(member)
+  }
+
+  async smembers(key: string): Promise<string[]> {
+    if (this.redis) {
+      return await this.redis.smembers(key)
+    }
+    return Array.from(this.memorySets.get(key) ?? [])
   }
 
   clearMemory(): void {
     this.memory.clear()
+    this.memorySets.clear()
   }
 }
 

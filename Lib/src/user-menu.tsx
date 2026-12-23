@@ -50,6 +50,7 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import type { SidebarPosition } from "@NamelessLiberty/hephaestus"
 import { useEleuthia } from "./eleuthia-provider"
+import { NotificationsPanel } from "./notifications-tab"
 import { resolveBrowserUrl, useApps } from "./react"
 import type { SafeUser } from "./safe-user"
 import { SettingsSheet } from "./settings-sheet"
@@ -118,7 +119,7 @@ function PositionIcon({ pos }: { pos: SidebarPosition }) {
 export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", settingsHref: _settingsHref = "/settings", className }: UserMenuProps = {}) {
   const api = React.useMemo(() => createEleuthiaTreaty(apiBaseUrl), [apiBaseUrl])
   const { apps } = useApps()
-  const { user, isLoading, setUser } = useEleuthia()
+  const { user, isLoading, setUser, unreadCount } = useEleuthia()
   const [menuOpen, setMenuOpen] = React.useState(false)
   const [settingsOpen, setSettingsOpen] = React.useState(false)
   const [activeTab, setActiveTab] = React.useState("bookmarks")
@@ -198,7 +199,7 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
         ) : null}
         <div className={cn("relative z-10 flex h-full w-full items-center gap-2.5 px-2.5 text-start", isCollapsed && "justify-center px-0")}>
           <div className="relative shrink-0">
-            <Avatar size="s" className="size-8 rounded-xl">
+            <Avatar size="s" className="size-8">
               {avatarSrc ? <AvatarImage src={avatarSrc} alt={displayName} /> : null}
               <AvatarFallback className="text-xs font-bold">{initial}</AvatarFallback>
             </Avatar>
@@ -233,7 +234,7 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
           <div className="flex shrink-0 items-center justify-between gap-2 rounded-2xl border border-(--border) bg-(--surface)/50 px-3 py-2 shadow-xs">
             <div className="flex min-w-0 max-w-[220px] flex-1 items-center gap-2">
               <div className="relative shrink-0">
-                <Avatar size="s" className="size-8 rounded-xl">
+                <Avatar size="s" className="size-8">
                   {avatarSrc ? <AvatarImage src={avatarSrc} alt={displayName} /> : null}
                   <AvatarFallback className="text-xs font-bold">{initial}</AvatarFallback>
                 </Avatar>
@@ -264,6 +265,11 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
                   <TooltipTrigger>
                     <TabsTrigger value="notifications" className={TAB_TRIGGER_CLASS} aria-label="Notifications">
                       <IconBell className="size-4" />
+                      {unreadCount > 0 ? (
+                        <span className="absolute -right-0.5 -top-0.5 flex size-3.5 items-center justify-center rounded-full bg-(--color-primary-vibrant) text-[9px] font-bold text-white">
+                          {unreadCount > 9 ? "9+" : unreadCount}
+                        </span>
+                      ) : null}
                     </TabsTrigger>
                   </TooltipTrigger>
                   <TooltipContent>Notifications</TooltipContent>
@@ -422,10 +428,7 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
           </TabsContent>
 
           <TabsContent value="notifications" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
-            <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-(--border) bg-(--surface)/50 p-6 text-muted-foreground">
-              <IconBell className="size-6 opacity-60" />
-              <p className="text-xs font-medium">No notifications found</p>
-            </div>
+            <NotificationsPanel apiBaseUrl={apiBaseUrl} onNavigate={() => setMenuOpen(false)} />
           </TabsContent>
 
           <TabsContent value="friends" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">

@@ -4,6 +4,7 @@ import * as React from "react"
 import {
   AppSidebarNavigationContext,
   Button,
+  IconBell,
   IconExternalLink,
   IconSettings,
   Sheet,
@@ -16,6 +17,7 @@ import {
 import type { AppSidebarConfig, AppSidebarSection } from "@NamelessLiberty/hephaestus"
 import { resolveBrowserUrl, useApps } from "./react"
 import type { RegisteredAppInfo } from "./react"
+import { AppNotificationsSettings } from "./settings-notifications"
 import type { AppSettingsTab } from "./settings-types"
 
 export interface SettingsSheetProps {
@@ -149,7 +151,8 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
     for (const app of orderedApps) {
       const appKey = app.id.toLowerCase()
       const tabs = loadedTabsByApp[appKey] ?? []
-      const items =
+      const hasNotificationsTab = tabs.some((t) => t.id === "notifications")
+      const baseItems =
         tabs.length > 0
           ? tabs.map((tab) => {
               const key = `${appKey}:${tab.id}`
@@ -186,6 +189,20 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                 onClick: () => setActiveTabKey(`${appKey}:general`),
               },
             ]
+
+      const items = hasNotificationsTab
+        ? baseItems
+        : [
+            ...baseItems,
+            {
+              dataKey: `${appKey}:notifications`,
+              label: "Notifications",
+              icon: <IconBell className="size-4" />,
+              preventRedirect: true,
+              isActive: activeTabKey === `${appKey}:notifications`,
+              onClick: () => setActiveTabKey(`${appKey}:notifications`),
+            },
+          ]
 
       sections.push({
         dataKey: `settings-${appKey}`,
@@ -269,6 +286,8 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
             <div className="flex h-32 items-center justify-center">
               <Spinner />
             </div>
+          ) : selectedApp && selectedTabId === "notifications" && !ActiveComponent ? (
+            <AppNotificationsSettings appId={selectedApp.id.toLowerCase()} appName={selectedApp.name} />
           ) : ActiveComponent ? (
             <React.Suspense
               fallback={

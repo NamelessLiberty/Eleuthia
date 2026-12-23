@@ -1,4 +1,5 @@
 import { Elysia } from "elysia"
+import { websocket } from "elysia/websocket"
 import { compress } from "@elysia/compress"
 import { fromTypes, openapi } from "@elysia/openapi"
 import { serverTiming } from "@elysia/server-timing"
@@ -20,8 +21,11 @@ import { authRoutes } from "./routes/auth"
 import { backupCodeRoutes } from "./routes/backup-codes"
 import { bookmarkRoutes } from "./routes/bookmarks"
 import { configManager, configRoutes } from "./routes/config"
+import { connectionRoutes } from "./routes/connections"
 import { email2faRoutes } from "./routes/email-2fa"
+import { encryptionRoutes } from "./routes/encryption"
 import { externalAuthRoutes } from "./routes/external"
+import { notificationRoutes } from "./routes/notifications"
 import { oauthRoutes } from "./routes/oauth"
 import { passkeyRoutes } from "./routes/passkeys"
 import { profileRoutes } from "./routes/profile"
@@ -31,6 +35,7 @@ import { totpRoutes } from "./routes/totp"
 import { wellKnownRoutes } from "./routes/well-known"
 
 export const app = new Elysia({ name: "eleuthia-api" })
+  .use(websocket())
   .use(corsPlugin())
   .use(httpLogger(["eleuthia", "http"]))
   .use(
@@ -88,6 +93,9 @@ export const app = new Elysia({ name: "eleuthia-api" })
       .use(bookmarkRoutes)
       .use(qcRoutes)
       .use(externalAuthRoutes)
+      .use(encryptionRoutes)
+      .use(connectionRoutes)
+      .use(notificationRoutes)
       .use(oauthRoutes)
   )
 

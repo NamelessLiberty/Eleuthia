@@ -4,6 +4,8 @@
     "noEmit": false,
     "declaration": true,
     "emitDeclarationOnly": true,
+    "rootDir": "..",
+    "declarationDir": "dist",
     "outDir": "dist"
   },
   "include": ["src"]

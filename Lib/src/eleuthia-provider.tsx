@@ -1,6 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { useAlertBus } from "@NamelessLiberty/hephaestus"
+import { NotificationBlocksRenderer } from "./notifications-blocks"
+import type { NotificationPriority, NotificationRecord, NotificationStreamEvent } from "./notifications-types"
 import { toSafeUser } from "./safe-user"
 import type { SafeUser } from "./safe-user"
 import { createEleuthiaTreaty } from "./treaty"
@@ -11,6 +14,13 @@ export interface EleuthiaContextValue {
   isLoading: boolean
   refresh: () => Promise<void>
   setUser: React.Dispatch<React.SetStateAction<SafeUser | null>>
+  notifications: NotificationRecord[]
+  unreadCount: number
+  refreshNotifications: () => Promise<void>
+  markNotificationRead: (id: string) => Promise<void>
+  markAllNotificationsRead: (appId?: string) => Promise<void>
+  deleteNotification: (id: string) => Promise<void>
+  triggerNotificationAction: (notificationId: string, actionId: string, payload?: Record<string, unknown>) => Promise<void>
 }
 
 export interface EleuthiaProviderProps {
@@ -20,13 +30,29 @@ export interface EleuthiaProviderProps {
 
 const DEFAULT_API_BASE = "/elysia"
 
+const PRIORITY_ALERT_DURATION_MS: Record<NotificationPriority, number> = {
+  none: 4_500,
+  low: 5_000,
+  medium: 7_000,
+  high: 10_000,
+  ultra: 0,
+}
+
 const EleuthiaContext = React.createContext<EleuthiaContextValue | null>(null)
 
 export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE }: EleuthiaProviderProps) {
   const parent = React.useContext(EleuthiaContext)
-  const api = React.useMemo(() => createEleuthiaTreaty(apiBaseUrl), [apiBaseUrl])
+  const base = apiBaseUrl.replace(/\/$/, "")
+  const api = React.useMemo(() => createEleuthiaTreaty(base), [base])
+  const { addAlert } = useAlertBus()
   const [user, setUser] = React.useState<SafeUser | null>(null)
   const [isLoading, setIsLoading] = React.useState<boolean>(!parent)
+  const [notifications, setNotifications] = React.useState<NotificationRecord[]>([])
+  const [unreadCount, setUnreadCount] = React.useState<number>(0)
+  const wsRef = React.useRef<WebSocket | null>(null)
+  const addAlertRef = React.useRef(addAlert)
+  const triggerActionRef = React.useRef<((id: string, actionId: string, payload?: Record<string, unknown>) => Promise<void>) | null>(null)
+  addAlertRef.current = addAlert
 
   const refresh = React.useCallback(async () => {
     if (parent) {
@@ -57,6 +83,99 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE }: El
     }
   }, [api, parent])
 
+  const sendWs = React.useCallback((payload: Record<string, unknown>): boolean => {
+    const ws = wsRef.current
+    if (!ws || ws.readyState !== WebSocket.OPEN) return false
+    ws.send(JSON.stringify(payload))
+    return true
+  }, [])
+
+  const refreshNotifications = React.useCallback(async () => {
+    if (parent) {
+      await parent.refreshNotifications()
+      return
+    }
+    sendWs({ type: "sync" })
+  }, [parent, sendWs])
+
+  const triggerNotificationAction = React.useCallback(
+    async (notificationId: string, actionId: string, payload?: Record<string, unknown>) => {
+      if (parent) {
+        await parent.triggerNotificationAction(notificationId, actionId, payload)
+        return
+      }
+      sendWs({ type: "action", notificationId, actionId, payload: payload ?? {} })
+    },
+    [parent, sendWs]
+  )
+  triggerActionRef.current = triggerNotificationAction
+
+  const markNotificationRead = React.useCallback(
+    async (id: string) => {
+      if (parent) {
+        await parent.markNotificationRead(id)
+        return
+      }
+      sendWs({ type: "read", notificationId: id })
+      setNotifications((prev) => {
+        const next = prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+        setUnreadCount(next.filter((n) => !n.read).length)
+        return next
+      })
+      addAlertRef.current({
+        priority: "low",
+        duration: 3_000,
+        header: "Notification marked as read",
+      })
+    },
+    [parent, sendWs]
+  )
+  triggerActionRef.current = triggerNotificationAction
+
+  const markAllNotificationsRead = React.useCallback(
+    async (appId?: string) => {
+      if (parent) {
+        await parent.markAllNotificationsRead(appId)
+        return
+      }
+      sendWs({ type: "read_all", ...(appId ? { appId } : {}) })
+      setNotifications((prev) => {
+        const next = prev.map((n) => (!appId || n.appId === appId ? { ...n, read: true } : n))
+        setUnreadCount(next.filter((n) => !n.read).length)
+        return next
+      })
+      addAlertRef.current({
+        priority: "low",
+        duration: 3_000,
+        header: "All notifications marked as read",
+      })
+    },
+    [parent, sendWs]
+  )
+  triggerActionRef.current = triggerNotificationAction
+
+  const deleteNotification = React.useCallback(
+    async (id: string) => {
+      if (parent) {
+        await parent.deleteNotification(id)
+        return
+      }
+      sendWs({ type: "delete", notificationId: id })
+      setNotifications((prev) => {
+        const next = prev.filter((n) => n.id !== id)
+        setUnreadCount(next.filter((n) => !n.read).length)
+        return next
+      })
+      addAlertRef.current({
+        priority: "low",
+        duration: 3_000,
+        header: "Notification deleted",
+      })
+    },
+    [parent, sendWs]
+  )
+  triggerActionRef.current = triggerNotificationAction
+
   React.useEffect(() => {
     if (parent) return
     void refresh()
@@ -67,6 +186,159 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE }: El
     return () => window.removeEventListener("eleuthia:profile-updated", onUpdated)
   }, [parent, refresh])
 
+  const userId = user?.id ?? null
+
+  React.useEffect(() => {
+    if (parent || !userId) {
+      if (!parent) {
+        wsRef.current?.close()
+        wsRef.current = null
+        setNotifications([])
+        setUnreadCount(0)
+      }
+      return
+    }
+
+    let disposed = false
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+    let pingTimer: ReturnType<typeof setInterval> | null = null
+    let attempt = 0
+
+    const resolveWsUrl = () => {
+      const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:"
+      if (window.location.protocol === "http:") {
+        return `${wsProtocol}//${window.location.hostname}:11005/eleuthia/notifications/ws`
+      }
+      return `${wsProtocol}//${window.location.host}${base}/eleuthia/notifications/ws`
+    }
+
+    const connect = async () => {
+      if (disposed) return
+      let ticket: string | null = null
+      try {
+        const res = await fetch(`${base}/eleuthia/notifications/ws-ticket`, { credentials: "include" })
+        if (res.ok) {
+          const data = (await res.json()) as { ticket?: string }
+          ticket = data.ticket ?? null
+        }
+      } catch {
+        // Retry below
+      }
+      if (disposed) return
+      if (!ticket) {
+        const delayMs = Math.min(30_000, 2_000 * Math.pow(2, attempt))
+        attempt++
+        reconnectTimer = setTimeout(() => void connect(), delayMs)
+        return
+      }
+
+      const ws = new WebSocket(resolveWsUrl())
+      wsRef.current = ws
+
+      ws.onopen = () => {
+        attempt = 0
+        ws.send(JSON.stringify({ type: "auth", ticket }))
+        if (pingTimer) clearInterval(pingTimer)
+        pingTimer = setInterval(() => {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: "ping" }))
+          }
+        }, 25_000)
+      }
+
+      ws.onmessage = (event) => {
+        try {
+          const parsed = JSON.parse(String(event.data)) as NotificationStreamEvent
+          if (parsed.type === "sync" && Array.isArray(parsed.notifications)) {
+            setNotifications(parsed.notifications)
+            setUnreadCount(
+              typeof parsed.unreadCount === "number" ? parsed.unreadCount : parsed.notifications.filter((n) => !n.read).length
+            )
+            return
+          }
+
+          if ((parsed.type === "created" || parsed.type === "updated") && parsed.notification) {
+            const resolved = parsed.notification
+            setNotifications((prev) => {
+              const without = prev.filter((n) => n.id !== resolved.id)
+              const next = [resolved, ...without]
+              setUnreadCount(next.filter((n) => !n.read).length)
+              return next
+            })
+
+            const alertId = resolved.tag ? `notif:${resolved.appId}:${resolved.tag}` : `notif:${resolved.id}`
+            addAlertRef.current({
+              id: alertId,
+              priority: resolved.priority,
+              duration: PRIORITY_ALERT_DURATION_MS[resolved.priority],
+              header: `${resolved.appId.toUpperCase()} · ${resolved.title}`,
+              body: resolved.body ?? undefined,
+              controls:
+                resolved.blocks && resolved.blocks.length > 0 ? (
+                  <NotificationBlocksRenderer
+                    blocks={resolved.blocks}
+                    actionState={resolved.actionState}
+                    onAction={(actionId, payload) =>
+                      triggerActionRef.current
+                        ? triggerActionRef.current(resolved.id, actionId, payload)
+                        : Promise.resolve()
+                    }
+                  />
+                ) : undefined,
+            })
+          } else if (parsed.type === "read" && parsed.notificationId) {
+            setNotifications((prev) => {
+              const next = prev.map((n) => (n.id === parsed.notificationId ? { ...n, read: true } : n))
+              setUnreadCount(next.filter((n) => !n.read).length)
+              return next
+            })
+          } else if (parsed.type === "read_all") {
+            setNotifications((prev) => {
+              const next = prev.map((n) => (!parsed.appId || n.appId === parsed.appId ? { ...n, read: true } : n))
+              setUnreadCount(next.filter((n) => !n.read).length)
+              return next
+            })
+          } else if (parsed.type === "deleted" && parsed.notificationId) {
+            setNotifications((prev) => {
+              const next = prev.filter((n) => n.id !== parsed.notificationId)
+              setUnreadCount(next.filter((n) => !n.read).length)
+              return next
+            })
+          } else if (parsed.type === "action_state" && parsed.notificationId && parsed.actionState) {
+            setNotifications((prev) =>
+              prev.map((n) => (n.id === parsed.notificationId ? { ...n, actionState: parsed.actionState ?? null, read: true } : n))
+            )
+          }
+        } catch {
+          // Ignore malformed WS payload
+        }
+      }
+
+      ws.onclose = (ev) => {
+        if (pingTimer) {
+          clearInterval(pingTimer)
+          pingTimer = null
+        }
+        if (wsRef.current === ws) wsRef.current = null
+        if (!disposed && ev.code !== 1008) {
+          const delayMs = Math.min(30_000, 2_000 * Math.pow(2, attempt))
+          attempt++
+          reconnectTimer = setTimeout(() => void connect(), delayMs)
+        }
+      }
+    }
+
+    void connect()
+
+    return () => {
+      disposed = true
+      if (reconnectTimer) clearTimeout(reconnectTimer)
+      if (pingTimer) clearInterval(pingTimer)
+      wsRef.current?.close()
+      wsRef.current = null
+    }
+  }, [base, parent, userId])
+
   const value = React.useMemo<EleuthiaContextValue>(
     () => ({
       user,
@@ -74,8 +346,26 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE }: El
       isLoading,
       refresh,
       setUser,
+      notifications,
+      unreadCount,
+      refreshNotifications,
+      markNotificationRead,
+      markAllNotificationsRead,
+      deleteNotification,
+      triggerNotificationAction,
     }),
-    [user, isLoading, refresh]
+    [
+      user,
+      isLoading,
+      refresh,
+      notifications,
+      unreadCount,
+      refreshNotifications,
+      markNotificationRead,
+      markAllNotificationsRead,
+      deleteNotification,
+      triggerNotificationAction,
+    ]
   )
 
   if (parent) {
@@ -98,6 +388,13 @@ export function useEleuthia(): EleuthiaContextValue {
       setUser: () => {
         // No-op outside EleuthiaProvider
       },
+      notifications: [],
+      unreadCount: 0,
+      refreshNotifications: async () => {},
+      markNotificationRead: async () => {},
+      markAllNotificationsRead: async () => {},
+      deleteNotification: async () => {},
+      triggerNotificationAction: async () => {},
     }
   }
   return ctx
