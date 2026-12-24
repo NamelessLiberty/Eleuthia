@@ -14,8 +14,9 @@ import {
   useScrollSpy,
   useSidebar,
 } from "@NamelessLiberty/hephaestus"
+import { useEleuthiaI18n } from "./i18n"
 import type { AppSidebarConfig, AppSidebarSection } from "@NamelessLiberty/hephaestus"
-import { resolveBrowserUrl, useApps } from "./react"
+import { resolveBrowserUrl, useApps, useEleuthia } from "./react"
 import type { RegisteredAppInfo } from "./react"
 import { AppNotificationsSettings } from "./settings-notifications"
 import type { AppSettingsTab } from "./settings-types"
@@ -30,7 +31,7 @@ const SHEET_SIZE_PERCENT = "50%"
 function RemoteAppSettingsFallback({ app }: { app: RegisteredAppInfo }) {
   const url = resolveBrowserUrl(app.url)
   return (
-    <div className="flex flex-col items-start gap-3 rounded-2xl border border-(--border) bg-(--surface)/50 p-4">
+    <div className="flex flex-col items-start gap-3 rounded-2xl border border-border bg-surface/50 p-4">
       <div className="text-sm font-medium">{app.name}</div>
       <p className="text-xs text-muted-foreground">
         {app.description ?? `Open ${app.name} to configure its settings.`}
@@ -47,8 +48,15 @@ function RemoteAppSettingsFallback({ app }: { app: RegisteredAppInfo }) {
 
 export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
   const { apps, settingsLoaders } = useApps()
+  const { hasRole } = useEleuthia()
   const { position } = useSidebar()
+  const { t } = useEleuthiaI18n()
   const appSidebar = React.useContext(AppSidebarNavigationContext)
+
+  const isTabVisible = React.useCallback(
+    (tab: AppSettingsTab) => !tab.requiredRole || hasRole(tab.requiredRole),
+    [hasRole]
+  )
 
   const [loadedTabsByApp, setLoadedTabsByApp] = React.useState<Record<string, AppSettingsTab[]>>({})
   const [isLoadingTabs, setIsLoadingTabs] = React.useState(false)
@@ -131,7 +139,9 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
 
   const [selectedAppKey, selectedTabId] = activeTabKey.split(":")
   const selectedApp = orderedApps.find((a) => a.id.toLowerCase() === selectedAppKey)
-  const selectedTab = selectedAppKey ? loadedTabsByApp[selectedAppKey]?.find((t) => t.id === selectedTabId) : undefined
+  const selectedTab = selectedAppKey
+    ? loadedTabsByApp[selectedAppKey]?.find((t) => t.id === selectedTabId && isTabVisible(t))
+    : undefined
   const ActiveComponent = selectedTab?.component
 
   const activeSectionIds = React.useMemo(
@@ -150,7 +160,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
     const sections: AppSidebarSection[] = []
     for (const app of orderedApps) {
       const appKey = app.id.toLowerCase()
-      const tabs = loadedTabsByApp[appKey] ?? []
+      const tabs = (loadedTabsByApp[appKey] ?? []).filter(isTabVisible)
       const hasNotificationsTab = tabs.some((t) => t.id === "notifications")
       const baseItems =
         tabs.length > 0
@@ -158,7 +168,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
               const key = `${appKey}:${tab.id}`
               return {
                 dataKey: key,
-                label: tab.label,
+                label: tab.id === "general" ? t("settings.general") : tab.id === "notifications" ? t("settings.notifications") : tab.label,
                 icon: tab.icon,
                 preventRedirect: true,
                 isActive: activeTabKey === key,
@@ -182,7 +192,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
           : [
               {
                 dataKey: `${appKey}:general`,
-                label: "General",
+                label: t("settings.general"),
                 icon: <IconSettings className="size-4" />,
                 preventRedirect: true,
                 isActive: activeTabKey === `${appKey}:general`,
@@ -196,7 +206,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
             ...baseItems,
             {
               dataKey: `${appKey}:notifications`,
-              label: "Notifications",
+              label: t("settings.notifications"),
               icon: <IconBell className="size-4" />,
               preventRedirect: true,
               isActive: activeTabKey === `${appKey}:notifications`,
@@ -215,11 +225,13 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
       })
     }
     return sections
-  }, [orderedApps, loadedTabsByApp, activeTabKey, activeSectionId, scrollToSection])
+  }, [orderedApps, loadedTabsByApp, activeTabKey, activeSectionId, scrollToSection, isTabVisible, t])
 
-  // Ensure an initial active tab is selected when opened
+  // Ensure an initial/visible active tab is selected when opened or when role access changes
   React.useEffect(() => {
-    if (!open || activeTabKey) return
+    if (!open) return
+    const allKeys = settingsSidebarConfig.flatMap((s) => s.items.map((item) => item.dataKey).filter(Boolean))
+    if (activeTabKey && allKeys.includes(activeTabKey)) return
     const firstItem = settingsSidebarConfig[0]?.items[0]
     if (firstItem?.dataKey) {
       setActiveTabKey(firstItem.dataKey)
@@ -275,7 +287,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
           height: isHorizontal ? SHEET_SIZE_PERCENT : "calc(100% - 1rem)",
           maxHeight: isHorizontal ? SHEET_SIZE_PERCENT : "calc(100dvh - 1rem)",
         }}
-        className="flex max-w-none! flex-col overflow-hidden p-0"
+        className="flex max-w-none! flex-col overflow-hidden"
       >
         <SheetTitle className="sr-only">
           {selectedApp ? `${selectedApp.name} Settings` : "Settings"}

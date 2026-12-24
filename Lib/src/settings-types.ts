@@ -10,6 +10,7 @@ export interface AppSettingsTab {
   label: string
   icon?: React.ReactNode
   sections?: AppSettingsSection[]
+  requiredRole?: string
   component: React.ComponentType
 }
 

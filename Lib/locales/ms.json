@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Penanda buku",
+      "notifications": "Pemberitahuan",
+      "friends": "Rakan",
+      "noFriends": "Belum ada rakan ditambah",
+      "preferences": "Keutamaan",
+      "theme": "Tema",
+      "sidebarPosition": "Kedudukan bar sisi",
+      "settings": "Tetapan",
+      "signIn": "Log masuk",
+      "signOut": "Log keluar",
+      "signedOut": "Telah log keluar",
+      "signOutFailed": "Gagal log keluar",
+      "positions": {
+        "left": "Kiri",
+        "right": "Kanan",
+        "top": "Atas",
+        "bottom": "Bawah"
+      }
+    },
+    "appMenu": {
+      "applications": "Aplikasi",
+      "reorganize": "Susun semula menu",
+      "edit": "Edit",
+      "cancel": "Batal",
+      "done": "Selesai",
+      "noApps": "Tiada aplikasi yang sedang berjalan ditemui",
+      "orderSaved": "Susunan aplikasi disimpan"
+    },
+    "notifications": {
+      "title": "Pemberitahuan",
+      "allApps": "Semua aplikasi",
+      "unread": "Belum dibaca",
+      "markRead": "Tanda dibaca",
+      "markAsRead": "Tandakan sebagai dibaca",
+      "markAllRead": "Tanda semua dibaca",
+      "openLink": "Buka pautan",
+      "delete": "Padam",
+      "deleteNotification": "Padam pemberitahuan",
+      "empty": "Tiada pemberitahuan ditemui"
+    },
+    "bookmarks": {
+      "title": "Penanda buku",
+      "pinned": "Disematkan",
+      "searchPlaceholder": "Cari penanda buku...",
+      "filter": "Tapis penanda buku",
+      "filterTooltip": "Tapis aplikasi dan kumpulan",
+      "apps": "Aplikasi",
+      "groups": "Kumpulan",
+      "ungrouped": "Tidak berkumpulan",
+      "clearFilters": "Kosongkan penapis",
+      "add": "Tambah penanda buku",
+      "edit": "Edit penanda buku",
+      "cancel": "Batal",
+      "bookmarkTitle": "Tajuk penanda buku",
+      "newGroup": "Kumpulan baharu",
+      "newGroupPlaceholder": "Nama kumpulan baharu...",
+      "noApp": "Tiada aplikasi",
+      "icon": "Ikon",
+      "color": "Warna",
+      "pinToTop": "Semat ke atas",
+      "pin": "Semat penanda buku",
+      "unpin": "Nyahsemat penanda buku",
+      "save": "Simpan",
+      "delete": "Padam",
+      "signInPrompt": "Log masuk untuk menggunakan penanda buku",
+      "empty": "Tiada penanda buku disimpan",
+      "emptyFiltered": "Tiada penanda buku yang sepadan"
+    },
+    "settings": {
+      "general": "Umum",
+      "notifications": "Pemberitahuan"
+    }
+  }
+}

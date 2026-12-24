@@ -15,6 +15,7 @@ import {
   IconUser,
 } from "@NamelessLiberty/hephaestus"
 import { EleuthiaAdminConnectionsSettings } from "./settings-admin"
+import { EleuthiaAdminEmailSettings } from "./settings-email"
 import { EleuthiaApiKeysSettings } from "./settings-apikeys"
 import { EleuthiaConnectionsSettings } from "./settings-connections"
 import { AppNotificationsSettings } from "./settings-notifications"
@@ -30,7 +31,7 @@ function EleuthiaPrivacySettings() {
         <CardTitle>Privacy</CardTitle>
         <CardDescription>Control visibility and data privacy preferences.</CardDescription>
       </CardHeader>
-      <CardContent className="text-sm text-muted-foreground">
+      <CardContent className="text-muted-foreground">
         Privacy settings will appear here.
       </CardContent>
     </Card>
@@ -91,14 +92,19 @@ export const settingsTabs: AppSettingsTab[] = [
     id: "admin-eleuthia",
     label: "Admin Eleuthia",
     icon: <IconShield className="size-4" />,
+    requiredRole: "admin",
     sections: [
       { id: "connection-providers", label: "Connection Providers" },
+      { id: "emails", label: "Emails" },
       { id: "roles-permissions", label: "Roles & Permissions" },
     ],
     component: () => (
       <div className="flex flex-col gap-4">
         <div id="connection-providers" data-settings-section="connection-providers">
           <EleuthiaAdminConnectionsSettings />
+        </div>
+        <div id="emails" data-settings-section="emails">
+          <EleuthiaAdminEmailSettings />
         </div>
         <EleuthiaAdminRolesSettings />
       </div>

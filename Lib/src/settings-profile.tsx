@@ -311,10 +311,10 @@ function SearchableSelect({
         if (!next) setQuery("")
       }}
     >
-      <PopoverTrigger variant="outline" className="h-9 w-full justify-between rounded-xl px-3 text-xs font-normal">
+      <PopoverTrigger variant="outline" className="w-full justify-between font-normal">
         <span className={cn("truncate", !selected && "text-muted-foreground")}>{selected ? selected.label : placeholder}</span>
       </PopoverTrigger>
-      <PopoverContent side="bottom" align="start" offset={6} className="z-[90]! w-72 rounded-2xl p-2 shadow-xl">
+      <PopoverContent side="bottom" align="start" offset={6} className="z-[90]!">
         <div className="flex flex-col gap-2">
           <Input size="s" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={searchPlaceholder} autoFocus />
           <div className="no-scrollbar flex max-h-56 flex-col gap-0.5 overflow-y-auto">
@@ -331,8 +331,8 @@ function SearchableSelect({
                     setQuery("")
                   }}
                   className={cn(
-                    "flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-start text-xs transition-colors hover:bg-[color-mix(in_srgb,var(--color-primary-vibrant)_16%,transparent)] hover:text-(--color-primary-vibrant)",
-                    opt.value === value && "bg-[color-mix(in_srgb,var(--color-primary-vibrant)_16%,transparent)] font-semibold text-(--color-primary-vibrant)"
+                    "flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-start text-xs transition-colors hover:bg-primary/16 hover:text-primary",
+                    opt.value === value && "bg-primary/16 font-semibold text-primary"
                   )}
                 >
                   <span className="truncate">{opt.label}</span>
@@ -389,7 +389,7 @@ function AssetUploadBox({ label, url, underlayUrl, aspectRatio, fit = "cover", s
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") inputRef.current?.click()
         }}
-        className="group relative flex h-24 w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed border-(--border) bg-(--accent)/20 transition-colors hover:border-(--color-primary-vibrant)/50 hover:bg-(--accent)/35"
+        className="group relative flex h-24 w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-accent/20 transition-colors hover:border-primary/50 hover:bg-accent/35"
       >
         {url ? (
           <>
@@ -684,7 +684,7 @@ export function EleuthiaProfileSettings() {
                 tabIndex={0}
                 onClick={() => setIsEditingAbout(true)}
                 onFocus={() => setIsEditingAbout(true)}
-                className="min-h-24 cursor-text rounded-xl border border-(--border) bg-(--surface)/40 p-3 transition-colors hover:border-(--color-primary-vibrant)/40"
+                className="min-h-24 cursor-text rounded-xl border border-border bg-surface/40 p-3 transition-colors hover:border-primary/40"
               >
                 {form.aboutMe.trim() ? (
                   <Markdown size="s" className="[&_p]:whitespace-pre-wrap">
@@ -756,11 +756,11 @@ export function EleuthiaProfileSettings() {
           <div className="grid gap-1.5">
             <Label>Profile accent color</Label>
             <Popover>
-              <PopoverTrigger variant="outline" className="h-9 w-full justify-start gap-2 rounded-xl px-3 text-xs font-normal">
-                <span className="size-3.5 shrink-0 rounded-full border border-(--border)" style={{ backgroundColor: accentPreview }} />
+              <PopoverTrigger variant="outline" className="w-full justify-start gap-2 font-normal">
+                <span className="size-3.5 shrink-0 rounded-full border border-border" style={{ backgroundColor: accentPreview }} />
                 <span className="truncate">{formatAccentColorLabel(form.accentColor)}</span>
               </PopoverTrigger>
-              <PopoverContent side="bottom" align="start" offset={6} className="z-[90]! w-64 rounded-2xl p-2.5 shadow-xl">
+              <PopoverContent side="bottom" align="start" offset={6} className="z-[90]! w-64">
                 <ColorSelector value={form.accentColor} onValueChange={(c) => setField("accentColor", c)} allowCustom />
               </PopoverContent>
             </Popover>
@@ -858,11 +858,11 @@ export function EleuthiaProfileSettings() {
             <div className="grid gap-1.5">
               <Label>Birthday</Label>
               <Popover open={birthdayOpen} onOpenChange={setBirthdayOpen}>
-                <PopoverTrigger variant="outline" className="h-9 w-full justify-start gap-2 rounded-xl px-3 text-xs font-normal">
+                <PopoverTrigger variant="outline" className="w-full justify-start gap-2 font-normal">
                   <IconCalendar className="size-3.5 text-muted-foreground" />
                   <span>{form.birthday || "Select birthday"}</span>
                 </PopoverTrigger>
-                <PopoverContent side="bottom" align="start" offset={6} className="z-[90]! w-auto rounded-2xl p-2 shadow-xl">
+                <PopoverContent side="bottom" align="start" offset={6} className="z-[90]! w-auto">
                   <Calendar
                     mode="single"
                     captionLayout="dropdown"
@@ -913,7 +913,7 @@ export function EleuthiaProfileSettings() {
           <div className="grid gap-2">
             <Label>External links</Label>
             {form.externalLinks.map((link, idx) => (
-              <div key={`${link.label}-${idx}`} className="flex items-center justify-between gap-2 rounded-xl border border-(--border) px-3 py-1.5 text-xs">
+              <div key={`${link.label}-${idx}`} className="flex items-center justify-between gap-2 rounded-xl border border-border px-3 py-1.5 text-xs">
                 <span className="truncate font-medium">{link.label}</span>
                 <span className="truncate text-muted-foreground">{link.url}</span>
                 <Button

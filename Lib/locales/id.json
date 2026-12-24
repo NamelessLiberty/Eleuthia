@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Markah",
+      "notifications": "Notifikasi",
+      "friends": "Teman",
+      "noFriends": "Belum ada teman yang ditambahkan",
+      "preferences": "Preferensi",
+      "theme": "Tema",
+      "sidebarPosition": "Posisi bilah samping",
+      "settings": "Pengaturan",
+      "signIn": "Masuk",
+      "signOut": "Keluar",
+      "signedOut": "Telah keluar",
+      "signOutFailed": "Gagal keluar",
+      "positions": {
+        "left": "Kiri",
+        "right": "Kanan",
+        "top": "Atas",
+        "bottom": "Bawah"
+      }
+    },
+    "appMenu": {
+      "applications": "Aplikasi",
+      "reorganize": "Atur ulang menu",
+      "edit": "Edit",
+      "cancel": "Batal",
+      "done": "Selesai",
+      "noApps": "Tidak ada aplikasi berjalan yang ditemukan",
+      "orderSaved": "Urutan aplikasi disimpan"
+    },
+    "notifications": {
+      "title": "Notifikasi",
+      "allApps": "Semua aplikasi",
+      "unread": "Belum dibaca",
+      "markRead": "Tandai dibaca",
+      "markAsRead": "Tandai sudah dibaca",
+      "markAllRead": "Tandai semua dibaca",
+      "openLink": "Buka tautan",
+      "delete": "Hapus",
+      "deleteNotification": "Hapus notifikasi",
+      "empty": "Tidak ada notifikasi ditemukan"
+    },
+    "bookmarks": {
+      "title": "Markah",
+      "pinned": "Disematkan",
+      "searchPlaceholder": "Cari markah...",
+      "filter": "Filter markah",
+      "filterTooltip": "Filter aplikasi dan grup",
+      "apps": "Aplikasi",
+      "groups": "Grup",
+      "ungrouped": "Tanpa grup",
+      "clearFilters": "Hapus filter",
+      "add": "Tambah markah",
+      "edit": "Edit markah",
+      "cancel": "Batal",
+      "bookmarkTitle": "Judul markah",
+      "newGroup": "Grup baru",
+      "newGroupPlaceholder": "Nama grup baru...",
+      "noApp": "Tanpa aplikasi",
+      "icon": "Ikon",
+      "color": "Warna",
+      "pinToTop": "Sematkan ke atas",
+      "pin": "Sematkan markah",
+      "unpin": "Lepas sematan markah",
+      "save": "Simpan",
+      "delete": "Hapus",
+      "signInPrompt": "Masuk untuk menggunakan markah",
+      "empty": "Belum ada markah tersimpan",
+      "emptyFiltered": "Tidak ada markah yang cocok"
+    },
+    "settings": {
+      "general": "Umum",
+      "notifications": "Notifikasi"
+    }
+  }
+}

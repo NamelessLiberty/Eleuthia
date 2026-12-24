@@ -38,7 +38,7 @@ export function NotificationBlocksRenderer({ blocks, actionState, onAction }: No
                 <span>{pct}%</span>
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                <div className="h-full bg-(--color-primary-vibrant) transition-all" style={{ width: `${pct}%` }} />
+                <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
               </div>
             </div>
           )
@@ -126,9 +126,9 @@ export function NotificationBlocksRenderer({ blocks, actionState, onAction }: No
                   type={field.secret ? "password" : "text"}
                   placeholder={field.placeholder ?? field.label ?? field.name}
                   required={field.required}
+                  size="s"
                   value={inputs[field.name] ?? ""}
                   onChange={(e) => setInputs((prev) => ({ ...prev, [field.name]: e.target.value }))}
-                  className="h-7 text-xs"
                 />
               ))}
               <Button type="submit" size="xs" disabled={busyAction !== null} className="self-start">

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react"
 import { IconCircleCheck, IconAlertTriangle, IconAlertCircle, IconInfoCircle, IconCopy, IconCheck, IconSearch, IconCode } from "@NamelessLiberty/hephaestus/icons"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@NamelessLiberty/hephaestus"
 import type { PageMetadataInfo, DiagnosticItem } from "./types"
 
 interface MetadataDiagnosticsProps {
@@ -62,39 +63,49 @@ export const metadata: Metadata = {
           <button
             type="button"
             onClick={() => setActiveSubTab("checklist")}
-            className={`px-3 py-1 font-medium rounded-lg transition-all ${activeSubTab === "checklist" ? "shadow-xs bg-background text-foreground" : "text-grey-vibrant hover:text-foreground"}`}
+            className={`px-3 py-1 font-medium rounded-lg transition-all ${activeSubTab === "checklist" ? "shadow-xs bg-background text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             Health Checklist ({diagnostics.length})
           </button>
           <button
             type="button"
             onClick={() => setActiveSubTab("raw")}
-            className={`px-3 py-1 font-medium rounded-lg transition-all ${activeSubTab === "raw" ? "shadow-xs bg-background text-foreground" : "text-grey-vibrant hover:text-foreground"}`}
+            className={`px-3 py-1 font-medium rounded-lg transition-all ${activeSubTab === "raw" ? "shadow-xs bg-background text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             Raw &lt;head&gt; Tags ({metadata.rawTags.length})
           </button>
         </div>
 
         <div className="gap-1.5 flex items-center">
-          <button
-            type="button"
-            onClick={() => copyToClipboard(nextjsSnippet, "nextjs")}
-            className="gap-1 px-2.5 py-1 font-medium flex items-center rounded-lg border border-border/50 bg-accent/50 text-[11px] text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
-            title="Copy as Next.js Metadata TypeScript object"
-          >
-            {copiedKey === "nextjs" ? <IconCheck className="size-3 text-emerald-500" /> : <IconCode className="size-3" />}
-            <span>{copiedKey === "nextjs" ? "Copied Next.js!" : "Copy Next.js"}</span>
-          </button>
+          <Tooltip delayDuration={200}>
+            <TooltipTrigger>
+              <button
+                type="button"
+                onClick={() => copyToClipboard(nextjsSnippet, "nextjs")}
+                aria-label="Copy as Next.js Metadata TypeScript object"
+                className="gap-1 px-2.5 py-1 font-medium flex items-center rounded-lg border border-border/50 bg-accent/50 text-[11px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                {copiedKey === "nextjs" ? <IconCheck className="size-3 text-emerald-500" /> : <IconCode className="size-3" />}
+                <span>{copiedKey === "nextjs" ? "Copied Next.js!" : "Copy Next.js"}</span>
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>Copy as Next.js Metadata TypeScript object</TooltipContent>
+          </Tooltip>
 
-          <button
-            type="button"
-            onClick={() => copyToClipboard(rawHtmlSnippet, "html")}
-            className="gap-1 px-2.5 py-1 font-medium flex items-center rounded-lg border border-border/50 bg-accent/50 text-[11px] text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground"
-            title="Copy all raw HTML meta tags"
-          >
-            {copiedKey === "html" ? <IconCheck className="size-3 text-emerald-500" /> : <IconCopy className="size-3" />}
-            <span>{copiedKey === "html" ? "Copied HTML!" : "Copy HTML"}</span>
-          </button>
+          <Tooltip delayDuration={200}>
+            <TooltipTrigger>
+              <button
+                type="button"
+                onClick={() => copyToClipboard(rawHtmlSnippet, "html")}
+                aria-label="Copy all raw HTML meta tags"
+                className="gap-1 px-2.5 py-1 font-medium flex items-center rounded-lg border border-border/50 bg-accent/50 text-[11px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                {copiedKey === "html" ? <IconCheck className="size-3 text-emerald-500" /> : <IconCopy className="size-3" />}
+                <span>{copiedKey === "html" ? "Copied HTML!" : "Copy HTML"}</span>
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>Copy all raw HTML meta tags</TooltipContent>
+          </Tooltip>
         </div>
       </div>
 
@@ -138,11 +149,11 @@ export const metadata: Metadata = {
                   </span>
                 </div>
 
-                <div className="leading-relaxed text-grey-vibrant">{item.message}</div>
+                <div className="leading-relaxed text-muted-foreground">{item.message}</div>
 
                 {item.value && <div className="rounded px-2 py-1 max-w-full truncate border border-border/50 bg-background/80 font-mono text-[11px] text-foreground/80">{item.value}</div>}
 
-                {item.recommendation && <div className="mt-0.5 text-[11px] text-grey-vibrant/80 italic">{item.recommendation}</div>}
+                {item.recommendation && <div className="mt-0.5 text-[11px] text-muted-foreground/80 italic">{item.recommendation}</div>}
               </div>
             </div>
           ))}
@@ -152,35 +163,40 @@ export const metadata: Metadata = {
       {activeSubTab === "raw" && (
         <div className="gap-3 flex flex-col">
           <div className="relative">
-            <IconSearch className="start-3 size-3.5 absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
+            <IconSearch className="start-3 size-3.5 absolute top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               placeholder="Filter tags (e.g. og:, twitter, canonical)..."
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
-              className="rounded-xl py-1.5 ps-9 pe-3 text-xs focus:ring-rose-500 w-full border border-border/60 bg-accent/40 text-foreground placeholder:text-grey-vibrant focus:ring-1 focus:outline-none"
+              className="rounded-xl py-1.5 ps-9 pe-3 text-xs focus:ring-rose-500 w-full border border-border/60 bg-accent/40 text-foreground placeholder:text-muted-foreground focus:ring-1 focus:outline-none"
             />
           </div>
 
           <div className="gap-1.5 pe-1 flex max-h-[460px] flex-col overflow-y-auto">
             {filteredTags.length === 0 ? (
-              <div className="py-8 text-xs text-center text-grey-vibrant">No matching tags found.</div>
+              <div className="py-8 text-xs text-center text-muted-foreground">No matching tags found.</div>
             ) : (
               filteredTags.map((tag) => (
                 <div key={tag.id} className="group gap-2 p-2 flex items-start justify-between rounded-lg border border-border/40 bg-surface/60 transition-colors hover:border-border hover:bg-surface">
                   <div className="min-w-0 gap-0.5 flex flex-1 flex-col">
                     <span className="font-semibold text-rose-500 dark:text-rose-400 truncate font-mono text-[11px]">{tag.key}</span>
-                    <span className="text-xs font-mono break-all text-foreground">{tag.value || <em className="text-grey-vibrant">empty</em>}</span>
+                    <span className="text-xs font-mono break-all text-foreground">{tag.value || <em className="text-muted-foreground">empty</em>}</span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => copyToClipboard(tag.rawHtml, tag.id)}
-                    className="rounded p-1 text-grey-vibrant opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent hover:text-foreground"
-                    title="Copy tag HTML"
-                  >
-                    {copiedKey === tag.id ? <IconCheck className="size-3.5 text-emerald-500" /> : <IconCopy className="size-3.5" />}
-                  </button>
+                  <Tooltip delayDuration={200}>
+                    <TooltipTrigger>
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(tag.rawHtml, tag.id)}
+                        aria-label="Copy tag HTML"
+                        className="rounded p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent hover:text-foreground"
+                      >
+                        {copiedKey === tag.id ? <IconCheck className="size-3.5 text-emerald-500" /> : <IconCopy className="size-3.5" />}
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent>Copy tag HTML</TooltipContent>
+                  </Tooltip>
                 </div>
               ))
             )}

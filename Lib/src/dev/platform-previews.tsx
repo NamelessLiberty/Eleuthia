@@ -36,7 +36,7 @@ export function PlatformPreviews({ metadata, selectedPlatform, onSelectPlatform 
               type="button"
               onClick={() => onSelectPlatform(p.id)}
               className={`gap-1.5 px-2.5 py-1.5 text-xs font-medium flex items-center rounded-lg transition-all ${
-                isActive ? "shadow-xs border border-border/60 bg-background text-foreground" : "text-grey-vibrant hover:bg-background/40 hover:text-foreground"
+                isActive ? "shadow-xs border border-border/60 bg-background text-foreground" : "text-muted-foreground hover:bg-background/40 hover:text-foreground"
               }`}
             >
               <Icon className="size-3.5" />
@@ -67,7 +67,7 @@ function DiscordPreview({ metadata }: { metadata: PageMetadataInfo }) {
 
   return (
     <div className="gap-3 flex flex-col">
-      <div className="text-xs flex items-center justify-between text-grey-vibrant">
+      <div className="text-xs flex items-center justify-between text-muted-foreground">
         <span className="font-semibold tracking-wider text-[11px] uppercase">Discord Embed Card</span>
         <span className="gap-1 flex items-center text-[11px]">
           <span className="size-2 bg-indigo-500 inline-block rounded-full" style={embedColor ? { backgroundColor: embedColor } : undefined} />
@@ -84,7 +84,7 @@ function DiscordPreview({ metadata }: { metadata: PageMetadataInfo }) {
 
         <div className="mb-2 text-xs text-sky-400 break-all underline">{metadata.url || "https://localhost/..."}</div>
 
-        <div className="gap-2 border-s-indigo-500 bg-zinc-900/70 p-3.5 text-xs flex max-w-[440px] flex-col rounded-lg border-s-[4px] shadow-sm" style={embedColor ? { borderLeftColor: embedColor } : undefined}>
+        <div className="gap-2 border-s-indigo-500 bg-zinc-900/70 p-3.5 text-xs flex max-w-[440px] flex-col rounded-lg border-s-[4px] shadow-sm" style={embedColor ? { borderInlineStartColor: embedColor } : undefined}>
           <div className="font-medium tracking-wide text-zinc-400 text-[11px]">{siteName}</div>
           <div className="text-sm leading-snug font-semibold text-sky-400 cursor-pointer hover:underline">{title}</div>
           <div className="text-xs leading-relaxed text-zinc-200 line-clamp-4 whitespace-pre-wrap">{description}</div>
@@ -122,16 +122,16 @@ function TwitterPreview({ metadata }: { metadata: PageMetadataInfo }) {
   return (
     <div className="gap-3 flex flex-col">
       <div className="flex items-center justify-between">
-        <span className="font-semibold tracking-wider text-[11px] text-grey-vibrant uppercase">X / Twitter Card</span>
+        <span className="font-semibold tracking-wider text-[11px] text-muted-foreground uppercase">X / Twitter Card</span>
         <div className="gap-1 p-0.5 flex items-center rounded-lg border border-border/50 bg-accent text-[11px]">
           <button
             type="button"
             onClick={() => setCardMode("summary_large_image")}
-            className={`rounded px-2 py-0.5 font-medium transition-all ${cardMode === "summary_large_image" ? "shadow-xs bg-background text-foreground" : "text-grey-vibrant"}`}
+            className={`rounded px-2 py-0.5 font-medium transition-all ${cardMode === "summary_large_image" ? "shadow-xs bg-background text-foreground" : "text-muted-foreground"}`}
           >
             Large Image
           </button>
-          <button type="button" onClick={() => setCardMode("summary")} className={`rounded px-2 py-0.5 font-medium transition-all ${cardMode === "summary" ? "shadow-xs bg-background text-foreground" : "text-grey-vibrant"}`}>
+          <button type="button" onClick={() => setCardMode("summary")} className={`rounded px-2 py-0.5 font-medium transition-all ${cardMode === "summary" ? "shadow-xs bg-background text-foreground" : "text-muted-foreground"}`}>
             Summary Card
           </button>
         </div>
@@ -199,8 +199,8 @@ function GooglePreview({ metadata }: { metadata: PageMetadataInfo }) {
   return (
     <div className="gap-3 flex flex-col">
       <div className="flex items-center justify-between">
-        <span className="font-semibold tracking-wider text-[11px] text-grey-vibrant uppercase">Google SERP Preview</span>
-        <button type="button" onClick={() => setIsDarkMode(!isDarkMode)} className="gap-1 px-2 py-1 text-xs flex items-center rounded-md border border-border/50 bg-accent/60 text-grey-vibrant hover:text-foreground">
+        <span className="font-semibold tracking-wider text-[11px] text-muted-foreground uppercase">Google SERP Preview</span>
+        <button type="button" onClick={() => setIsDarkMode(!isDarkMode)} className="gap-1 px-2 py-1 text-xs flex items-center rounded-md border border-border/50 bg-accent/60 text-muted-foreground hover:text-foreground">
           {isDarkMode ? <IconSun className="size-3" /> : <IconMoon className="size-3" />}
           <span>{isDarkMode ? "Light SERP" : "Dark SERP"}</span>
         </button>
@@ -231,7 +231,7 @@ function GooglePreview({ metadata }: { metadata: PageMetadataInfo }) {
 
       <div className="gap-2 text-xs grid grid-cols-2">
         <div className="gap-0.5 p-2.5 flex flex-col rounded-lg border border-border/50 bg-accent/40">
-          <div className="flex justify-between text-[11px] text-grey-vibrant">
+          <div className="flex justify-between text-[11px] text-muted-foreground">
             <span>Title Length</span>
             <span className="font-mono">{title.length} / 60</span>
           </div>
@@ -241,7 +241,7 @@ function GooglePreview({ metadata }: { metadata: PageMetadataInfo }) {
         </div>
 
         <div className="gap-0.5 p-2.5 flex flex-col rounded-lg border border-border/50 bg-accent/40">
-          <div className="flex justify-between text-[11px] text-grey-vibrant">
+          <div className="flex justify-between text-[11px] text-muted-foreground">
             <span>Description Length</span>
             <span className="font-mono">{description.length} / 160</span>
           </div>
@@ -264,7 +264,7 @@ function SlackPreview({ metadata }: { metadata: PageMetadataInfo }) {
 
   return (
     <div className="gap-3 flex flex-col">
-      <div className="font-semibold tracking-wider text-[11px] text-grey-vibrant uppercase">Slack Message Unfurl</div>
+      <div className="font-semibold tracking-wider text-[11px] text-muted-foreground uppercase">Slack Message Unfurl</div>
 
       <div className="rounded-xl border-zinc-800 bg-zinc-900 p-4 text-xs text-zinc-300 border font-sans shadow-md">
         <div className="mb-2 gap-2 flex items-center">
@@ -300,7 +300,7 @@ function FacebookPreview({ metadata }: { metadata: PageMetadataInfo }) {
 
   return (
     <div className="gap-3 flex flex-col">
-      <div className="font-semibold tracking-wider text-[11px] text-grey-vibrant uppercase">Facebook &amp; LinkedIn Preview</div>
+      <div className="font-semibold tracking-wider text-[11px] text-muted-foreground uppercase">Facebook &amp; LinkedIn Preview</div>
 
       <div className="rounded-xl max-w-[440px] overflow-hidden border border-border/60 bg-surface text-surface-foreground shadow-md">
         {image ? (
@@ -308,15 +308,15 @@ function FacebookPreview({ metadata }: { metadata: PageMetadataInfo }) {
             <img src={image} alt={title} className="h-full w-full object-cover" />
           </div>
         ) : (
-          <div className="gap-1.5 text-xs flex aspect-[1.91/1] w-full items-center justify-center bg-accent text-grey-vibrant">
+          <div className="gap-1.5 text-xs flex aspect-[1.91/1] w-full items-center justify-center bg-accent text-muted-foreground">
             <IconPhoto className="size-4" /> Missing og:image
           </div>
         )}
 
         <div className="gap-0.5 p-3 flex flex-col border-t border-border/40 bg-accent/30">
-          <div className="font-medium tracking-wide text-[10px] text-grey-vibrant uppercase">{domain}</div>
+          <div className="font-medium tracking-wide text-[10px] text-muted-foreground uppercase">{domain}</div>
           <div className="text-sm font-semibold line-clamp-1 text-foreground">{title}</div>
-          <div className="text-xs leading-relaxed line-clamp-2 text-grey-vibrant">{description}</div>
+          <div className="text-xs leading-relaxed line-clamp-2 text-muted-foreground">{description}</div>
         </div>
       </div>
     </div>
@@ -330,7 +330,7 @@ function TelegramPreview({ metadata }: { metadata: PageMetadataInfo }) {
 
   return (
     <div className="gap-3 flex flex-col">
-      <div className="font-semibold tracking-wider text-[11px] text-grey-vibrant uppercase">Telegram Preview</div>
+      <div className="font-semibold tracking-wider text-[11px] text-muted-foreground uppercase">Telegram Preview</div>
 
       <div className="rounded-xl border-slate-800 bg-slate-900 p-4 text-xs text-white max-w-[420px] border font-sans shadow-md">
         <div className="mb-2 text-xs text-sky-400 break-all underline">{metadata.url}</div>

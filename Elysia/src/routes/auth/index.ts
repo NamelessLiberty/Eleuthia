@@ -3,11 +3,28 @@ import { COOKIE_ACCESS_TOKEN, COOKIE_REFRESH_TOKEN, HTTP_BAD_REQUEST, HTTP_CONFL
 import { extractTokenFromHeaders, sessionPlugin } from "../../plugins/session"
 import { clearSessionCookies, setSessionCookies } from "../../utils/cookies"
 import type { CookieStore } from "../../utils/cookies"
-import { authTokenResponseSchema, loginBodySchema, refreshBodySchema, registerBodySchema, sessionUserSchema, verifyBodySchema, verifyResponseSchema } from "./model"
-import { loginUser, logoutSession, refreshSession, registerUser, verifyRequestCredential } from "./service"
+import { authTokenResponseSchema, loginBodySchema, mfaMethodSchema, refreshBodySchema, registerBodySchema, sessionUserSchema, verifyBodySchema, verifyResponseSchema } from "./model"
+import { checkAvailability, loginUser, logoutSession, refreshSession, registerUser, sendLoginEmailMfa, verifyRequestCredential } from "./service"
 
 export const authRoutes = new Elysia({ name: "eleuthia-auth-routes", prefix: "/auth" })
   .use(sessionPlugin)
+  .post(
+    "/check-availability",
+    {
+      body: t.Object({
+        username: t.Optional(t.String()),
+        email: t.Optional(t.String()),
+      }),
+      response: {
+        200: t.Object({
+          usernameTaken: t.Boolean(),
+          emailTaken: t.Boolean(),
+        }),
+      },
+      detail: { summary: "Check if username or email is already registered", tags: ["Auth"] },
+    },
+    async ({ body }) => checkAvailability(body)
+  )
   .post(
     "/register",
     {
@@ -48,7 +65,11 @@ export const authRoutes = new Elysia({ name: "eleuthia-auth-routes", prefix: "/a
       body: loginBodySchema,
       response: {
         200: authTokenResponseSchema,
-        401: t.Object({ error: t.String(), mfaRequired: t.Optional(t.Boolean()) }),
+        401: t.Object({
+          error: t.String(),
+          mfaRequired: t.Optional(t.Boolean()),
+          mfaMethods: t.Optional(t.Array(mfaMethodSchema)),
+        }),
       },
       detail: { summary: "Login with username and password", tags: ["Auth"] },
     },
@@ -61,6 +82,7 @@ export const authRoutes = new Elysia({ name: "eleuthia-auth-routes", prefix: "/a
         return status(HTTP_UNAUTHORIZED, {
           error: result.message,
           mfaRequired: result.code === "MFA_REQUIRED",
+          mfaMethods: result.mfaMethods,
         })
       }
       setSessionCookies(cookie as unknown as CookieStore, result.data)
@@ -70,6 +92,27 @@ export const authRoutes = new Elysia({ name: "eleuthia-auth-routes", prefix: "/a
         expiresAt: result.data.expiresAt,
         user: result.data.user,
       }
+    }
+  )
+  .post(
+    "/login/email-2fa",
+    {
+      body: t.Object({
+        username: t.String({ minLength: 1 }),
+        password: t.String({ minLength: 1 }),
+      }),
+      response: {
+        200: t.Object({ challengeId: t.String(), expiresAt: t.String() }),
+        401: t.Object({ error: t.String() }),
+      },
+      detail: { summary: "Send an email 2FA code during login", tags: ["Auth"] },
+    },
+    async ({ body, status }) => {
+      const result = await sendLoginEmailMfa(body)
+      if (!result.ok) {
+        return status(HTTP_UNAUTHORIZED, { error: result.message })
+      }
+      return { challengeId: result.challengeId, expiresAt: result.expiresAt }
     }
   )
   .post(

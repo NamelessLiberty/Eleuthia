@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "북마크",
+      "notifications": "알림",
+      "friends": "친구",
+      "noFriends": "아직 추가된 친구가 없습니다",
+      "preferences": "환경설정",
+      "theme": "테마",
+      "sidebarPosition": "사이드바 위치",
+      "settings": "설정",
+      "signIn": "로그인",
+      "signOut": "로그아웃",
+      "signedOut": "로그아웃되었습니다",
+      "signOutFailed": "로그아웃하지 못했습니다",
+      "positions": {
+        "left": "왼쪽",
+        "right": "오른쪽",
+        "top": "위쪽",
+        "bottom": "아래쪽"
+      }
+    },
+    "appMenu": {
+      "applications": "애플리케이션",
+      "reorganize": "메뉴 재구성",
+      "edit": "편집",
+      "cancel": "취소",
+      "done": "완료",
+      "noApps": "실행 중인 앱이 없습니다",
+      "orderSaved": "앱 순서가 저장되었습니다"
+    },
+    "notifications": {
+      "title": "알림",
+      "allApps": "모든 앱",
+      "unread": "읽지 않음",
+      "markRead": "읽음 표시",
+      "markAsRead": "읽음으로 표시",
+      "markAllRead": "모두 읽음으로 표시",
+      "openLink": "링크 열기",
+      "delete": "삭제",
+      "deleteNotification": "알림 삭제",
+      "empty": "알림이 없습니다"
+    },
+    "bookmarks": {
+      "title": "북마크",
+      "pinned": "고정됨",
+      "searchPlaceholder": "북마크 검색...",
+      "filter": "북마크 필터",
+      "filterTooltip": "앱 및 그룹 필터링",
+      "apps": "앱",
+      "groups": "그룹",
+      "ungrouped": "그룹 없음",
+      "clearFilters": "필터 지우기",
+      "add": "북마크 추가",
+      "edit": "북마크 편집",
+      "cancel": "취소",
+      "bookmarkTitle": "북마크 제목",
+      "newGroup": "새 그룹",
+      "newGroupPlaceholder": "새 그룹 이름...",
+      "noApp": "앱 없음",
+      "icon": "아이콘",
+      "color": "색상",
+      "pinToTop": "상단에 고정",
+      "pin": "북마크 고정",
+      "unpin": "북마크 고정 해제",
+      "save": "저장",
+      "delete": "삭제",
+      "signInPrompt": "북마크를 사용하려면 로그인하세요",
+      "empty": "저장된 북마크가 없습니다",
+      "emptyFiltered": "일치하는 북마크가 없습니다"
+    },
+    "settings": {
+      "general": "일반",
+      "notifications": "알림"
+    }
+  }
+}

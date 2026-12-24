@@ -126,7 +126,7 @@ export function AppNotificationsSettings({ appId, appName, apiBaseUrl = "/elysia
 
   return (
     <Card effect="frost">
-      <CardContent className="flex flex-col gap-4 pt-6">
+      <CardContent className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm font-medium">In-app notifications</p>

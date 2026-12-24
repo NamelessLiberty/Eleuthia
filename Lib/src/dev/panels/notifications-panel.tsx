@@ -173,7 +173,7 @@ export function NotificationsPanel() {
             {includeBlocks && (
               <div className="space-y-1.5">
                 <Label>Interactive Blocks (JSON)</Label>
-                <Textarea value={blocksJson} onChange={(e) => setBlocksJson(e.target.value)} rows={5} className="text-xs font-mono" />
+                <Textarea size="s" value={blocksJson} onChange={(e) => setBlocksJson(e.target.value)} rows={5} className="font-mono" />
               </div>
             )}
 
@@ -201,11 +201,11 @@ export function NotificationsPanel() {
               <span className="font-semibold text-foreground">Response</span>
               <div className="gap-2 flex items-center">
                 <Badge>{result.status}</Badge>
-                <span className="text-grey-vibrant">{result.durationMs} ms</span>
+                <span className="text-muted-foreground">{result.durationMs} ms</span>
               </div>
             </div>
           </CardHeader>
-          <CardContent className="pt-0 pb-3">
+          <CardContent>
             <pre className="p-2.5 overflow-x-auto rounded-md border border-border/60 bg-background/70 font-mono text-[11px] whitespace-pre-wrap">{result.body}</pre>
           </CardContent>
         </Card>

@@ -17,7 +17,7 @@ import {
   IconTool,
   IconX,
 } from "@NamelessLiberty/hephaestus/icons"
-import { cn } from "@NamelessLiberty/hephaestus"
+import { Tooltip, TooltipContent, TooltipTrigger, cn } from "@NamelessLiberty/hephaestus"
 import { initDevInterceptors, useDevLogs } from "./dev/dev-interceptors"
 import { usePageMetadata } from "./dev/use-page-metadata"
 import { NetworkPanel } from "./dev/panels/network-panel"
@@ -364,23 +364,27 @@ export function EleuthiaDevTools({ appState }: EleuthiaDevToolsProps = {}) {
   return (
     <div data-eleuthia-devtools="root">
       {!isOpen && (
-        <button
-          type="button"
-          onPointerDown={onCirclePointerDown}
-          style={{ left: circlePos.x, top: circlePos.y }}
-          className="size-11 border-zinc-700/80 bg-zinc-950/90 text-zinc-100 shadow-xl backdrop-blur-md hover:border-zinc-500 fixed z-50 flex cursor-grab items-center justify-center rounded-full border transition-transform hover:scale-105 active:scale-95 active:cursor-grabbing"
-          title="Open Eleuthia DevTools (Ctrl+Shift+D) — Drag to move"
-          aria-label="Open Eleuthia DevTools"
-        >
-          <IconTool className="size-5 text-zinc-200" />
-          {totalErrors > 0 ? (
-            <span className="-end-1 -top-1 min-w-4 bg-rose-500 px-1 font-bold text-white shadow absolute flex items-center justify-center rounded-full text-[9px]">{totalErrors > 99 ? "99+" : totalErrors}</span>
-          ) : warnCount > 0 ? (
-            <span className="-end-1 -top-1 min-w-4 bg-amber-500 px-1 font-bold text-black shadow absolute flex items-center justify-center rounded-full text-[9px]">{warnCount}</span>
-          ) : (
-            <span className="end-0.5 top-0.5 size-2.5 border-zinc-950 bg-emerald-500 absolute rounded-full border" />
-          )}
-        </button>
+        <Tooltip>
+          <TooltipTrigger>
+            <button
+              type="button"
+              onPointerDown={onCirclePointerDown}
+              style={{ left: circlePos.x, top: circlePos.y }}
+              className="size-11 border-zinc-700/80 bg-zinc-950/90 text-zinc-100 shadow-xl backdrop-blur-md hover:border-zinc-500 fixed z-50 flex cursor-grab items-center justify-center rounded-full border transition-transform hover:scale-105 active:scale-95 active:cursor-grabbing"
+              aria-label="Open Eleuthia DevTools"
+            >
+              <IconTool className="size-5 text-zinc-200" />
+              {totalErrors > 0 ? (
+                <span className="-end-1 -top-1 min-w-4 bg-rose-500 px-1 font-bold text-white shadow absolute flex items-center justify-center rounded-full text-[9px]">{totalErrors > 99 ? "99+" : totalErrors}</span>
+              ) : warnCount > 0 ? (
+                <span className="-end-1 -top-1 min-w-4 bg-amber-500 px-1 font-bold text-black shadow absolute flex items-center justify-center rounded-full text-[9px]">{warnCount}</span>
+              ) : (
+                <span className="end-0.5 top-0.5 size-2.5 border-zinc-950 bg-emerald-500 absolute rounded-full border" />
+              )}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>Open Eleuthia DevTools (Ctrl+Shift+D) — Drag to move</TooltipContent>
+        </Tooltip>
       )}
 
       {isOpen && (
@@ -412,12 +416,22 @@ export function EleuthiaDevTools({ appState }: EleuthiaDevToolsProps = {}) {
             </div>
 
             <div className="gap-1 flex items-center">
-              <button type="button" onClick={() => setIsMaximized((v) => !v)} className="p-1 rounded-md text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground" title={isMaximized ? "Restore window" : "Maximize window"}>
-                {isMaximized ? <IconMinimize className="size-3.5" /> : <IconMaximize className="size-3.5" />}
-              </button>
-              <button type="button" onClick={() => setIsOpen(false)} className="p-1 rounded-md text-grey-vibrant transition-colors hover:bg-accent hover:text-foreground" title="Close DevTools (Ctrl+Shift+D)">
-                <IconX className="size-3.5" />
-              </button>
+              <Tooltip>
+                <TooltipTrigger>
+                  <button type="button" onClick={() => setIsMaximized((v) => !v)} aria-label={isMaximized ? "Restore window" : "Maximize window"} className="p-1 rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+                    {isMaximized ? <IconMinimize className="size-3.5" /> : <IconMaximize className="size-3.5" />}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>{isMaximized ? "Restore window" : "Maximize window"}</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger>
+                  <button type="button" onClick={() => setIsOpen(false)} aria-label="Close DevTools" className="p-1 rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+                    <IconX className="size-3.5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>Close DevTools (Ctrl+Shift+D)</TooltipContent>
+              </Tooltip>
             </div>
           </div>
 
@@ -429,13 +443,13 @@ export function EleuthiaDevTools({ appState }: EleuthiaDevToolsProps = {}) {
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
                   "gap-1.5 px-2.5 py-1 flex shrink-0 items-center rounded-md font-mono text-[11px] transition-colors",
-                  activeTab === tab.id ? "font-semibold shadow-xs bg-background text-foreground" : "text-grey-vibrant hover:bg-accent/50 hover:text-foreground"
+                  activeTab === tab.id ? "font-semibold shadow-xs bg-background text-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
                 )}
               >
                 {tab.icon}
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && (
-                  <span className={cn("py-0.2 rounded px-1 font-bold text-[9px]", tab.badgeTone === "rose" ? "bg-rose-500/20 text-rose-400" : tab.badgeTone === "amber" ? "bg-amber-500/20 text-amber-400" : "bg-accent text-grey-vibrant")}>
+                  <span className={cn("py-0.2 rounded px-1 font-bold text-[9px]", tab.badgeTone === "rose" ? "bg-rose-500/20 text-rose-400" : tab.badgeTone === "amber" ? "bg-amber-500/20 text-amber-400" : "bg-accent text-muted-foreground")}>
                     {tab.badge}
                   </span>
                 )}
@@ -457,11 +471,16 @@ export function EleuthiaDevTools({ appState }: EleuthiaDevToolsProps = {}) {
           </div>
 
           {!isMaximized && (
-            <div onPointerDown={onResizePointerDown} className="end-0 bottom-0 size-4 absolute cursor-nwse-resize" title="Drag to resize">
-              <svg viewBox="0 0 12 12" className="p-0.5 size-full text-grey-vibrant/60" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <path d="M10 4L4 10M10 8L8 10" />
-              </svg>
-            </div>
+            <Tooltip>
+              <TooltipTrigger className="end-0 bottom-0 absolute">
+                <div onPointerDown={onResizePointerDown} aria-label="Drag to resize" className="size-4 cursor-nwse-resize">
+                  <svg viewBox="0 0 12 12" className="p-0.5 size-full text-muted-foreground/60" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <path d="M10 4L4 10M10 8L8 10" />
+                  </svg>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>Drag to resize</TooltipContent>
+            </Tooltip>
           )}
         </div>
       )}

@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Záložky",
+      "notifications": "Oznámení",
+      "friends": "Přátelé",
+      "noFriends": "Zatím nebyli přidáni žádní přátelé",
+      "preferences": "Předvolby",
+      "theme": "Motiv",
+      "sidebarPosition": "Pozice postranního panelu",
+      "settings": "Nastavení",
+      "signIn": "Přihlásit se",
+      "signOut": "Odhlásit se",
+      "signedOut": "Odhlášeno",
+      "signOutFailed": "Odhlášení se nezdařilo",
+      "positions": {
+        "left": "Vlevo",
+        "right": "Vpravo",
+        "top": "Nahoře",
+        "bottom": "Dole"
+      }
+    },
+    "appMenu": {
+      "applications": "Aplikace",
+      "reorganize": "Přeuspořádat nabídku",
+      "edit": "Upravit",
+      "cancel": "Zrušit",
+      "done": "Hotovo",
+      "noApps": "Nebyly nalezeny žádné spuštěné aplikace",
+      "orderSaved": "Pořadí aplikací uloženo"
+    },
+    "notifications": {
+      "title": "Oznámení",
+      "allApps": "Všechny aplikace",
+      "unread": "Nepřečtené",
+      "markRead": "Označit jako přečtené",
+      "markAsRead": "Označit jako přečtené",
+      "markAllRead": "Označit vše jako přečtené",
+      "openLink": "Otevřít odkaz",
+      "delete": "Smazat",
+      "deleteNotification": "Smazat oznámení",
+      "empty": "Žádná oznámení nenalezena"
+    },
+    "bookmarks": {
+      "title": "Záložky",
+      "pinned": "Připnuté",
+      "searchPlaceholder": "Hledat záložky...",
+      "filter": "Filtrovat záložky",
+      "filterTooltip": "Filtrovat aplikace a skupiny",
+      "apps": "Aplikace",
+      "groups": "Skupiny",
+      "ungrouped": "Nezařazené",
+      "clearFilters": "Vymazat filtry",
+      "add": "Přidat záložku",
+      "edit": "Upravit záložku",
+      "cancel": "Zrušit",
+      "bookmarkTitle": "Název záložky",
+      "newGroup": "Nová skupina",
+      "newGroupPlaceholder": "Název nové skupiny...",
+      "noApp": "Žádná aplikace",
+      "icon": "Ikona",
+      "color": "Barva",
+      "pinToTop": "Připnout nahoru",
+      "pin": "Připnout záložku",
+      "unpin": "Odepnout záložku",
+      "save": "Uložit",
+      "delete": "Smazat",
+      "signInPrompt": "Pro používání záložek se přihlaste",
+      "empty": "Žádné uložené záložky",
+      "emptyFiltered": "Žádné odpovídající záložky"
+    },
+    "settings": {
+      "general": "Obecné",
+      "notifications": "Oznámení"
+    }
+  }
+}

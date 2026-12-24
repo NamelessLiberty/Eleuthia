@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "બુકમાર્ક્સ",
+      "notifications": "સૂચનાઓ",
+      "friends": "મિત્રો",
+      "noFriends": "હજી સુધી કોઈ મિત્રો ઉમેરાયા નથી",
+      "preferences": "પસંદગીઓ",
+      "theme": "થીમ",
+      "sidebarPosition": "સાઇડબારની સ્થિતિ",
+      "settings": "સેટિંગ્સ",
+      "signIn": "સાઇન ઇન કરો",
+      "signOut": "સાઇન આઉટ કરો",
+      "signedOut": "સાઇન આઉટ થઈ ગયું",
+      "signOutFailed": "સાઇન આઉટ નિષ્ફળ ગયું",
+      "positions": {
+        "left": "ડાબે",
+        "right": "જમણે",
+        "top": "ઉપર",
+        "bottom": "નીચે"
+      }
+    },
+    "appMenu": {
+      "applications": "એપ્લિકેશન્સ",
+      "reorganize": "મેનૂ ફરીથી ગોઠવો",
+      "edit": "સંપાદિત કરો",
+      "cancel": "રદ કરો",
+      "done": "પૂર્ણ",
+      "noApps": "ચાલતી કોઈ એપ્સ મળી નથી",
+      "orderSaved": "એપ્સનો ક્રમ સાચવ્યો"
+    },
+    "notifications": {
+      "title": "સૂચનાઓ",
+      "allApps": "બધી એપ્સ",
+      "unread": "ન વાંચેલી",
+      "markRead": "વાંચેલી ચિહ્નિત કરો",
+      "markAsRead": "વાંચેલી તરીકે ચિહ્નિત કરો",
+      "markAllRead": "બધી વાંચેલી ચિહ્નિત કરો",
+      "openLink": "લિંક ખોલો",
+      "delete": "કાઢી નાખો",
+      "deleteNotification": "સૂચના કાઢી નાખો",
+      "empty": "કોઈ સૂચના મળી નથી"
+    },
+    "bookmarks": {
+      "title": "બુકમાર્ક્સ",
+      "pinned": "પિન કરેલા",
+      "searchPlaceholder": "બુકમાર્ક્સ શોધો...",
+      "filter": "બુકમાર્ક્સ ફિલ્ટર કરો",
+      "filterTooltip": "એપ્સ અને જૂથો ફિલ્ટર કરો",
+      "apps": "એપ્સ",
+      "groups": "જૂથો",
+      "ungrouped": "જૂથ વગરના",
+      "clearFilters": "ફિલ્ટર્સ સાફ કરો",
+      "add": "બુકમાર્ક ઉમેરો",
+      "edit": "બુકમાર્ક સંપાદિત કરો",
+      "cancel": "રદ કરો",
+      "bookmarkTitle": "બુકમાર્ક શીર્ષક",
+      "newGroup": "નવું જૂથ",
+      "newGroupPlaceholder": "નવા જૂથનું નામ...",
+      "noApp": "કોઈ એપ નહીં",
+      "icon": "આઇકન",
+      "color": "રંગ",
+      "pinToTop": "ટોચ પર પિન કરો",
+      "pin": "બુકમાર્ક પિન કરો",
+      "unpin": "બુકમાર્ક અનપિન કરો",
+      "save": "સાચવો",
+      "delete": "કાઢી નાખો",
+      "signInPrompt": "બુકમાર્ક્સ વાપરવા માટે સાઇન ઇન કરો",
+      "empty": "કોઈ સાચવેલા બુકમાર્ક્સ નથી",
+      "emptyFiltered": "કોઈ મેળ ખાતા બુકમાર્ક્સ નથી"
+    },
+    "settings": {
+      "general": "સામાન્ય",
+      "notifications": "સૂચનાઓ"
+    }
+  }
+}

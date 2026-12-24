@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Legosignoj",
+      "notifications": "Sciigoj",
+      "friends": "Amikoj",
+      "noFriends": "Neniuj amikoj aldonitaj ankoraŭ",
+      "preferences": "Agordoj",
+      "theme": "Etoso",
+      "sidebarPosition": "Pozicio de flanka strio",
+      "settings": "Agordoj",
+      "signIn": "Ensaluti",
+      "signOut": "Elsaluti",
+      "signedOut": "Elsalutite",
+      "signOutFailed": "Elsaluto malsukcesis",
+      "positions": {
+        "left": "Maldekstre",
+        "right": "Dekstre",
+        "top": "Supre",
+        "bottom": "Malsupre"
+      }
+    },
+    "appMenu": {
+      "applications": "Aplikaĵoj",
+      "reorganize": "Reorganizi menuon",
+      "edit": "Redakti",
+      "cancel": "Nuligi",
+      "done": "Preta",
+      "noApps": "Neniuj ruliĝantaj aplikaĵoj trovitaj",
+      "orderSaved": "Ordo de aplikaĵoj konservita"
+    },
+    "notifications": {
+      "title": "Sciigoj",
+      "allApps": "Ĉiuj aplikaĵoj",
+      "unread": "Nelegitaj",
+      "markRead": "Marki legita",
+      "markAsRead": "Marki kiel legita",
+      "markAllRead": "Marki ĉiujn legitaj",
+      "openLink": "Malfermi ligilon",
+      "delete": "Forigi",
+      "deleteNotification": "Forigi sciigon",
+      "empty": "Neniuj sciigoj trovitaj"
+    },
+    "bookmarks": {
+      "title": "Legosignoj",
+      "pinned": "Alpinglitaj",
+      "searchPlaceholder": "Serĉi legosignojn...",
+      "filter": "Filtri legosignojn",
+      "filterTooltip": "Filtri aplikaĵojn kaj grupojn",
+      "apps": "Aplikaĵoj",
+      "groups": "Grupoj",
+      "ungrouped": "Sengrupaj",
+      "clearFilters": "Viŝi filtrilojn",
+      "add": "Aldoni legosignon",
+      "edit": "Redakti legosignon",
+      "cancel": "Nuligi",
+      "bookmarkTitle": "Titolo de legosigno",
+      "newGroup": "Nova grupo",
+      "newGroupPlaceholder": "Nomo de nova grupo...",
+      "noApp": "Neniu aplikaĵo",
+      "icon": "Piktogramo",
+      "color": "Koloro",
+      "pinToTop": "Alpingli supren",
+      "pin": "Alpingli legosignon",
+      "unpin": "Depingli legosignon",
+      "save": "Konservi",
+      "delete": "Forigi",
+      "signInPrompt": "Ensalutu por uzi legosignojn",
+      "empty": "Neniuj konservitaj legosignoj",
+      "emptyFiltered": "Neniuj kongruaj legosignoj"
+    },
+    "settings": {
+      "general": "Ĝenerala",
+      "notifications": "Sciigoj"
+    }
+  }
+}

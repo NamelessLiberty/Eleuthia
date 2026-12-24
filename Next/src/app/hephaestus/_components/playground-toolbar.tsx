@@ -104,11 +104,12 @@ export function PlaygroundToolbar({
           />
           <Input
             type="search"
+            size="s"
             aria-label="Filter components"
             placeholder="Filter components..."
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            className="h-8 w-40 ps-8 text-xs sm:w-48"
+            className="w-40 ps-8 sm:w-48"
           />
         </div>
 

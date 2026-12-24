@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react"
 import { IconBorderAll, IconCheck, IconClick, IconCopy, IconLayoutDashboard, IconPalette, IconTextDirectionLtr, IconTextDirectionRtl } from "@NamelessLiberty/hephaestus/icons"
-import { Button } from "@NamelessLiberty/hephaestus"
+import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@NamelessLiberty/hephaestus"
 
 interface InspectedElementInfo {
   tag: string
@@ -250,7 +250,7 @@ export function InspectorPanel() {
     <div className="space-y-3 p-3 h-full overflow-y-auto">
       <div className="gap-2 sm:grid-cols-4 grid grid-cols-2">
         <div className="px-3 py-2 rounded-lg border border-border/70 bg-accent/20">
-          <div className="font-medium text-[10px] text-grey-vibrant uppercase">Viewport</div>
+          <div className="font-medium text-[10px] text-muted-foreground uppercase">Viewport</div>
           <div className="mt-0.5 gap-1.5 text-xs font-semibold flex items-center font-mono">
             <span>
               {viewport.width}x{viewport.height}
@@ -259,7 +259,7 @@ export function InspectorPanel() {
           </div>
         </div>
 
-        <Button variant={picking ? "primary" : "outline"} onClick={() => setPicking((v) => !v)} className="gap-2 px-3 py-2 text-xs h-auto justify-start font-mono">
+        <Button variant={picking ? "primary" : "outline"} onClick={() => setPicking((v) => !v)} className="h-auto py-2 justify-start font-mono">
           <IconClick className="size-4 shrink-0" />
           <div className="text-start">
             <div className="font-semibold">{picking ? "Picking..." : "Pick Element"}</div>
@@ -267,7 +267,7 @@ export function InspectorPanel() {
           </div>
         </Button>
 
-        <Button variant={dir === "rtl" ? "primary" : "outline"} onClick={toggleDir} className="gap-2 px-3 py-2 text-xs h-auto justify-start font-mono">
+        <Button variant={dir === "rtl" ? "primary" : "outline"} onClick={toggleDir} className="h-auto py-2 justify-start font-mono">
           {dir === "rtl" ? <IconTextDirectionRtl className="size-4 shrink-0" /> : <IconTextDirectionLtr className="size-4 shrink-0" />}
           <div className="text-start">
             <div className="font-semibold">Dir: {dir.toUpperCase()}</div>
@@ -275,7 +275,7 @@ export function InspectorPanel() {
           </div>
         </Button>
 
-        <Button variant={outlinesOn ? "primary" : "outline"} onClick={() => setOutlinesOn((v) => !v)} className="gap-2 px-3 py-2 text-xs h-auto justify-start font-mono">
+        <Button variant={outlinesOn ? "primary" : "outline"} onClick={() => setOutlinesOn((v) => !v)} className="h-auto py-2 justify-start font-mono">
           <IconBorderAll className="size-4 shrink-0" />
           <div className="text-start">
             <div className="font-semibold">Outlines</div>
@@ -293,7 +293,7 @@ export function InspectorPanel() {
                 &lt;{inspected.tag}
                 {inspected.id ? `#${inspected.id}` : ""}&gt;
               </span>
-              <span className="rounded px-1.5 py-0.5 bg-accent text-[10px] text-grey-vibrant">
+              <span className="rounded px-1.5 py-0.5 bg-accent text-[10px] text-muted-foreground">
                 {inspected.rect.width}x{inspected.rect.height}
               </span>
             </div>
@@ -305,7 +305,7 @@ export function InspectorPanel() {
             )}
           </div>
 
-          <div className="truncate font-mono text-[10px] text-grey-vibrant">{inspected.path}</div>
+          <div className="truncate font-mono text-[10px] text-muted-foreground">{inspected.path}</div>
 
           {inspected.classes.length > 0 && (
             <div className="gap-1 flex flex-wrap">
@@ -320,29 +320,32 @@ export function InspectorPanel() {
           <div className="gap-1.5 p-2 sm:grid-cols-3 grid grid-cols-2 rounded-md border border-border/60 bg-background/60 font-mono text-[10px]">
             {Object.entries(inspected.styles).map(([k, v]) => (
               <div key={k} className="min-w-0">
-                <span className="text-grey-vibrant">{k}: </span>
-                <span className="truncate text-foreground" title={v}>
-                  {v}
-                </span>
+                <span className="text-muted-foreground">{k}: </span>
+                <Tooltip delayDuration={250}>
+                  <TooltipTrigger className="min-w-0 max-w-full">
+                    <span className="truncate text-foreground">{v}</span>
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-xs break-all font-mono text-[11px]">{v}</TooltipContent>
+                </Tooltip>
               </div>
             ))}
           </div>
         </div>
       ) : (
-        <div className="p-4 text-xs rounded-lg border border-dashed border-border/70 text-center font-mono text-grey-vibrant">
+        <div className="p-4 text-xs rounded-lg border border-dashed border-border/70 text-center font-mono text-muted-foreground">
           Click &quot;Pick Element&quot; and click any element on the page to inspect its classes, dimensions, and computed styles.
         </div>
       )}
 
       <div className="p-3 rounded-lg border border-border/70 bg-accent/20">
         <div className="mb-2 gap-1.5 text-xs font-semibold flex items-center font-mono text-foreground">
-          <IconPalette className="size-3.5 text-grey-vibrant" />
+          <IconPalette className="size-3.5 text-muted-foreground" />
           <span>CSS Theme Tokens</span>
         </div>
         <div className="gap-1.5 sm:grid-cols-2 grid grid-cols-1 font-mono text-[11px]">
           {cssTokens.map((t) => (
             <div key={t.name} className="gap-2 rounded px-2 py-1 flex items-center justify-between border border-border/50 bg-background/60">
-              <span className="truncate text-grey-vibrant">{t.name}</span>
+              <span className="truncate text-muted-foreground">{t.name}</span>
               <span className="gap-1.5 flex shrink-0 items-center text-foreground">
                 {t.name !== "--radius" && <span className="size-3 rounded-xs border border-border" style={{ backgroundColor: `var(${t.name})` }} />}
                 <span className="max-w-[110px] truncate text-[10px]">{t.value}</span>

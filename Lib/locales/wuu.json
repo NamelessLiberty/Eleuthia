@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "书签",
+      "notifications": "通知",
+      "friends": "朋友",
+      "noFriends": "还呒没加过朋友",
+      "preferences": "偏好设置",
+      "theme": "主题",
+      "sidebarPosition": "侧边栏位置",
+      "settings": "设置",
+      "signIn": "登录",
+      "signOut": "退出登录",
+      "signedOut": "退出好了",
+      "signOutFailed": "退出登录失败",
+      "positions": {
+        "left": "左边",
+        "right": "右边",
+        "top": "上头",
+        "bottom": "下头"
+      }
+    },
+    "appMenu": {
+      "applications": "应用程序",
+      "reorganize": "重新排好菜单",
+      "edit": "编辑",
+      "cancel": "取消",
+      "done": "好哉",
+      "noApps": "寻勿着勒浪运行个应用",
+      "orderSaved": "应用顺序保存好了"
+    },
+    "notifications": {
+      "title": "通知",
+      "allApps": "所有应用",
+      "unread": "未读",
+      "markRead": "标成已读",
+      "markAsRead": "标为已读",
+      "markAllRead": "全标成已读",
+      "openLink": "打开链接",
+      "delete": "删脱",
+      "deleteNotification": "删脱通知",
+      "empty": "寻勿着通知"
+    },
+    "bookmarks": {
+      "title": "书签",
+      "pinned": "置顶个",
+      "searchPlaceholder": "寻书签...",
+      "filter": "筛选书签",
+      "filterTooltip": "筛选应用搭分组",
+      "apps": "应用",
+      "groups": "分组",
+      "ungrouped": "未分组",
+      "clearFilters": "清脱筛选",
+      "add": "加书签",
+      "edit": "编辑书签",
+      "cancel": "取消",
+      "bookmarkTitle": "书签标题",
+      "newGroup": "新分组",
+      "newGroupPlaceholder": "新分组名称...",
+      "noApp": "呒没应用",
+      "icon": "图标",
+      "color": "颜色",
+      "pinToTop": "钉勒顶头",
+      "pin": "钉牢书签",
+      "unpin": "取消钉牢书签",
+      "save": "保存",
+      "delete": "删脱",
+      "signInPrompt": "登录仔好使用书签",
+      "empty": "呒没保存个书签",
+      "emptyFiltered": "呒没匹配个书签"
+    },
+    "settings": {
+      "general": "通用",
+      "notifications": "通知"
+    }
+  }
+}

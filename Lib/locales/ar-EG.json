@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "الإشارات المرجعية",
+      "notifications": "الإشعارات",
+      "friends": "الأصدقاء",
+      "noFriends": "مفيش أصدقاء متضافين لحد دلوقتي",
+      "preferences": "التفضيلات",
+      "theme": "الثيم",
+      "sidebarPosition": "مكان قائمة الجنب",
+      "settings": "الإعدادات",
+      "signIn": "تسجيل الدخول",
+      "signOut": "تسجيل الخروج",
+      "signedOut": "اتسجّل الخروج",
+      "signOutFailed": "ما قدرناش نسجّل الخروج",
+      "positions": {
+        "left": "شمال",
+        "right": "يمين",
+        "top": "فوق",
+        "bottom": "تحت"
+      }
+    },
+    "appMenu": {
+      "applications": "التطبيقات",
+      "reorganize": "إعادة ترتيب القائمة",
+      "edit": "تعديل",
+      "cancel": "إلغاء",
+      "done": "تم",
+      "noApps": "مفيش تطبيقات شغالة دلوقتي",
+      "orderSaved": "ترتيب التطبيقات اتحفظ"
+    },
+    "notifications": {
+      "title": "الإشعارات",
+      "allApps": "كل التطبيقات",
+      "unread": "غير مقروءة",
+      "markRead": "تحديد كمقروء",
+      "markAsRead": "تحديد كمقروء",
+      "markAllRead": "تحديد الكل كمقروء",
+      "openLink": "افتح الرابط",
+      "delete": "حذف",
+      "deleteNotification": "احذف الإشعار",
+      "empty": "مفيش إشعارات"
+    },
+    "bookmarks": {
+      "title": "الإشارات المرجعية",
+      "pinned": "المثبتة",
+      "searchPlaceholder": "ابحث في الإشارات المرجعية...",
+      "filter": "فلترة الإشارات المرجعية",
+      "filterTooltip": "فلترة التطبيقات والمجموعات",
+      "apps": "التطبيقات",
+      "groups": "المجموعات",
+      "ungrouped": "من غير مجموعة",
+      "clearFilters": "امسح الفلاتر",
+      "add": "إضافة إشارة مرجعية",
+      "edit": "تعديل الإشارة المرجعية",
+      "cancel": "إلغاء",
+      "bookmarkTitle": "عنوان الإشارة المرجعية",
+      "newGroup": "مجموعة جديدة",
+      "newGroupPlaceholder": "اسم المجموعة الجديدة...",
+      "noApp": "من غير تطبيق",
+      "icon": "الأيقونة",
+      "color": "اللون",
+      "pinToTop": "تثبيت فوق",
+      "pin": "تثبيت الإشارة المرجعية",
+      "unpin": "إلغاء تثبيت الإشارة المرجعية",
+      "save": "حفظ",
+      "delete": "حذف",
+      "signInPrompt": "سجّل الدخول عشان تستخدم الإشارات المرجعية",
+      "empty": "مفيش إشارات مرجعية محفوظة",
+      "emptyFiltered": "مفيش إشارات مرجعية مطابقة"
+    },
+    "settings": {
+      "general": "عام",
+      "notifications": "الإشعارات"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "বুকমার্ক",
+      "notifications": "বিজ্ঞপ্তি",
+      "friends": "বন্ধু",
+      "noFriends": "এখনও কোনো বন্ধু যোগ করা হয়নি",
+      "preferences": "পছন্দসমূহ",
+      "theme": "থিম",
+      "sidebarPosition": "সাইডবারের অবস্থান",
+      "settings": "সেটিংস",
+      "signIn": "সাইন ইন",
+      "signOut": "সাইন আউট",
+      "signedOut": "সাইন আউট হয়েছে",
+      "signOutFailed": "সাইন আউট ব্যর্থ হয়েছে",
+      "positions": {
+        "left": "বাম",
+        "right": "ডান",
+        "top": "উপর",
+        "bottom": "নিচ"
+      }
+    },
+    "appMenu": {
+      "applications": "অ্যাপ্লিকেশন",
+      "reorganize": "মেনু পুনর্বিন্যাস করুন",
+      "edit": "সম্পাদনা",
+      "cancel": "বাতিল করুন",
+      "done": "সম্পন্ন",
+      "noApps": "কোনো চলমান অ্যাপ পাওয়া যায়নি",
+      "orderSaved": "অ্যাপের ক্রম সংরক্ষিত হয়েছে"
+    },
+    "notifications": {
+      "title": "বিজ্ঞপ্তি",
+      "allApps": "সব অ্যাপ",
+      "unread": "অপঠিত",
+      "markRead": "পঠিত চিহ্নিত করুন",
+      "markAsRead": "পঠিত হিসেবে চিহ্নিত করুন",
+      "markAllRead": "সব পঠিত চিহ্নিত করুন",
+      "openLink": "লিঙ্ক খুলুন",
+      "delete": "মুছুন",
+      "deleteNotification": "বিজ্ঞপ্তি মুছুন",
+      "empty": "কোনো বিজ্ঞপ্তি পাওয়া যায়নি"
+    },
+    "bookmarks": {
+      "title": "বুকমার্ক",
+      "pinned": "পিন করা",
+      "searchPlaceholder": "বুকমার্ক খুঁজুন...",
+      "filter": "বুকমার্ক ফিল্টার করুন",
+      "filterTooltip": "অ্যাপ এবং গ্রুপ ফিল্টার করুন",
+      "apps": "অ্যাপ",
+      "groups": "গ্রুপ",
+      "ungrouped": "গ্রুপবিহীন",
+      "clearFilters": "ফিল্টার মুছুন",
+      "add": "বুকমার্ক যোগ করুন",
+      "edit": "বুকমার্ক সম্পাদনা করুন",
+      "cancel": "বাতিল করুন",
+      "bookmarkTitle": "বুকমার্কের শিরোনাম",
+      "newGroup": "নতুন গ্রুপ",
+      "newGroupPlaceholder": "নতুন গ্রুপের নাম...",
+      "noApp": "কোনো অ্যাপ নয়",
+      "icon": "আইকন",
+      "color": "রঙ",
+      "pinToTop": "উপরে পিন করুন",
+      "pin": "বুকমার্ক পিন করুন",
+      "unpin": "বুকমার্ক আনপিন করুন",
+      "save": "সংরক্ষণ করুন",
+      "delete": "মুছুন",
+      "signInPrompt": "বুকমার্ক ব্যবহার করতে সাইন ইন করুন",
+      "empty": "কোনো সংরক্ষিত বুকমার্ক নেই",
+      "emptyFiltered": "কোনো মিল থাকা বুকমার্ক নেই"
+    },
+    "settings": {
+      "general": "সাধারণ",
+      "notifications": "বিজ্ঞপ্তি"
+    }
+  }
+}

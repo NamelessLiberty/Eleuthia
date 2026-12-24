@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Oznake",
+      "notifications": "Obavijesti",
+      "friends": "Prijatelji",
+      "noFriends": "Još nema dodanih prijatelja",
+      "preferences": "Postavke prikaza",
+      "theme": "Tema",
+      "sidebarPosition": "Pozicija bočne trake",
+      "settings": "Postavke",
+      "signIn": "Prijava",
+      "signOut": "Odjava",
+      "signedOut": "Odjavljeni ste",
+      "signOutFailed": "Odjava nije uspjela",
+      "positions": {
+        "left": "Lijevo",
+        "right": "Desno",
+        "top": "Gore",
+        "bottom": "Dolje"
+      }
+    },
+    "appMenu": {
+      "applications": "Aplikacije",
+      "reorganize": "Preuredi meni",
+      "edit": "Uredi",
+      "cancel": "Otkaži",
+      "done": "Gotovo",
+      "noApps": "Nisu pronađene pokrenute aplikacije",
+      "orderSaved": "Redoslijed aplikacija je sačuvan"
+    },
+    "notifications": {
+      "title": "Obavijesti",
+      "allApps": "Sve aplikacije",
+      "unread": "Nepročitano",
+      "markRead": "Označi pročitano",
+      "markAsRead": "Označi kao pročitano",
+      "markAllRead": "Označi sve pročitano",
+      "openLink": "Otvori link",
+      "delete": "Obriši",
+      "deleteNotification": "Obriši obavijest",
+      "empty": "Nema pronađenih obavijesti"
+    },
+    "bookmarks": {
+      "title": "Oznake",
+      "pinned": "Zakačeno",
+      "searchPlaceholder": "Pretraži oznake...",
+      "filter": "Filtriraj oznake",
+      "filterTooltip": "Filtriraj aplikacije i grupe",
+      "apps": "Aplikacije",
+      "groups": "Grupe",
+      "ungrouped": "Negrupisano",
+      "clearFilters": "Očisti filtere",
+      "add": "Dodaj oznaku",
+      "edit": "Uredi oznaku",
+      "cancel": "Otkaži",
+      "bookmarkTitle": "Naslov oznake",
+      "newGroup": "Nova grupa",
+      "newGroupPlaceholder": "Naziv nove grupe...",
+      "noApp": "Bez aplikacije",
+      "icon": "Ikona",
+      "color": "Boja",
+      "pinToTop": "Zakači na vrh",
+      "pin": "Zakači oznaku",
+      "unpin": "Otkači oznaku",
+      "save": "Sačuvaj",
+      "delete": "Obriši",
+      "signInPrompt": "Prijavite se da koristite oznake",
+      "empty": "Nema sačuvanih oznaka",
+      "emptyFiltered": "Nema odgovarajućih oznaka"
+    },
+    "settings": {
+      "general": "Opće",
+      "notifications": "Obavijesti"
+    }
+  }
+}

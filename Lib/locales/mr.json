@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "बुकमार्क",
+      "notifications": "सूचना",
+      "friends": "मित्र",
+      "noFriends": "अद्याप कोणतेही मित्र जोडलेले नाहीत",
+      "preferences": "प्राधान्ये",
+      "theme": "थीम",
+      "sidebarPosition": "साइडबार स्थान",
+      "settings": "सेटिंग्ज",
+      "signIn": "साइन इन करा",
+      "signOut": "साइन आउट करा",
+      "signedOut": "साइन आउट झाले",
+      "signOutFailed": "साइन आउट करण्यात अयशस्वी",
+      "positions": {
+        "left": "डावीकडे",
+        "right": "उजवीकडे",
+        "top": "वर",
+        "bottom": "खाली"
+      }
+    },
+    "appMenu": {
+      "applications": "अॅप्लिकेशन्स",
+      "reorganize": "मेनूची पुनर्रचना करा",
+      "edit": "संपादित करा",
+      "cancel": "रद्द करा",
+      "done": "पूर्ण झाले",
+      "noApps": "कोणतेही चालू अॅप्स आढळले नाहीत",
+      "orderSaved": "अॅप क्रम जतन केला"
+    },
+    "notifications": {
+      "title": "सूचना",
+      "allApps": "सर्व अॅप्स",
+      "unread": "न वाचलेले",
+      "markRead": "वाचले म्हणून चिन्हांकित करा",
+      "markAsRead": "वाचलेले म्हणून चिन्हांकित करा",
+      "markAllRead": "सर्व वाचले म्हणून चिन्हांकित करा",
+      "openLink": "दुवा उघडा",
+      "delete": "हटवा",
+      "deleteNotification": "सूचना हटवा",
+      "empty": "कोणत्याही सूचना आढळल्या नाहीत"
+    },
+    "bookmarks": {
+      "title": "बुकमार्क",
+      "pinned": "पिन केलेले",
+      "searchPlaceholder": "बुकमार्क शोधा...",
+      "filter": "बुकमार्क फिल्टर करा",
+      "filterTooltip": "अॅप्स आणि गट फिल्टर करा",
+      "apps": "अॅप्स",
+      "groups": "गट",
+      "ungrouped": "गटविरहित",
+      "clearFilters": "फिल्टर साफ करा",
+      "add": "बुकमार्क जोडा",
+      "edit": "बुकमार्क संपादित करा",
+      "cancel": "रद्द करा",
+      "bookmarkTitle": "बुकमार्क शीर्षक",
+      "newGroup": "नवीन गट",
+      "newGroupPlaceholder": "नवीन गटाचे नाव...",
+      "noApp": "अॅप नाही",
+      "icon": "आयकॉन",
+      "color": "रंग",
+      "pinToTop": "शीर्षस्थानी पिन करा",
+      "pin": "बुकमार्क पिन करा",
+      "unpin": "बुकमार्क अनपिन करा",
+      "save": "जतन करा",
+      "delete": "हटवा",
+      "signInPrompt": "बुकमार्क वापरण्यासाठी साइन इन करा",
+      "empty": "कोणतेही जतन केलेले बुकमार्क नाहीत",
+      "emptyFiltered": "जुळणारे बुकमार्क नाहीत"
+    },
+    "settings": {
+      "general": "सामान्य",
+      "notifications": "सूचना"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Alamun shafi",
+      "notifications": "Sanarwa",
+      "friends": "Abokai",
+      "noFriends": "Ba a ƙara abokai ba tukuna",
+      "preferences": "Zaɓuɓɓuka",
+      "theme": "Jigo",
+      "sidebarPosition": "Matsayin sandar gefe",
+      "settings": "Saituna",
+      "signIn": "Shiga",
+      "signOut": "Fita",
+      "signedOut": "An fita",
+      "signOutFailed": "An kasa fita",
+      "positions": {
+        "left": "Hagu",
+        "right": "Dama",
+        "top": "Sama",
+        "bottom": "Ƙasa"
+      }
+    },
+    "appMenu": {
+      "applications": "Manhajoji",
+      "reorganize": "Sake tsara menu",
+      "edit": "Gyara",
+      "cancel": "Soke",
+      "done": "An gama",
+      "noApps": "Ba a gano manhajojin da ke aiki ba",
+      "orderSaved": "An ajiye jerin manhajoji"
+    },
+    "notifications": {
+      "title": "Sanarwa",
+      "allApps": "Duk manhajoji",
+      "unread": "Waɗanda ba a karanta ba",
+      "markRead": "Alama an karanta",
+      "markAsRead": "Yi alama cewa an karanta",
+      "markAllRead": "Alama duk an karanta",
+      "openLink": "Buɗe hanyar haɗi",
+      "delete": "Goge",
+      "deleteNotification": "Goge sanarwa",
+      "empty": "Ba a sami sanarwa ba"
+    },
+    "bookmarks": {
+      "title": "Alamun shafi",
+      "pinned": "Maƙalallu",
+      "searchPlaceholder": "Nemi alamun shafi...",
+      "filter": "Tace alamun shafi",
+      "filterTooltip": "Tace manhajoji da ƙungiyoyi",
+      "apps": "Manhajoji",
+      "groups": "Ƙungiyoyi",
+      "ungrouped": "Marasa ƙungiya",
+      "clearFilters": "Share matatun tacewa",
+      "add": "Ƙara alamar shafi",
+      "edit": "Gyara alamar shafi",
+      "cancel": "Soke",
+      "bookmarkTitle": "Taken alamar shafi",
+      "newGroup": "Sabuwar ƙungiya",
+      "newGroupPlaceholder": "Sunan sabuwar ƙungiya...",
+      "noApp": "Babu manhaja",
+      "icon": "Alama",
+      "color": "Launi",
+      "pinToTop": "Maƙala a sama",
+      "pin": "Maƙala alamar shafi",
+      "unpin": "Cire alamar shafi daga maƙala",
+      "save": "Ajiye",
+      "delete": "Goge",
+      "signInPrompt": "Shiga don amfani da alamun shafi",
+      "empty": "Babu alamun shafi da aka ajiye",
+      "emptyFiltered": "Babu alamun shafi da suka dace"
+    },
+    "settings": {
+      "general": "Gabaɗaya",
+      "notifications": "Sanarwa"
+    }
+  }
+}

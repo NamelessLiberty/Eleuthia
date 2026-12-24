@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Kirjanmerkit",
+      "notifications": "Ilmoitukset",
+      "friends": "Kaverit",
+      "noFriends": "Kavereita ei ole vielä lisätty",
+      "preferences": "Asetukset",
+      "theme": "Teema",
+      "sidebarPosition": "Sivupalkin sijainti",
+      "settings": "Asetukset",
+      "signIn": "Kirjaudu sisään",
+      "signOut": "Kirjaudu ulos",
+      "signedOut": "Kirjauduttu ulos",
+      "signOutFailed": "Uloskirjautuminen epäonnistui",
+      "positions": {
+        "left": "Vasen",
+        "right": "Oikea",
+        "top": "Ylhäällä",
+        "bottom": "Alhaalla"
+      }
+    },
+    "appMenu": {
+      "applications": "Sovellukset",
+      "reorganize": "Järjestä valikko uudelleen",
+      "edit": "Muokkaa",
+      "cancel": "Peruuta",
+      "done": "Valmis",
+      "noApps": "Käynnissä olevia sovelluksia ei löytynyt",
+      "orderSaved": "Sovellusten järjestys tallennettu"
+    },
+    "notifications": {
+      "title": "Ilmoitukset",
+      "allApps": "Kaikki sovellukset",
+      "unread": "Lukemattomat",
+      "markRead": "Merkitse luetuksi",
+      "markAsRead": "Merkitse luetuksi",
+      "markAllRead": "Merkitse kaikki luetuiksi",
+      "openLink": "Avaa linkki",
+      "delete": "Poista",
+      "deleteNotification": "Poista ilmoitus",
+      "empty": "Ilmoituksia ei löytynyt"
+    },
+    "bookmarks": {
+      "title": "Kirjanmerkit",
+      "pinned": "Kiinnitetyt",
+      "searchPlaceholder": "Hae kirjanmerkkejä...",
+      "filter": "Suodata kirjanmerkkejä",
+      "filterTooltip": "Suodata sovelluksia ja ryhmiä",
+      "apps": "Sovellukset",
+      "groups": "Ryhmät",
+      "ungrouped": "Ryhmittelemättömät",
+      "clearFilters": "Tyhjennä suodattimet",
+      "add": "Lisää kirjanmerkki",
+      "edit": "Muokkaa kirjanmerkkiä",
+      "cancel": "Peruuta",
+      "bookmarkTitle": "Kirjanmerkin otsikko",
+      "newGroup": "Uusi ryhmä",
+      "newGroupPlaceholder": "Uuden ryhmän nimi...",
+      "noApp": "Ei sovellusta",
+      "icon": "Kuvake",
+      "color": "Väri",
+      "pinToTop": "Kiinnitä ylös",
+      "pin": "Kiinnitä kirjanmerkki",
+      "unpin": "Irrota kirjanmerkki",
+      "save": "Tallenna",
+      "delete": "Poista",
+      "signInPrompt": "Kirjaudu sisään käyttääksesi kirjanmerkkejä",
+      "empty": "Ei tallennettuja kirjanmerkkejä",
+      "emptyFiltered": "Ei vastaavia kirjanmerkkejä"
+    },
+    "settings": {
+      "general": "Yleiset",
+      "notifications": "Ilmoitukset"
+    }
+  }
+}

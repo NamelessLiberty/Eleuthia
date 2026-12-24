@@ -15,6 +15,7 @@ import appConfig from "../../eleuthia.json"
 import { LOGIN_RATE_LIMIT, REGISTER_RATE_LIMIT } from "./constants"
 import { env } from "./env/env"
 import { cleanupCronPlugin } from "./plugins/cleanup-cron"
+import { adminEmailRoutes } from "./routes/admin/email"
 import { adminUserRoutes } from "./routes/admin/users"
 import { apiKeyRoutes } from "./routes/apikeys"
 import { appDiscoveryRoutes, startSelfAppHeartbeat } from "./routes/apps"
@@ -83,6 +84,7 @@ export const app = new Elysia({ name: "eleuthia-api" })
   .use(wellKnownRoutes)
   .group("/eleuthia", (group) =>
     group
+      .use(adminEmailRoutes)
       .use(adminUserRoutes)
       .use(appDiscoveryRoutes)
       .use(authRoutes)

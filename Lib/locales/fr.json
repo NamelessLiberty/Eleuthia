@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Favoris",
+      "notifications": "Notifications",
+      "friends": "Amis",
+      "noFriends": "Aucun ami ajouté pour le moment",
+      "preferences": "Préférences",
+      "theme": "Thème",
+      "sidebarPosition": "Position de la barre latérale",
+      "settings": "Paramètres",
+      "signIn": "Se connecter",
+      "signOut": "Se déconnecter",
+      "signedOut": "Déconnecté",
+      "signOutFailed": "Échec de la déconnexion",
+      "positions": {
+        "left": "Gauche",
+        "right": "Droite",
+        "top": "Haut",
+        "bottom": "Bas"
+      }
+    },
+    "appMenu": {
+      "applications": "Applications",
+      "reorganize": "Réorganiser le menu",
+      "edit": "Modifier",
+      "cancel": "Annuler",
+      "done": "Terminé",
+      "noApps": "Aucune application en cours d'exécution détectée",
+      "orderSaved": "Ordre des applications enregistré"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "allApps": "Toutes les applications",
+      "unread": "Non lues",
+      "markRead": "Marquer comme lu",
+      "markAsRead": "Marquer comme lu",
+      "markAllRead": "Tout marquer comme lu",
+      "openLink": "Ouvrir le lien",
+      "delete": "Supprimer",
+      "deleteNotification": "Supprimer la notification",
+      "empty": "Aucune notification trouvée"
+    },
+    "bookmarks": {
+      "title": "Favoris",
+      "pinned": "Épinglés",
+      "searchPlaceholder": "Rechercher dans les favoris...",
+      "filter": "Filtrer les favoris",
+      "filterTooltip": "Filtrer les applications et les groupes",
+      "apps": "Applications",
+      "groups": "Groupes",
+      "ungrouped": "Non groupés",
+      "clearFilters": "Effacer les filtres",
+      "add": "Ajouter un favori",
+      "edit": "Modifier le favori",
+      "cancel": "Annuler",
+      "bookmarkTitle": "Titre du favori",
+      "newGroup": "Nouveau groupe",
+      "newGroupPlaceholder": "Nom du nouveau groupe...",
+      "noApp": "Aucune application",
+      "icon": "Icône",
+      "color": "Couleur",
+      "pinToTop": "Épingler en haut",
+      "pin": "Épingler le favori",
+      "unpin": "Désépingler le favori",
+      "save": "Enregistrer",
+      "delete": "Supprimer",
+      "signInPrompt": "Connectez-vous pour utiliser les favoris",
+      "empty": "Aucun favori enregistré",
+      "emptyFiltered": "Aucun favori correspondant"
+    },
+    "settings": {
+      "general": "Général",
+      "notifications": "Notifications"
+    }
+  }
+}

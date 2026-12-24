@@ -8,10 +8,13 @@ export const registerBodySchema = t.Object({
   password: t.String({ minLength: PASSWORD_MIN_LENGTH }),
 })
 
+export const mfaMethodSchema = t.Union([t.Literal("totp"), t.Literal("email"), t.Literal("backup"), t.Literal("passkey")])
+
 export const loginBodySchema = t.Object({
   username: t.String({ minLength: 1 }),
   password: t.String({ minLength: 1 }),
   mfaCode: t.Optional(t.String({ minLength: 1 })),
+  mfaMethod: t.Optional(mfaMethodSchema),
 })
 
 export const refreshBodySchema = t.Object({

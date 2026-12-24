@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { IconCheck, IconEdit, IconPlus, IconRefresh, IconSearch, IconTrash, IconX } from "@NamelessLiberty/hephaestus/icons"
-import { Button, Input, cn } from "@NamelessLiberty/hephaestus"
+import { Button, Input, Tooltip, TooltipContent, TooltipTrigger, cn } from "@NamelessLiberty/hephaestus"
 
 type StorageKind = "local" | "session" | "cookies"
 
@@ -121,7 +121,7 @@ export function StoragePanel() {
               key={item.id}
               type="button"
               onClick={() => setKind(item.id)}
-              className={cn("rounded px-2 py-0.5 font-mono transition-colors", kind === item.id ? "shadow-xs bg-background text-foreground" : "text-grey-vibrant hover:text-foreground")}
+              className={cn("rounded px-2 py-0.5 font-mono transition-colors", kind === item.id ? "shadow-xs bg-background text-foreground" : "text-muted-foreground hover:text-foreground")}
             >
               {item.label}
             </button>
@@ -129,10 +129,10 @@ export function StoragePanel() {
         </div>
 
         <div className="relative min-w-[140px] flex-1">
-          <IconSearch className="start-2.5 size-3.5 pointer-events-none absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter keys..." className="ps-8 pe-7 text-xs font-mono" />
+          <IconSearch className="start-2.5 size-3.5 pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Input size="s" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter keys..." className="ps-8 pe-7 font-mono" />
           {query && (
-            <button type="button" onClick={() => setQuery("")} className="end-2 absolute top-1/2 -translate-y-1/2 text-grey-vibrant hover:text-foreground">
+            <button type="button" onClick={() => setQuery("")} className="end-2 absolute top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
               <IconX className="size-3" />
             </button>
           )}
@@ -150,8 +150,8 @@ export function StoragePanel() {
 
       {adding && (
         <div className="gap-2 px-3 py-2 flex flex-wrap items-center border-b border-border/70 bg-accent/30">
-          <Input value={newKey} onChange={(e) => setNewKey(e.target.value)} placeholder="Key" className="text-xs min-w-[120px] flex-1 font-mono" />
-          <Input value={newValue} onChange={(e) => setNewValue(e.target.value)} placeholder="Value" className="text-xs min-w-[160px] flex-[2] font-mono" />
+          <Input size="s" value={newKey} onChange={(e) => setNewKey(e.target.value)} placeholder="Key" className="min-w-[120px] flex-1 font-mono" />
+          <Input size="s" value={newValue} onChange={(e) => setNewValue(e.target.value)} placeholder="Value" className="min-w-[160px] flex-[2] font-mono" />
           <Button onClick={handleAdd}>Save</Button>
           <Button variant="ghost" onClick={() => setAdding(false)}>
             Cancel
@@ -161,7 +161,7 @@ export function StoragePanel() {
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {filtered.length === 0 ? (
-          <div className="p-6 text-xs flex h-full items-center justify-center font-mono text-grey-vibrant">No entries found.</div>
+          <div className="p-6 text-xs flex h-full items-center justify-center font-mono text-muted-foreground">No entries found.</div>
         ) : (
           filtered.map((entry) => {
             const isEditing = editingKey === entry.key
@@ -172,35 +172,55 @@ export function StoragePanel() {
                 <div className="min-w-0 flex-1">
                   {isEditing ? (
                     <div className="gap-1.5 flex items-center">
-                      <Input value={editValue} onChange={(e) => setEditValue(e.target.value)} className="flex-1 font-mono text-[11px]" />
-                      <button type="button" onClick={() => handleSaveEdit(entry.key)} className="rounded p-1 text-emerald-400 hover:bg-accent" title="Save">
-                        <IconCheck className="size-3.5" />
-                      </button>
-                      <button type="button" onClick={() => setEditingKey(null)} className="rounded p-1 text-grey-vibrant hover:bg-accent" title="Cancel">
-                        <IconX className="size-3.5" />
-                      </button>
+                      <Input size="xs" value={editValue} onChange={(e) => setEditValue(e.target.value)} className="flex-1 font-mono" />
+                      <Tooltip delayDuration={200}>
+                        <TooltipTrigger>
+                          <button type="button" onClick={() => handleSaveEdit(entry.key)} aria-label="Save" className="rounded p-1 text-emerald-400 hover:bg-accent">
+                            <IconCheck className="size-3.5" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>Save</TooltipContent>
+                      </Tooltip>
+                      <Tooltip delayDuration={200}>
+                        <TooltipTrigger>
+                          <button type="button" onClick={() => setEditingKey(null)} aria-label="Cancel" className="rounded p-1 text-muted-foreground hover:bg-accent">
+                            <IconX className="size-3.5" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>Cancel</TooltipContent>
+                      </Tooltip>
                     </div>
                   ) : (
-                    <span className="break-all text-grey-vibrant">{entry.value || <em className="opacity-50">(empty)</em>}</span>
+                    <span className="break-all text-muted-foreground">{entry.value || <em className="opacity-50">(empty)</em>}</span>
                   )}
                 </div>
 
                 {!isEditing && (
                   <div className="gap-0.5 flex shrink-0 items-center">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingKey(entry.key)
-                        setEditValue(entry.value)
-                      }}
-                      className="rounded p-1 text-grey-vibrant hover:bg-accent hover:text-foreground"
-                      title="Edit"
-                    >
-                      <IconEdit className="size-3.5" />
-                    </button>
-                    <button type="button" onClick={() => handleDelete(entry.key)} className="rounded p-1 hover:text-rose-400 text-grey-vibrant hover:bg-accent" title="Delete">
-                      <IconTrash className="size-3.5" />
-                    </button>
+                    <Tooltip delayDuration={200}>
+                      <TooltipTrigger>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingKey(entry.key)
+                            setEditValue(entry.value)
+                          }}
+                          aria-label="Edit"
+                          className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+                        >
+                          <IconEdit className="size-3.5" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent>Edit</TooltipContent>
+                    </Tooltip>
+                    <Tooltip delayDuration={200}>
+                      <TooltipTrigger>
+                        <button type="button" onClick={() => handleDelete(entry.key)} aria-label="Delete" className="rounded p-1 hover:text-rose-400 text-muted-foreground hover:bg-accent">
+                          <IconTrash className="size-3.5" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent>Delete</TooltipContent>
+                    </Tooltip>
                   </div>
                 )}
               </div>

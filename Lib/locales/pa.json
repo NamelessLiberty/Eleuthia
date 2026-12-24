@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "ਬੁੱਕਮਾਰਕ",
+      "notifications": "ਸੂਚਨਾਵਾਂ",
+      "friends": "ਦੋਸਤ",
+      "noFriends": "ਅਜੇ ਕੋਈ ਦੋਸਤ ਸ਼ਾਮਲ ਨਹੀਂ ਕੀਤਾ ਗਿਆ",
+      "preferences": "ਤਰਜੀਹਾਂ",
+      "theme": "ਥੀਮ",
+      "sidebarPosition": "ਸਾਈਡਬਾਰ ਸਥਿਤੀ",
+      "settings": "ਸੈਟਿੰਗਾਂ",
+      "signIn": "ਸਾਈਨ ਇਨ ਕਰੋ",
+      "signOut": "ਸਾਈਨ ਆਉਟ ਕਰੋ",
+      "signedOut": "ਸਾਈਨ ਆਉਟ ਹੋ ਗਿਆ",
+      "signOutFailed": "ਸਾਈਨ ਆਉਟ ਕਰਨ ਵਿੱਚ ਅਸਫਲ",
+      "positions": {
+        "left": "ਖੱਬੇ",
+        "right": "ਸੱਜੇ",
+        "top": "ਉੱਪਰ",
+        "bottom": "ਹੇਠਾਂ"
+      }
+    },
+    "appMenu": {
+      "applications": "ਐਪਲੀਕੇਸ਼ਨਾਂ",
+      "reorganize": "ਮੀਨੂ ਨੂੰ ਮੁੜ-ਵਿਵਸਥਿਤ ਕਰੋ",
+      "edit": "ਸੰਪਾਦਿਤ ਕਰੋ",
+      "cancel": "ਰੱਦ ਕਰੋ",
+      "done": "ਮੁਕੰਮਲ",
+      "noApps": "ਕੋਈ ਚੱਲ ਰਹੀਆਂ ਐਪਾਂ ਨਹੀਂ ਮਿਲੀਆਂ",
+      "orderSaved": "ਐਪ ਕ੍ਰਮ ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਗਿਆ"
+    },
+    "notifications": {
+      "title": "ਸੂਚਨਾਵਾਂ",
+      "allApps": "ਸਾਰੀਆਂ ਐਪਾਂ",
+      "unread": "ਅਣਪੜ੍ਹੀਆਂ",
+      "markRead": "ਪੜ੍ਹਿਆ ਵਜੋਂ ਨਿਸ਼ਾਨ ਲਗਾਓ",
+      "markAsRead": "ਪੜ੍ਹਿਆ ਹੋਇਆ ਵਜੋਂ ਨਿਸ਼ਾਨ ਲਗਾਓ",
+      "markAllRead": "ਸਾਰੀਆਂ ਨੂੰ ਪੜ੍ਹਿਆ ਨਿਸ਼ਾਨ ਲਗਾਓ",
+      "openLink": "ਲਿੰਕ ਖੋਲ੍ਹੋ",
+      "delete": "ਮਿਟਾਓ",
+      "deleteNotification": "ਸੂਚਨਾ ਮਿਟਾਓ",
+      "empty": "ਕੋਈ ਸੂਚਨਾ ਨਹੀਂ ਮਿਲੀ"
+    },
+    "bookmarks": {
+      "title": "ਬੁੱਕਮਾਰਕ",
+      "pinned": "ਪਿੰਨ ਕੀਤੇ",
+      "searchPlaceholder": "ਬੁੱਕਮਾਰਕ ਖੋਜੋ...",
+      "filter": "ਬੁੱਕਮਾਰਕ ਫਿਲਟਰ ਕਰੋ",
+      "filterTooltip": "ਐਪਾਂ ਅਤੇ ਸਮੂਹ ਫਿਲਟਰ ਕਰੋ",
+      "apps": "ਐਪਾਂ",
+      "groups": "ਸਮੂਹ",
+      "ungrouped": "ਬਿਨਾਂ ਸਮੂਹ",
+      "clearFilters": "ਫਿਲਟਰ ਸਾਫ਼ ਕਰੋ",
+      "add": "ਬੁੱਕਮਾਰਕ ਸ਼ਾਮਲ ਕਰੋ",
+      "edit": "ਬੁੱਕਮਾਰਕ ਸੰਪਾਦਿਤ ਕਰੋ",
+      "cancel": "ਰੱਦ ਕਰੋ",
+      "bookmarkTitle": "ਬੁੱਕਮਾਰਕ ਸਿਰਲੇਖ",
+      "newGroup": "ਨਵਾਂ ਸਮੂਹ",
+      "newGroupPlaceholder": "ਨਵੇਂ ਸਮੂਹ ਦਾ ਨਾਮ...",
+      "noApp": "ਕੋਈ ਐਪ ਨਹੀਂ",
+      "icon": "ਆਈਕਨ",
+      "color": "ਰੰਗ",
+      "pinToTop": "ਸਿਖਰ 'ਤੇ ਪਿੰਨ ਕਰੋ",
+      "pin": "ਬੁੱਕਮਾਰਕ ਪਿੰਨ ਕਰੋ",
+      "unpin": "ਬੁੱਕਮਾਰਕ ਅਨਪਿੰਨ ਕਰੋ",
+      "save": "ਸੁਰੱਖਿਅਤ ਕਰੋ",
+      "delete": "ਮਿਟਾਓ",
+      "signInPrompt": "ਬੁੱਕਮਾਰਕ ਵਰਤਣ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ",
+      "empty": "ਕੋਈ ਸੁਰੱਖਿਅਤ ਬੁੱਕਮਾਰਕ ਨਹੀਂ",
+      "emptyFiltered": "ਕੋਈ ਮਿਲਦਾ-ਜੁਲਦਾ ਬੁੱਕਮਾਰਕ ਨਹੀਂ"
+    },
+    "settings": {
+      "general": "ਆਮ",
+      "notifications": "ਸੂਚਨਾਵਾਂ"
+    }
+  }
+}

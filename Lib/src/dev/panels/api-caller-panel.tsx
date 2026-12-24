@@ -127,7 +127,7 @@ export function ApiCallerPanel() {
   return (
     <div className="space-y-3 p-3 h-full overflow-y-auto">
       <div className="gap-1.5 flex flex-wrap items-center">
-        <span className="font-mono text-[11px] text-grey-vibrant">Presets:</span>
+        <span className="font-mono text-[11px] text-muted-foreground">Presets:</span>
         {PRESETS.map((p) => (
           <Button
             key={p.path}
@@ -160,7 +160,7 @@ export function ApiCallerPanel() {
             </Select>
           </div>
 
-          <Input value={path} onChange={(e) => setPath(e.target.value)} placeholder="/elysia/..." className="text-xs flex-1 font-mono" />
+          <Input size="s" value={path} onChange={(e) => setPath(e.target.value)} placeholder="/elysia/..." className="flex-1 font-mono" />
 
           <Button type="submit" disabled={loading}>
             <IconPlayerPlay className="size-3.5" />
@@ -179,23 +179,25 @@ export function ApiCallerPanel() {
                 </Button>
               </div>
             </CardHeader>
-            <CardContent className="space-y-1.5 pt-0 pb-2.5">
+            <CardContent className="space-y-1.5">
               {queryParams.length === 0 ? (
-                <p className="font-mono text-[11px] text-grey-vibrant">No query params</p>
+                <p className="font-mono text-[11px] text-muted-foreground">No query params</p>
               ) : (
                 queryParams.map((pair) => (
                   <div key={pair.id} className="gap-1.5 flex items-center">
                     <Input
+                      size="s"
                       value={pair.key}
                       onChange={(e) => setQueryParams((prev) => prev.map((p) => (p.id === pair.id ? { ...p, key: e.target.value } : p)))}
                       placeholder="key"
-                      className="text-xs font-mono"
+                      className="font-mono"
                     />
                     <Input
+                      size="s"
                       value={pair.value}
                       onChange={(e) => setQueryParams((prev) => prev.map((p) => (p.id === pair.id ? { ...p, value: e.target.value } : p)))}
                       placeholder="value"
-                      className="text-xs font-mono"
+                      className="font-mono"
                     />
                     <Button type="button" variant="ghost" size="xs" onClick={() => setQueryParams((prev) => prev.filter((p) => p.id !== pair.id))}>
                       <IconTrash className="size-3" />
@@ -216,23 +218,25 @@ export function ApiCallerPanel() {
                 </Button>
               </div>
             </CardHeader>
-            <CardContent className="space-y-1.5 pt-0 pb-2.5">
+            <CardContent className="space-y-1.5">
               {headers.length === 0 ? (
-                <p className="font-mono text-[11px] text-grey-vibrant">No custom headers</p>
+                <p className="font-mono text-[11px] text-muted-foreground">No custom headers</p>
               ) : (
                 headers.map((pair) => (
                   <div key={pair.id} className="gap-1.5 flex items-center">
                     <Input
+                      size="s"
                       value={pair.key}
                       onChange={(e) => setHeaders((prev) => prev.map((p) => (p.id === pair.id ? { ...p, key: e.target.value } : p)))}
                       placeholder="header"
-                      className="text-xs font-mono"
+                      className="font-mono"
                     />
                     <Input
+                      size="s"
                       value={pair.value}
                       onChange={(e) => setHeaders((prev) => prev.map((p) => (p.id === pair.id ? { ...p, value: e.target.value } : p)))}
                       placeholder="value"
-                      className="text-xs font-mono"
+                      className="font-mono"
                     />
                     <Button type="button" variant="ghost" size="xs" onClick={() => setHeaders((prev) => prev.filter((p) => p.id !== pair.id))}>
                       <IconTrash className="size-3" />
@@ -247,7 +251,7 @@ export function ApiCallerPanel() {
         {method !== "GET" && (
           <div className="space-y-1.5">
             <Label>JSON Body</Label>
-            <Textarea value={bodyText} onChange={(e) => setBodyText(e.target.value)} rows={4} className="text-xs font-mono" />
+            <Textarea size="s" value={bodyText} onChange={(e) => setBodyText(e.target.value)} rows={4} className="font-mono" />
           </div>
         )}
       </form>
@@ -272,7 +276,7 @@ export function ApiCallerPanel() {
                     key={t}
                     type="button"
                     onClick={() => setResTab(t)}
-                    className={cn("rounded px-2 py-0.5 font-mono text-[11px] capitalize transition-colors", resTab === t ? "bg-accent text-foreground" : "text-grey-vibrant hover:text-foreground")}
+                    className={cn("rounded px-2 py-0.5 font-mono text-[11px] capitalize transition-colors", resTab === t ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}
                   >
                     {t === "timing" ? `Server-Timing (${response.serverTiming.length})` : t}
                   </button>
@@ -280,7 +284,7 @@ export function ApiCallerPanel() {
               </div>
             </div>
           </CardHeader>
-          <CardContent className="pt-0 pb-3">
+          <CardContent>
             {resTab === "body" && <pre className="max-h-72 p-2.5 overflow-auto rounded-md border border-border/60 bg-background/70 font-mono text-[11px] whitespace-pre-wrap">{response.body}</pre>}
 
             {resTab === "headers" && <pre className="max-h-72 p-2.5 overflow-auto rounded-md border border-border/60 bg-background/70 font-mono text-[11px] whitespace-pre-wrap">{JSON.stringify(response.headers, null, 2)}</pre>}
@@ -288,13 +292,13 @@ export function ApiCallerPanel() {
             {resTab === "timing" && (
               <div className="space-y-1.5 font-mono text-[11px]">
                 {response.serverTiming.length === 0 ? (
-                  <div className="p-3 rounded-md border border-border/60 bg-background/70 text-center text-grey-vibrant">No Server-Timing header in response.</div>
+                  <div className="p-3 rounded-md border border-border/60 bg-background/70 text-center text-muted-foreground">No Server-Timing header in response.</div>
                 ) : (
                   response.serverTiming.map((m, idx) => (
                     <div key={`${m.name}-${idx}`} className="p-2 flex items-center justify-between rounded-md border border-border/60 bg-background/70">
                       <span>
                         {m.name}
-                        {m.description ? <span className="ms-1.5 text-grey-vibrant">({m.description})</span> : null}
+                        {m.description ? <span className="ms-1.5 text-muted-foreground">({m.description})</span> : null}
                       </span>
                       <span className="text-violet-400">{m.durationMs !== null ? `${m.durationMs.toFixed(2)} ms` : "—"}</span>
                     </div>

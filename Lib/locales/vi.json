@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Dấu trang",
+      "notifications": "Thông báo",
+      "friends": "Bạn bè",
+      "noFriends": "Chưa thêm bạn bè nào",
+      "preferences": "Tùy chọn",
+      "theme": "Giao diện",
+      "sidebarPosition": "Vị trí thanh bên",
+      "settings": "Cài đặt",
+      "signIn": "Đăng nhập",
+      "signOut": "Đăng xuất",
+      "signedOut": "Đã đăng xuất",
+      "signOutFailed": "Đăng xuất thất bại",
+      "positions": {
+        "left": "Trái",
+        "right": "Phải",
+        "top": "Trên",
+        "bottom": "Dưới"
+      }
+    },
+    "appMenu": {
+      "applications": "Ứng dụng",
+      "reorganize": "Sắp xếp lại menu",
+      "edit": "Chỉnh sửa",
+      "cancel": "Hủy",
+      "done": "Xong",
+      "noApps": "Không tìm thấy ứng dụng nào đang chạy",
+      "orderSaved": "Đã lưu thứ tự ứng dụng"
+    },
+    "notifications": {
+      "title": "Thông báo",
+      "allApps": "Tất cả ứng dụng",
+      "unread": "Chưa đọc",
+      "markRead": "Đánh dấu đã đọc",
+      "markAsRead": "Đánh dấu là đã đọc",
+      "markAllRead": "Đánh dấu tất cả đã đọc",
+      "openLink": "Mở liên kết",
+      "delete": "Xóa",
+      "deleteNotification": "Xóa thông báo",
+      "empty": "Không tìm thấy thông báo nào"
+    },
+    "bookmarks": {
+      "title": "Dấu trang",
+      "pinned": "Đã ghim",
+      "searchPlaceholder": "Tìm kiếm dấu trang...",
+      "filter": "Lọc dấu trang",
+      "filterTooltip": "Lọc ứng dụng và nhóm",
+      "apps": "Ứng dụng",
+      "groups": "Nhóm",
+      "ungrouped": "Chưa phân nhóm",
+      "clearFilters": "Xóa bộ lọc",
+      "add": "Thêm dấu trang",
+      "edit": "Chỉnh sửa dấu trang",
+      "cancel": "Hủy",
+      "bookmarkTitle": "Tiêu đề dấu trang",
+      "newGroup": "Nhóm mới",
+      "newGroupPlaceholder": "Tên nhóm mới...",
+      "noApp": "Không có ứng dụng",
+      "icon": "Biểu tượng",
+      "color": "Màu sắc",
+      "pinToTop": "Ghim lên đầu",
+      "pin": "Ghim dấu trang",
+      "unpin": "Bỏ ghim dấu trang",
+      "save": "Lưu",
+      "delete": "Xóa",
+      "signInPrompt": "Đăng nhập để sử dụng dấu trang",
+      "empty": "Chưa có dấu trang đã lưu",
+      "emptyFiltered": "Không có dấu trang phù hợp"
+    },
+    "settings": {
+      "general": "Chung",
+      "notifications": "Thông báo"
+    }
+  }
+}

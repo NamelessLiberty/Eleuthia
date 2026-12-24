@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "書籤",
+      "notifications": "通知",
+      "friends": "朋友",
+      "noFriends": "尚未新增朋友",
+      "preferences": "偏好設定",
+      "theme": "主題",
+      "sidebarPosition": "側邊欄位置",
+      "settings": "設定",
+      "signIn": "登入",
+      "signOut": "登出",
+      "signedOut": "已登出",
+      "signOutFailed": "登出失敗",
+      "positions": {
+        "left": "左側",
+        "right": "右側",
+        "top": "頂部",
+        "bottom": "底部"
+      }
+    },
+    "appMenu": {
+      "applications": "應用程式",
+      "reorganize": "重新排列選單",
+      "edit": "編輯",
+      "cancel": "取消",
+      "done": "完成",
+      "noApps": "未發現正在執行的應用程式",
+      "orderSaved": "已儲存應用程式順序"
+    },
+    "notifications": {
+      "title": "通知",
+      "allApps": "所有應用程式",
+      "unread": "未讀",
+      "markRead": "標記為已讀",
+      "markAsRead": "標記為已讀",
+      "markAllRead": "全部標記為已讀",
+      "openLink": "開啟連結",
+      "delete": "刪除",
+      "deleteNotification": "刪除通知",
+      "empty": "找不到通知"
+    },
+    "bookmarks": {
+      "title": "書籤",
+      "pinned": "已釘選",
+      "searchPlaceholder": "搜尋書籤...",
+      "filter": "篩選書籤",
+      "filterTooltip": "篩選應用程式和群組",
+      "apps": "應用程式",
+      "groups": "群組",
+      "ungrouped": "未分類",
+      "clearFilters": "清除篩選",
+      "add": "新增書籤",
+      "edit": "編輯書籤",
+      "cancel": "取消",
+      "bookmarkTitle": "書籤標題",
+      "newGroup": "新增群組",
+      "newGroupPlaceholder": "新群組名稱...",
+      "noApp": "無應用程式",
+      "icon": "圖示",
+      "color": "顏色",
+      "pinToTop": "釘選至頂部",
+      "pin": "釘選書籤",
+      "unpin": "取消釘選書籤",
+      "save": "儲存",
+      "delete": "刪除",
+      "signInPrompt": "登入以使用書籤",
+      "empty": "沒有已儲存的書籤",
+      "emptyFiltered": "沒有符合的書籤"
+    },
+    "settings": {
+      "general": "一般",
+      "notifications": "通知"
+    }
+  }
+}

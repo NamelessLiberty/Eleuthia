@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Záložky",
+      "notifications": "Oznámenia",
+      "friends": "Priatelia",
+      "noFriends": "Zatiaľ neboli pridaní žiadni priatelia",
+      "preferences": "Predvoľby",
+      "theme": "Motív",
+      "sidebarPosition": "Poloha bočného panela",
+      "settings": "Nastavenia",
+      "signIn": "Prihlásiť sa",
+      "signOut": "Odhlásiť sa",
+      "signedOut": "Odhlásený",
+      "signOutFailed": "Odhlásenie zlyhalo",
+      "positions": {
+        "left": "Vľavo",
+        "right": "Vpravo",
+        "top": "Hore",
+        "bottom": "Dole"
+      }
+    },
+    "appMenu": {
+      "applications": "Aplikácie",
+      "reorganize": "Preusporiadať menu",
+      "edit": "Upraviť",
+      "cancel": "Zrušiť",
+      "done": "Hotovo",
+      "noApps": "Nenašli sa žiadne spustené aplikácie",
+      "orderSaved": "Poradie aplikácií uložené"
+    },
+    "notifications": {
+      "title": "Oznámenia",
+      "allApps": "Všetky aplikácie",
+      "unread": "Neprečítané",
+      "markRead": "Označiť ako prečítané",
+      "markAsRead": "Označiť ako prečítané",
+      "markAllRead": "Označiť všetky ako prečítané",
+      "openLink": "Otvoriť odkaz",
+      "delete": "Odstrániť",
+      "deleteNotification": "Odstrániť oznámenie",
+      "empty": "Nenašli sa žiadne oznámenia"
+    },
+    "bookmarks": {
+      "title": "Záložky",
+      "pinned": "Pripnuté",
+      "searchPlaceholder": "Hľadať záložky...",
+      "filter": "Filtrovať záložky",
+      "filterTooltip": "Filtrovať aplikácie a skupiny",
+      "apps": "Aplikácie",
+      "groups": "Skupiny",
+      "ungrouped": "Nezaradené",
+      "clearFilters": "Vymazať filtre",
+      "add": "Pridať záložku",
+      "edit": "Upraviť záložku",
+      "cancel": "Zrušiť",
+      "bookmarkTitle": "Názov záložky",
+      "newGroup": "Nová skupina",
+      "newGroupPlaceholder": "Názov novej skupiny...",
+      "noApp": "Žiadna aplikácia",
+      "icon": "Ikona",
+      "color": "Farba",
+      "pinToTop": "Pripnúť navrch",
+      "pin": "Pripnúť záložku",
+      "unpin": "Odopnúť záložku",
+      "save": "Uložiť",
+      "delete": "Odstrániť",
+      "signInPrompt": "Prihláste sa, ak chcete používať záložky",
+      "empty": "Žiadne uložené záložky",
+      "emptyFiltered": "Žiadne zodpovedajúce záložky"
+    },
+    "settings": {
+      "general": "Všeobecné",
+      "notifications": "Oznámenia"
+    }
+  }
+}

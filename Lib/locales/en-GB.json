@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Bookmarks",
+      "notifications": "Notifications",
+      "friends": "Friends",
+      "noFriends": "No friends added yet",
+      "preferences": "Preferences",
+      "theme": "Theme",
+      "sidebarPosition": "Sidebar position",
+      "settings": "Settings",
+      "signIn": "Sign in",
+      "signOut": "Sign out",
+      "signedOut": "Signed out",
+      "signOutFailed": "Failed to sign out",
+      "positions": {
+        "left": "Left",
+        "right": "Right",
+        "top": "Top",
+        "bottom": "Bottom"
+      }
+    },
+    "appMenu": {
+      "applications": "Applications",
+      "reorganize": "Reorganise menu",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "done": "Done",
+      "noApps": "No running apps discovered",
+      "orderSaved": "App order saved"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "allApps": "All apps",
+      "unread": "Unread",
+      "markRead": "Mark read",
+      "markAsRead": "Mark as read",
+      "markAllRead": "Mark all read",
+      "openLink": "Open link",
+      "delete": "Delete",
+      "deleteNotification": "Delete notification",
+      "empty": "No notifications found"
+    },
+    "bookmarks": {
+      "title": "Bookmarks",
+      "pinned": "Pinned",
+      "searchPlaceholder": "Search bookmarks...",
+      "filter": "Filter bookmarks",
+      "filterTooltip": "Filter apps and groups",
+      "apps": "Apps",
+      "groups": "Groups",
+      "ungrouped": "Ungrouped",
+      "clearFilters": "Clear filters",
+      "add": "Add bookmark",
+      "edit": "Edit bookmark",
+      "cancel": "Cancel",
+      "bookmarkTitle": "Bookmark title",
+      "newGroup": "New group",
+      "newGroupPlaceholder": "New group name...",
+      "noApp": "No app",
+      "icon": "Icon",
+      "color": "Colour",
+      "pinToTop": "Pin to top",
+      "pin": "Pin bookmark",
+      "unpin": "Unpin bookmark",
+      "save": "Save",
+      "delete": "Delete",
+      "signInPrompt": "Sign in to use bookmarks",
+      "empty": "No saved bookmarks",
+      "emptyFiltered": "No matching bookmarks"
+    },
+    "settings": {
+      "general": "General",
+      "notifications": "Notifications"
+    }
+  }
+}

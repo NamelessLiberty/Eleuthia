@@ -335,7 +335,7 @@ export function EleuthiaConnectionsSettings() {
                     className="flex items-center justify-between gap-2"
                   >
                     <span className="truncate">{provider.name}</span>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" size="xs">
                       {provider.category}
                     </Badge>
                   </DropdownItem>
@@ -346,7 +346,7 @@ export function EleuthiaConnectionsSettings() {
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {addingProvider ? (
-            <form className="flex flex-col gap-3 rounded-xl border border-(--border) bg-(--surface)/50 p-3" onSubmit={(e) => void handleCreateCredential(e)}>
+            <form className="flex flex-col gap-3 rounded-xl border border-border bg-surface/50 p-3" onSubmit={(e) => void handleCreateCredential(e)}>
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold">Connect {addingProvider.name}</span>
                 <Button type="button" size="xs" variant="ghost" onClick={() => setAddingProvider(null)}>
@@ -354,12 +354,12 @@ export function EleuthiaConnectionsSettings() {
                 </Button>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Label (optional)</Label>
+                <Label size="s">Label (optional)</Label>
                 <Input value={addLabel} onChange={(e) => setAddLabel(e.target.value)} placeholder={`My ${addingProvider.name}`} />
               </div>
               {addingProvider.supportsCustomApiUrl ? (
                 <div className="space-y-1">
-                  <Label className="text-xs">API URL</Label>
+                  <Label size="s">API URL</Label>
                   <Input
                     value={addApiUrl}
                     onChange={(e) => setAddApiUrl(e.target.value)}
@@ -369,7 +369,7 @@ export function EleuthiaConnectionsSettings() {
               ) : null}
               {addingProvider.credentialFields.map((field) => (
                 <div key={field.key} className="space-y-1">
-                  <Label className="text-xs">{field.label}</Label>
+                  <Label size="s">{field.label}</Label>
                   <Input
                     type={field.secret ? "password" : "text"}
                     value={addCreds[field.key] ?? ""}
@@ -393,7 +393,7 @@ export function EleuthiaConnectionsSettings() {
               const isEditing = editingId === conn.id && editState !== null
               const isBusy = busyId === conn.id
               return (
-                <div key={conn.id} className="flex flex-col gap-3 rounded-xl border border-(--border) bg-(--surface)/50 p-3">
+                <div key={conn.id} className="flex flex-col gap-3 rounded-xl border border-border bg-surface/50 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <Avatar size="s">
@@ -461,10 +461,10 @@ export function EleuthiaConnectionsSettings() {
                   </div>
 
                   {isEditing && editState ? (
-                    <div className="flex flex-col gap-3 border-t border-(--border) pt-3">
+                    <div className="flex flex-col gap-3 border-t border-border pt-3">
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div className="space-y-1">
-                          <Label className="text-xs">Label</Label>
+                          <Label size="s">Label</Label>
                           <Input
                             value={editState.label}
                             onChange={(e) => setEditState({ ...editState, label: e.target.value })}
@@ -472,7 +472,7 @@ export function EleuthiaConnectionsSettings() {
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs">Privacy visibility</Label>
+                          <Label size="s">Privacy visibility</Label>
                           <Select
                             value={editState.visibility}
                             onValueChange={(v) => setEditState({ ...editState, visibility: v as ConnectionVisibility })}
@@ -491,7 +491,7 @@ export function EleuthiaConnectionsSettings() {
 
                       {adapter?.supportsCustomApiUrl ? (
                         <div className="space-y-1">
-                          <Label className="text-xs">Custom API URL (optional)</Label>
+                          <Label size="s">Custom API URL (optional)</Label>
                           <Input
                             value={editState.apiUrl}
                             onChange={(e) => setEditState({ ...editState, apiUrl: e.target.value })}
@@ -506,21 +506,21 @@ export function EleuthiaConnectionsSettings() {
                             checked={editState.isDefault}
                             onCheckedChange={(checked) => setEditState({ ...editState, isDefault: checked })}
                           />
-                          <Label className="text-xs">Default for {adapter?.name ?? conn.provider}</Label>
+                          <Label size="s">Default for {adapter?.name ?? conn.provider}</Label>
                         </div>
                         <div className="flex items-center gap-2">
                           <Switch
                             checked={editState.showOnProfile}
                             onCheckedChange={(checked) => setEditState({ ...editState, showOnProfile: checked })}
                           />
-                          <Label className="text-xs">Show on profile</Label>
+                          <Label size="s">Show on profile</Label>
                         </div>
                         <div className="flex items-center gap-2">
                           <Switch
                             checked={editState.syncProfile}
                             onCheckedChange={(checked) => setEditState({ ...editState, syncProfile: checked })}
                           />
-                          <Label className="text-xs">Auto-sync monthly</Label>
+                          <Label size="s">Auto-sync monthly</Label>
                         </div>
                       </div>
 
@@ -529,7 +529,7 @@ export function EleuthiaConnectionsSettings() {
                         if (field.type === "boolean") {
                           return (
                             <div key={field.key} className="flex items-center justify-between gap-4">
-                              <Label className="text-xs">{field.label}</Label>
+                              <Label size="s">{field.label}</Label>
                               <Switch
                                 checked={Boolean(val)}
                                 onCheckedChange={(checked) =>
@@ -544,7 +544,7 @@ export function EleuthiaConnectionsSettings() {
                         }
                         return (
                           <div key={field.key} className="space-y-1">
-                            <Label className="text-xs">{field.label}</Label>
+                            <Label size="s">{field.label}</Label>
                             <Input
                               value={String(val ?? "")}
                               onChange={(e) =>

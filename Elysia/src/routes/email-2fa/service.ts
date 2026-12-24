@@ -3,6 +3,7 @@ import { EMAIL_MFA_CODE_LENGTH, EMAIL_MFA_MODULUS, EMAIL_MFA_TTL_SECONDS, MS_PER
 import { invalidateUserSessionsCache } from "../../plugins/session"
 import { db } from "../../prisma/db"
 import { generateHexId, sha256Hex, verifyPassword } from "../../utils/crypto"
+import { sendEmail } from "../admin/email/service"
 
 export async function sendEmailMfaChallenge(userId: string): Promise<{ challengeId: string; expiresAt: string; devCode: string }> {
   const code = String(randomInt(0, EMAIL_MFA_MODULUS)).padStart(EMAIL_MFA_CODE_LENGTH, "0")
@@ -15,6 +16,15 @@ export async function sendEmailMfaChallenge(userId: string): Promise<{ challenge
     codeHash: sha256Hex(code),
     expiresAt,
   })
+
+  const user = await db.orm.users.where({ id: userId }).first()
+  if (user?.email) {
+    await sendEmail({
+      to: user.email,
+      subject: "Your Eleuthia verification code",
+      text: `Your Eleuthia sign-in verification code is: ${code}\n\nThis code expires in ${Math.round(EMAIL_MFA_TTL_SECONDS / 60)} minutes.`,
+    })
+  }
 
   return {
     challengeId,

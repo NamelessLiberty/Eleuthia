@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Bogmærker",
+      "notifications": "Notifikationer",
+      "friends": "Venner",
+      "noFriends": "Ingen venner tilføjet endnu",
+      "preferences": "Præferencer",
+      "theme": "Tema",
+      "sidebarPosition": "Placering af sidepanel",
+      "settings": "Indstillinger",
+      "signIn": "Log ind",
+      "signOut": "Log ud",
+      "signedOut": "Logget ud",
+      "signOutFailed": "Kunne ikke logge ud",
+      "positions": {
+        "left": "Venstre",
+        "right": "Højre",
+        "top": "Øverst",
+        "bottom": "Nederst"
+      }
+    },
+    "appMenu": {
+      "applications": "Applikationer",
+      "reorganize": "Omorganiser menu",
+      "edit": "Rediger",
+      "cancel": "Annuller",
+      "done": "Færdig",
+      "noApps": "Ingen kørende apps fundet",
+      "orderSaved": "App-rækkefølge gemt"
+    },
+    "notifications": {
+      "title": "Notifikationer",
+      "allApps": "Alle apps",
+      "unread": "Ulæste",
+      "markRead": "Marker som læst",
+      "markAsRead": "Marker som læst",
+      "markAllRead": "Marker alle som læst",
+      "openLink": "Åbn link",
+      "delete": "Slet",
+      "deleteNotification": "Slet notifikation",
+      "empty": "Ingen notifikationer fundet"
+    },
+    "bookmarks": {
+      "title": "Bogmærker",
+      "pinned": "Fastgjort",
+      "searchPlaceholder": "Søg i bogmærker...",
+      "filter": "Filtrer bogmærker",
+      "filterTooltip": "Filtrer apps og grupper",
+      "apps": "Apps",
+      "groups": "Grupper",
+      "ungrouped": "Ikke grupperet",
+      "clearFilters": "Ryd filtre",
+      "add": "Tilføj bogmærke",
+      "edit": "Rediger bogmærke",
+      "cancel": "Annuller",
+      "bookmarkTitle": "Bogmærketitel",
+      "newGroup": "Ny gruppe",
+      "newGroupPlaceholder": "Nyt gruppenavn...",
+      "noApp": "Ingen app",
+      "icon": "Ikon",
+      "color": "Farve",
+      "pinToTop": "Fastgør øverst",
+      "pin": "Fastgør bogmærke",
+      "unpin": "Frigør bogmærke",
+      "save": "Gem",
+      "delete": "Slet",
+      "signInPrompt": "Log ind for at bruge bogmærker",
+      "empty": "Ingen gemte bogmærker",
+      "emptyFiltered": "Ingen matchende bogmærker"
+    },
+    "settings": {
+      "general": "Generelt",
+      "notifications": "Notifikationer"
+    }
+  }
+}

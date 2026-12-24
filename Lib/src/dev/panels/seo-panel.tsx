@@ -25,7 +25,7 @@ export function SeoPanel({ metadata, diagnostics, warnCount, refresh }: SeoPanel
           <button
             type="button"
             onClick={() => setSubTab("previews")}
-            className={cn("gap-1.5 px-2.5 py-1 text-xs flex items-center rounded-md font-mono transition-colors", subTab === "previews" ? "font-semibold bg-accent text-foreground" : "text-grey-vibrant hover:text-foreground")}
+            className={cn("gap-1.5 px-2.5 py-1 text-xs flex items-center rounded-md font-mono transition-colors", subTab === "previews" ? "font-semibold bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}
           >
             <IconEye className="size-3.5" />
             <span>Social Previews</span>
@@ -34,7 +34,7 @@ export function SeoPanel({ metadata, diagnostics, warnCount, refresh }: SeoPanel
           <button
             type="button"
             onClick={() => setSubTab("diagnostics")}
-            className={cn("gap-1.5 px-2.5 py-1 text-xs flex items-center rounded-md font-mono transition-colors", subTab === "diagnostics" ? "font-semibold bg-accent text-foreground" : "text-grey-vibrant hover:text-foreground")}
+            className={cn("gap-1.5 px-2.5 py-1 text-xs flex items-center rounded-md font-mono transition-colors", subTab === "diagnostics" ? "font-semibold bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}
           >
             {warnCount > 0 ? <IconAlertTriangle className="size-3.5 text-amber-400" /> : <IconCircleCheck className="size-3.5 text-emerald-400" />}
             <span>Diagnostics</span>

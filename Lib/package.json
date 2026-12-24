@@ -21,10 +21,12 @@
     "./dev": {
       "types": "./dist/Lib/src/dev-tools.d.ts",
       "default": "./dist/dev-tools.js"
-    }
+    },
+    "./locales/*": "./locales/*.json"
   },
   "files": [
     "dist",
+    "locales",
     "README.md"
   ],
   "scripts": {

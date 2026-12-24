@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "نشانک‌ها",
+      "notifications": "اعلان‌ها",
+      "friends": "دوستان",
+      "noFriends": "هنوز دوستی اضافه نشده است",
+      "preferences": "ترجیحات",
+      "theme": "پوسته",
+      "sidebarPosition": "موقعیت نوار کناری",
+      "settings": "تنظیمات",
+      "signIn": "ورود",
+      "signOut": "خروج",
+      "signedOut": "خارج شدید",
+      "signOutFailed": "خروج ناموفق بود",
+      "positions": {
+        "left": "چپ",
+        "right": "راست",
+        "top": "بالا",
+        "bottom": "پایین"
+      }
+    },
+    "appMenu": {
+      "applications": "برنامه‌ها",
+      "reorganize": "مرتب‌سازی مجدد منو",
+      "edit": "ویرایش",
+      "cancel": "لغو",
+      "done": "انجام شد",
+      "noApps": "برنامه در حال اجرایی یافت نشد",
+      "orderSaved": "ترتیب برنامه‌ها ذخیره شد"
+    },
+    "notifications": {
+      "title": "اعلان‌ها",
+      "allApps": "همه برنامه‌ها",
+      "unread": "خوانده‌نشده",
+      "markRead": "علامت‌گذاری به عنوان خوانده‌شده",
+      "markAsRead": "علامت‌گذاری به عنوان خوانده‌شده",
+      "markAllRead": "علامت‌گذاری همه به عنوان خوانده‌شده",
+      "openLink": "باز کردن پیوند",
+      "delete": "حذف",
+      "deleteNotification": "حذف اعلان",
+      "empty": "اعلانی یافت نشد"
+    },
+    "bookmarks": {
+      "title": "نشانک‌ها",
+      "pinned": "سنجاق‌شده",
+      "searchPlaceholder": "جستجوی نشانک‌ها...",
+      "filter": "فیلتر کردن نشانک‌ها",
+      "filterTooltip": "فیلتر کردن برنامه‌ها و گروه‌ها",
+      "apps": "برنامه‌ها",
+      "groups": "گروه‌ها",
+      "ungrouped": "بدون گروه",
+      "clearFilters": "پاک کردن فیلترها",
+      "add": "افزودن نشانک",
+      "edit": "ویرایش نشانک",
+      "cancel": "لغو",
+      "bookmarkTitle": "عنوان نشانک",
+      "newGroup": "گروه جدید",
+      "newGroupPlaceholder": "نام گروه جدید...",
+      "noApp": "بدون برنامه",
+      "icon": "آیکون",
+      "color": "رنگ",
+      "pinToTop": "سنجاق کردن به بالا",
+      "pin": "سنجاق کردن نشانک",
+      "unpin": "برداشتن سنجاق نشانک",
+      "save": "ذخیره",
+      "delete": "حذف",
+      "signInPrompt": "برای استفاده از نشانک‌ها وارد شوید",
+      "empty": "نشانک ذخیره‌شده‌ای وجود ندارد",
+      "emptyFiltered": "نشانک مطابقی وجود ندارد"
+    },
+    "settings": {
+      "general": "عمومی",
+      "notifications": "اعلان‌ها"
+    }
+  }
+}

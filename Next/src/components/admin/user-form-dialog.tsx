@@ -225,7 +225,7 @@ export function UserFormDialog({
                 No roles exist yet. Create roles in /admin/roles first.
               </p>
             ) : (
-              <div className="max-h-56 space-y-3 overflow-y-auto pr-1">
+              <div className="max-h-56 space-y-3 overflow-y-auto pe-1">
                 {roleGroups.map((group) => (
                   <div key={group.label} className="space-y-1.5">
                     <div className="flex items-center gap-2">

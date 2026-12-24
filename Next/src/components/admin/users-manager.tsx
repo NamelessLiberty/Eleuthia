@@ -361,25 +361,25 @@ export function UsersManager() {
         className="grid grid-cols-2 gap-3 sm:grid-cols-4"
       >
         <Card effect="frost">
-          <CardContent className="flex flex-col gap-1 p-4">
+          <CardContent padding="m" className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">Total users</span>
             <span className="text-2xl font-semibold tabular-nums">{summary.totalUsers}</span>
           </CardContent>
         </Card>
         <Card effect="frost">
-          <CardContent className="flex flex-col gap-1 p-4">
+          <CardContent padding="m" className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">Global admins</span>
             <span className="text-2xl font-semibold tabular-nums">{summary.adminUsers}</span>
           </CardContent>
         </Card>
         <Card effect="frost">
-          <CardContent className="flex flex-col gap-1 p-4">
+          <CardContent padding="m" className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">MFA enabled</span>
             <span className="text-2xl font-semibold tabular-nums">{summary.mfaUsers}</span>
           </CardContent>
         </Card>
         <Card effect="frost">
-          <CardContent className="flex flex-col gap-1 p-4">
+          <CardContent padding="m" className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">Active sessions</span>
             <span className="text-2xl font-semibold tabular-nums">{summary.activeSessions}</span>
           </CardContent>
@@ -387,11 +387,11 @@ export function UsersManager() {
       </section>
 
       <Card effect="frost">
-        <CardContent className="flex flex-col gap-4 p-4 sm:p-5">
+        <CardContent padding="m" className="flex flex-col gap-4">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1 sm:max-w-sm">
               <IconSearch
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <Input
@@ -400,7 +400,7 @@ export function UsersManager() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by username, email, or name"
-                className="pl-9"
+                className="ps-9"
               />
             </div>
             <div className="w-full sm:w-52">

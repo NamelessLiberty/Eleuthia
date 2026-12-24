@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "ブックマーク",
+      "notifications": "通知",
+      "friends": "フレンド",
+      "noFriends": "まだフレンドが追加されていません",
+      "preferences": "環境設定",
+      "theme": "テーマ",
+      "sidebarPosition": "サイドバーの位置",
+      "settings": "設定",
+      "signIn": "サインイン",
+      "signOut": "サインアウト",
+      "signedOut": "サインアウトしました",
+      "signOutFailed": "サインアウトに失敗しました",
+      "positions": {
+        "left": "左",
+        "right": "右",
+        "top": "上",
+        "bottom": "下"
+      }
+    },
+    "appMenu": {
+      "applications": "アプリケーション",
+      "reorganize": "メニューを並べ替え",
+      "edit": "編集",
+      "cancel": "キャンセル",
+      "done": "完了",
+      "noApps": "実行中のアプリが見つかりません",
+      "orderSaved": "アプリの順序を保存しました"
+    },
+    "notifications": {
+      "title": "通知",
+      "allApps": "すべてのアプリ",
+      "unread": "未読",
+      "markRead": "既読にする",
+      "markAsRead": "既読にする",
+      "markAllRead": "すべて既読にする",
+      "openLink": "リンクを開く",
+      "delete": "削除",
+      "deleteNotification": "通知を削除",
+      "empty": "通知はありません"
+    },
+    "bookmarks": {
+      "title": "ブックマーク",
+      "pinned": "ピン留め",
+      "searchPlaceholder": "ブックマークを検索...",
+      "filter": "ブックマークを絞り込む",
+      "filterTooltip": "アプリとグループで絞り込む",
+      "apps": "アプリ",
+      "groups": "グループ",
+      "ungrouped": "未分類",
+      "clearFilters": "フィルターをクリア",
+      "add": "ブックマークを追加",
+      "edit": "ブックマークを編集",
+      "cancel": "キャンセル",
+      "bookmarkTitle": "ブックマークのタイトル",
+      "newGroup": "新しいグループ",
+      "newGroupPlaceholder": "新しいグループ名...",
+      "noApp": "アプリなし",
+      "icon": "アイコン",
+      "color": "色",
+      "pinToTop": "上部にピン留め",
+      "pin": "ブックマークをピン留め",
+      "unpin": "ピン留めを解除",
+      "save": "保存",
+      "delete": "削除",
+      "signInPrompt": "ブックマークを使用するにはサインインしてください",
+      "empty": "保存されたブックマークはありません",
+      "emptyFiltered": "一致するブックマークがありません"
+    },
+    "settings": {
+      "general": "一般",
+      "notifications": "通知"
+    }
+  }
+}

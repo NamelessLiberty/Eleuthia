@@ -327,19 +327,19 @@ export function RolesManager() {
 
       <section aria-label="Role summary" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Card effect="frost">
-          <CardContent className="flex flex-col gap-1 p-4">
+          <CardContent padding="m" className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">Total roles</span>
             <span className="text-2xl font-semibold tabular-nums">{roles.length}</span>
           </CardContent>
         </Card>
         <Card effect="frost">
-          <CardContent className="flex flex-col gap-1 p-4">
+          <CardContent padding="m" className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">Shared (Global)</span>
             <span className="text-2xl font-semibold tabular-nums">{globalCount}</span>
           </CardContent>
         </Card>
         <Card effect="frost">
-          <CardContent className="flex flex-col gap-1 p-4">
+          <CardContent padding="m" className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">App-specific</span>
             <span className="text-2xl font-semibold tabular-nums">{appScopedCount}</span>
           </CardContent>
@@ -347,11 +347,11 @@ export function RolesManager() {
       </section>
 
       <Card effect="frost">
-        <CardContent className="flex flex-col gap-4 p-4 sm:p-5">
+        <CardContent padding="m" className="flex flex-col gap-4">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1 sm:max-w-sm">
               <IconSearch
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <Input
@@ -360,7 +360,7 @@ export function RolesManager() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter by name, scope, or permission"
-                className="pl-9"
+                className="ps-9"
               />
             </div>
 

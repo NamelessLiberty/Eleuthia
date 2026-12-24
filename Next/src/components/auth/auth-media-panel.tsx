@@ -1,32 +1,22 @@
 "use client"
 
-import Image from "next/image"
-import { Alert, AlertBody, AlertIcon } from "@NamelessLiberty/hephaestus"
+import { cn } from "@NamelessLiberty/hephaestus"
+import { EileithyiaCharacterPanel } from "./eileithyia-character-panel"
+import type { EileithyiaCharacterPanelProps } from "./eileithyia-character-panel"
 
-export interface AuthMediaPanelProps {
-  error: string | null
-  onClearError: () => void
-  imageSrc?: string
-  imageAlt?: string
+export interface AuthMediaPanelProps extends EileithyiaCharacterPanelProps {
+  panelClassName?: string
 }
 
-export function AuthMediaPanel({
-  error,
-  onClearError,
-  imageSrc = "/eleuthia-clean.png",
-  imageAlt = "Eleuthia",
-}: AuthMediaPanelProps) {
+export function AuthMediaPanel({ panelClassName, ...panelProps }: AuthMediaPanelProps) {
   return (
-    <div className="relative hidden overflow-hidden border-l bg-background md:flex md:items-center md:justify-center">
-      <Image src={imageSrc} alt={imageAlt} fill className="object-cover" priority />
-      {error ? (
-        <div className="absolute inset-x-4 bottom-4 z-10">
-          <Alert priority="ultra" duration={0} onClose={onClearError} className="border-(--color-negative-vibrant)">
-            <AlertIcon />
-            <AlertBody>{error}</AlertBody>
-          </Alert>
-        </div>
-      ) : null}
+    <div
+      className={cn(
+        "relative hidden h-full w-full items-center justify-center overflow-hidden border-s border-border bg-surface-low p-0 md:flex",
+        panelClassName
+      )}
+    >
+      <EileithyiaCharacterPanel {...panelProps} />
     </div>
   )
 }

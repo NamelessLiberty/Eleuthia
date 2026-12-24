@@ -70,7 +70,7 @@ export function AlertsPanel() {
         <CardHeader className="py-2.5">
           <CardTitle className="text-xs font-mono">Trigger AlertBus by Priority</CardTitle>
         </CardHeader>
-        <CardContent className="gap-2 pt-0 pb-3 flex flex-wrap">
+        <CardContent className="gap-2 flex flex-wrap">
           {PRIORITIES.map((priority) => (
             <Button key={priority} variant="outline" onClick={() => triggerPriority(priority)} className="capitalize">
               {priority}
@@ -83,7 +83,7 @@ export function AlertsPanel() {
         <CardHeader className="py-2.5">
           <CardTitle className="text-xs font-mono">Trigger Toast Variants</CardTitle>
         </CardHeader>
-        <CardContent className="gap-2 pt-0 pb-3 flex flex-wrap">
+        <CardContent className="gap-2 flex flex-wrap">
           <Button variant="outline" onClick={() => toast(header || "Default toast", { description: body })}>
             default
           </Button>

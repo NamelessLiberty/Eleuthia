@@ -124,7 +124,7 @@ function PasswordSection() {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="grid gap-3">
-          {error ? <div className="rounded-xl border border-destructive/40 bg-(--color-negative-vibrant)/10 px-3 py-2 text-xs text-(--color-negative-vibrant)">{error}</div> : null}
+          {error ? <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</div> : null}
           <div className="grid gap-1.5">
             <Label htmlFor="sec-cur-pw">Current password</Label>
             <PasswordInput id="sec-cur-pw" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
@@ -283,7 +283,7 @@ function PasskeysSection() {
           <p className="text-xs text-muted-foreground">No passkeys registered yet.</p>
         ) : (
           passkeys.map((pk) => (
-            <div key={pk.id} className="grid gap-2 rounded-xl border border-(--border) px-3 py-2 text-xs">
+            <div key={pk.id} className="grid gap-2 rounded-xl border border-border px-3 py-2 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="truncate font-medium">{pk.name}</div>
@@ -436,7 +436,7 @@ function TwoFactorSection() {
         <CardTitle>Two-Factor Authentication</CardTitle>
       </CardHeader>
       <CardContent className="grid gap-3">
-        <div className="grid gap-2 rounded-xl border border-(--border) px-3 py-2 text-xs">
+        <div className="grid gap-2 rounded-xl border border-border px-3 py-2 text-xs">
           <div className="flex items-center justify-between">
             <div>
               <div className="font-medium">Email Two-Factor</div>
@@ -470,7 +470,7 @@ function TwoFactorSection() {
           ) : null}
         </div>
 
-        <div className="grid gap-2 rounded-xl border border-(--border) px-3 py-2 text-xs">
+        <div className="grid gap-2 rounded-xl border border-border px-3 py-2 text-xs">
           <div className="flex items-center justify-between">
             <div>
               <div className="font-medium">Authenticator App (TOTP)</div>
@@ -509,7 +509,7 @@ function TwoFactorSection() {
           ) : null}
         </div>
 
-        <div className="grid gap-2 rounded-xl border border-(--border) px-3 py-2 text-xs">
+        <div className="grid gap-2 rounded-xl border border-border px-3 py-2 text-xs">
           <div className="flex items-center justify-between">
             <div>
               <div className="font-medium">Backup Codes</div>
@@ -655,7 +655,7 @@ function SessionsSection() {
           <p className="text-xs text-muted-foreground">No active sessions.</p>
         ) : (
           sessions.map((s) => (
-            <div key={s.id} className="flex items-center justify-between gap-2 rounded-xl border border-(--border) px-3 py-2 text-xs">
+            <div key={s.id} className="flex items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 text-xs">
               <div className="min-w-0">
                 <div className="truncate font-medium">
                   {s.userAgent ?? "Unknown device"} {s.current ? "(Current)" : ""}

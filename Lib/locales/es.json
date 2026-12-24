@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Marcadores",
+      "notifications": "Notificaciones",
+      "friends": "Amigos",
+      "noFriends": "Aún no se han añadido amigos",
+      "preferences": "Preferencias",
+      "theme": "Tema",
+      "sidebarPosition": "Posición de la barra lateral",
+      "settings": "Ajustes",
+      "signIn": "Iniciar sesión",
+      "signOut": "Cerrar sesión",
+      "signedOut": "Sesión cerrada",
+      "signOutFailed": "Error al cerrar sesión",
+      "positions": {
+        "left": "Izquierda",
+        "right": "Derecha",
+        "top": "Arriba",
+        "bottom": "Abajo"
+      }
+    },
+    "appMenu": {
+      "applications": "Aplicaciones",
+      "reorganize": "Reorganizar menú",
+      "edit": "Editar",
+      "cancel": "Cancelar",
+      "done": "Listo",
+      "noApps": "No se encontraron aplicaciones en ejecución",
+      "orderSaved": "Orden de aplicaciones guardado"
+    },
+    "notifications": {
+      "title": "Notificaciones",
+      "allApps": "Todas las aplicaciones",
+      "unread": "No leídas",
+      "markRead": "Marcar como leída",
+      "markAsRead": "Marcar como leída",
+      "markAllRead": "Marcar todas como leídas",
+      "openLink": "Abrir enlace",
+      "delete": "Eliminar",
+      "deleteNotification": "Eliminar notificación",
+      "empty": "No se encontraron notificaciones"
+    },
+    "bookmarks": {
+      "title": "Marcadores",
+      "pinned": "Fijados",
+      "searchPlaceholder": "Buscar marcadores...",
+      "filter": "Filtrar marcadores",
+      "filterTooltip": "Filtrar aplicaciones y grupos",
+      "apps": "Aplicaciones",
+      "groups": "Grupos",
+      "ungrouped": "Sin grupo",
+      "clearFilters": "Limpiar filtros",
+      "add": "Añadir marcador",
+      "edit": "Editar marcador",
+      "cancel": "Cancelar",
+      "bookmarkTitle": "Título del marcador",
+      "newGroup": "Nuevo grupo",
+      "newGroupPlaceholder": "Nombre del nuevo grupo...",
+      "noApp": "Sin aplicación",
+      "icon": "Icono",
+      "color": "Color",
+      "pinToTop": "Fijar arriba",
+      "pin": "Fijar marcador",
+      "unpin": "Desfijar marcador",
+      "save": "Guardar",
+      "delete": "Eliminar",
+      "signInPrompt": "Inicia sesión para usar marcadores",
+      "empty": "No hay marcadores guardados",
+      "emptyFiltered": "No hay marcadores coincidentes"
+    },
+    "settings": {
+      "general": "General",
+      "notifications": "Notificaciones"
+    }
+  }
+}

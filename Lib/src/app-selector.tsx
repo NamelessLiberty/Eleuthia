@@ -41,12 +41,12 @@ export function AppSelector({
       <DropdownTrigger
         variant="outline"
         size="s"
-        className={cn("h-8 justify-between rounded-xl px-2.5 text-xs font-normal", triggerClassName)}
+        className={cn("justify-between font-normal", triggerClassName)}
       >
         <span className="flex min-w-0 items-center gap-1.5">
           {selected ? (
             <>
-              <Avatar size="xs" className="size-3.5 rounded-(--radius-xs)">
+              <Avatar size="xs" className="size-3.5">
                 <AvatarImage src={resolveBrowserUrl(selected.logo) ?? "/logo.png"} alt={selected.name} />
                 <AvatarFallback className="text-[8px] font-bold">{(selected.name[0] ?? "N").toUpperCase()}</AvatarFallback>
               </Avatar>
@@ -57,13 +57,13 @@ export function AppSelector({
           )}
         </span>
       </DropdownTrigger>
-      <DropdownContent side="bottom" align={align} offset={4} className="z-[90]! min-w-44 rounded-2xl p-1.5">
+      <DropdownContent side="bottom" align={align} offset={4} className="z-[90]!">
         <DropdownItem
           onClick={() => onChange("")}
-          className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs"
+          className="justify-between text-xs"
         >
           <span className="text-muted-foreground">{emptyLabel}</span>
-          {!value ? <IconCheck className="size-3.5 text-(--color-primary-vibrant)" /> : null}
+          {!value ? <IconCheck className="size-3.5 text-primary" /> : null}
         </DropdownItem>
         <DropdownSeparator />
         {apps.map((app) => {
@@ -72,16 +72,16 @@ export function AppSelector({
             <DropdownItem
               key={app.id}
               onClick={() => onChange(app.id)}
-              className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs"
+              className="justify-between text-xs"
             >
               <span className="flex items-center gap-2">
-                <Avatar size="xs" className="size-3.5 rounded-(--radius-xs)">
+                <Avatar size="xs" className="size-3.5">
                   <AvatarImage src={resolveBrowserUrl(app.logo) ?? "/logo.png"} alt={app.name} />
                   <AvatarFallback className="text-[8px] font-bold">{(app.name[0] ?? "N").toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <span>{app.name}</span>
               </span>
-              {isSelected ? <IconCheck className="size-3.5 text-(--color-primary-vibrant)" /> : null}
+              {isSelected ? <IconCheck className="size-3.5 text-primary" /> : null}
             </DropdownItem>
           )
         })}

@@ -201,7 +201,7 @@ export function EleuthiaApiKeysSettings() {
           ) : null}
 
           {createdSecret ? (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-(--color-primary-vibrant)/40 bg-(--color-primary-vibrant)/10 p-3 text-xs">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/40 bg-primary/10 p-3 text-xs">
               <div className="min-w-0">
                 <div className="mb-1 font-medium">Copy your new API key now (shown once):</div>
                 <code className="block font-mono text-[11px] break-all">{revealSecret ? createdSecret : MASKED_KEY_DISPLAY}</code>
@@ -255,7 +255,7 @@ export function EleuthiaApiKeysSettings() {
               {filtered.map((k) => {
                 const status = getKeyStatus(k)
                 return (
-                  <div key={k.id} className="flex items-center justify-between gap-2 rounded-xl border border-(--border) px-3 py-2 text-xs">
+                  <div key={k.id} className="flex items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 text-xs">
                     {editingId === k.id ? (
                       <div className="flex flex-1 items-center gap-1.5">
                         <Input size="s" value={editingName} onChange={(e) => setEditingName(e.target.value)} />
@@ -271,7 +271,7 @@ export function EleuthiaApiKeysSettings() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
                             <span className="truncate font-medium">{k.name}</span>
-                            <Badge variant={status.variant} className="text-[10px]">
+                            <Badge variant={status.variant} size="xs">
                               {status.label}
                             </Badge>
                           </div>

@@ -304,7 +304,6 @@ export function RoleFormDialog({
                     key={perm}
                     variant={perm === "*" ? "warning" : "dim"}
                     size="s"
-                    className="gap-1"
                   >
                     <span>{perm}</span>
                     <button

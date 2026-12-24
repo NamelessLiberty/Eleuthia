@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Lesezeichen",
+      "notifications": "Benachrichtigungen",
+      "friends": "Freunde",
+      "noFriends": "Noch keine Freunde hinzugefügt",
+      "preferences": "Einstellungen",
+      "theme": "Design",
+      "sidebarPosition": "Position der Seitenleiste",
+      "settings": "Einstellungen",
+      "signIn": "Anmelden",
+      "signOut": "Abmelden",
+      "signedOut": "Abgemeldet",
+      "signOutFailed": "Abmeldung fehlgeschlagen",
+      "positions": {
+        "left": "Links",
+        "right": "Rechts",
+        "top": "Oben",
+        "bottom": "Unten"
+      }
+    },
+    "appMenu": {
+      "applications": "Anwendungen",
+      "reorganize": "Menü neu anordnen",
+      "edit": "Bearbeiten",
+      "cancel": "Abbrechen",
+      "done": "Fertig",
+      "noApps": "Keine laufenden Apps gefunden",
+      "orderSaved": "App-Reihenfolge gespeichert"
+    },
+    "notifications": {
+      "title": "Benachrichtigungen",
+      "allApps": "Alle Apps",
+      "unread": "Ungelesen",
+      "markRead": "Als gelesen markieren",
+      "markAsRead": "Als gelesen markieren",
+      "markAllRead": "Alle als gelesen markieren",
+      "openLink": "Link öffnen",
+      "delete": "Löschen",
+      "deleteNotification": "Benachrichtigung löschen",
+      "empty": "Keine Benachrichtigungen gefunden"
+    },
+    "bookmarks": {
+      "title": "Lesezeichen",
+      "pinned": "Angeheftet",
+      "searchPlaceholder": "Lesezeichen durchsuchen...",
+      "filter": "Lesezeichen filtern",
+      "filterTooltip": "Apps und Gruppen filtern",
+      "apps": "Apps",
+      "groups": "Gruppen",
+      "ungrouped": "Nicht gruppiert",
+      "clearFilters": "Filter zurücksetzen",
+      "add": "Lesezeichen hinzufügen",
+      "edit": "Lesezeichen bearbeiten",
+      "cancel": "Abbrechen",
+      "bookmarkTitle": "Lesezeichentitel",
+      "newGroup": "Neue Gruppe",
+      "newGroupPlaceholder": "Name der neuen Gruppe...",
+      "noApp": "Keine App",
+      "icon": "Symbol",
+      "color": "Farbe",
+      "pinToTop": "Oben anheften",
+      "pin": "Lesezeichen anheften",
+      "unpin": "Lesezeichen lösen",
+      "save": "Speichern",
+      "delete": "Löschen",
+      "signInPrompt": "Melden Sie sich an, um Lesezeichen zu verwenden",
+      "empty": "Keine gespeicherten Lesezeichen",
+      "emptyFiltered": "Keine passenden Lesezeichen"
+    },
+    "settings": {
+      "general": "Allgemein",
+      "notifications": "Benachrichtigungen"
+    }
+  }
+}

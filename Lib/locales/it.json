@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Segnalibri",
+      "notifications": "Notifiche",
+      "friends": "Amici",
+      "noFriends": "Nessun amico aggiunto",
+      "preferences": "Preferenze",
+      "theme": "Tema",
+      "sidebarPosition": "Posizione barra laterale",
+      "settings": "Impostazioni",
+      "signIn": "Accedi",
+      "signOut": "Esci",
+      "signedOut": "Disconnesso",
+      "signOutFailed": "Disconnessione non riuscita",
+      "positions": {
+        "left": "Sinistra",
+        "right": "Destra",
+        "top": "In alto",
+        "bottom": "In basso"
+      }
+    },
+    "appMenu": {
+      "applications": "Applicazioni",
+      "reorganize": "Riorganizza menu",
+      "edit": "Modifica",
+      "cancel": "Annulla",
+      "done": "Fatto",
+      "noApps": "Nessuna app in esecuzione trovata",
+      "orderSaved": "Ordine delle app salvato"
+    },
+    "notifications": {
+      "title": "Notifiche",
+      "allApps": "Tutte le app",
+      "unread": "Non lette",
+      "markRead": "Segna come letta",
+      "markAsRead": "Segna come letta",
+      "markAllRead": "Segna tutte come lette",
+      "openLink": "Apri collegamento",
+      "delete": "Elimina",
+      "deleteNotification": "Elimina notifica",
+      "empty": "Nessuna notifica trovata"
+    },
+    "bookmarks": {
+      "title": "Segnalibri",
+      "pinned": "Fissati",
+      "searchPlaceholder": "Cerca segnalibri...",
+      "filter": "Filtra segnalibri",
+      "filterTooltip": "Filtra app e gruppi",
+      "apps": "App",
+      "groups": "Gruppi",
+      "ungrouped": "Senza gruppo",
+      "clearFilters": "Cancella filtri",
+      "add": "Aggiungi segnalibro",
+      "edit": "Modifica segnalibro",
+      "cancel": "Annulla",
+      "bookmarkTitle": "Titolo del segnalibro",
+      "newGroup": "Nuovo gruppo",
+      "newGroupPlaceholder": "Nome nuovo gruppo...",
+      "noApp": "Nessuna app",
+      "icon": "Icona",
+      "color": "Colore",
+      "pinToTop": "Fissa in alto",
+      "pin": "Fissa segnalibro",
+      "unpin": "Rimuovi segnalibro fissato",
+      "save": "Salva",
+      "delete": "Elimina",
+      "signInPrompt": "Accedi per usare i segnalibri",
+      "empty": "Nessun segnalibro salvato",
+      "emptyFiltered": "Nessun segnalibro corrispondente"
+    },
+    "settings": {
+      "general": "Generale",
+      "notifications": "Notifiche"
+    }
+  }
+}

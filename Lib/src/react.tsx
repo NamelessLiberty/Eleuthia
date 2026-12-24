@@ -237,6 +237,7 @@ export type {
   NotificationRecord,
 } from "./notifications-types"
 export { SettingsSheet, type SettingsSheetProps } from "./settings-sheet"
+export { eleuthiaI18n, useEleuthiaI18n } from "./i18n"
 export type { AppSettingsLoader, AppSettingsModule, AppSettingsTab } from "./settings-types"
 export { UserMenu, type UserMenuProps, type UserMenuUser } from "./user-menu"
 export { createEleuthiaTreaty, type EleuthiaTreatyClient } from "./treaty"

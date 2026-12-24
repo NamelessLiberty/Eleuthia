@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Bokmerker",
+      "notifications": "Varsler",
+      "friends": "Venner",
+      "noFriends": "Ingen venner lagt til ennå",
+      "preferences": "Innstillinger",
+      "theme": "Tema",
+      "sidebarPosition": "Sidestolpeplassering",
+      "settings": "Innstillinger",
+      "signIn": "Logg inn",
+      "signOut": "Logg ut",
+      "signedOut": "Logget ut",
+      "signOutFailed": "Kunne ikke logge ut",
+      "positions": {
+        "left": "Venstre",
+        "right": "Høyre",
+        "top": "Øverst",
+        "bottom": "Nederst"
+      }
+    },
+    "appMenu": {
+      "applications": "Applikasjoner",
+      "reorganize": "Omorganiser meny",
+      "edit": "Rediger",
+      "cancel": "Avbryt",
+      "done": "Ferdig",
+      "noApps": "Ingen kjørende apper funnet",
+      "orderSaved": "Apprekkefølge lagret"
+    },
+    "notifications": {
+      "title": "Varsler",
+      "allApps": "Alle apper",
+      "unread": "Ulest",
+      "markRead": "Marker som lest",
+      "markAsRead": "Marker som lest",
+      "markAllRead": "Marker alle som lest",
+      "openLink": "Åpne lenke",
+      "delete": "Slett",
+      "deleteNotification": "Slett varsel",
+      "empty": "Ingen varsler funnet"
+    },
+    "bookmarks": {
+      "title": "Bokmerker",
+      "pinned": "Festet",
+      "searchPlaceholder": "Søk i bokmerker...",
+      "filter": "Filtrer bokmerker",
+      "filterTooltip": "Filtrer apper og grupper",
+      "apps": "Apper",
+      "groups": "Grupper",
+      "ungrouped": "Ugruppert",
+      "clearFilters": "Tøm filtre",
+      "add": "Legg til bokmerke",
+      "edit": "Rediger bokmerke",
+      "cancel": "Avbryt",
+      "bookmarkTitle": "Bokmerketittel",
+      "newGroup": "Ny gruppe",
+      "newGroupPlaceholder": "Nytt gruppenavn...",
+      "noApp": "Ingen app",
+      "icon": "Ikon",
+      "color": "Farge",
+      "pinToTop": "Fest øverst",
+      "pin": "Fest bokmerke",
+      "unpin": "Løsne bokmerke",
+      "save": "Lagre",
+      "delete": "Slett",
+      "signInPrompt": "Logg inn for å bruke bokmerker",
+      "empty": "Ingen lagrede bokmerker",
+      "emptyFiltered": "Ingen samsvarende bokmerker"
+    },
+    "settings": {
+      "general": "Generelt",
+      "notifications": "Varsler"
+    }
+  }
+}

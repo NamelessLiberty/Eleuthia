@@ -41,7 +41,9 @@ import {
   cn,
   resolveColorValue,
   toast,
+  useHephaestusI18n,
 } from "@NamelessLiberty/hephaestus"
+import { useEleuthiaI18n } from "./i18n"
 import { AppSelector } from "./app-selector"
 import { resolveBrowserUrl, useApps } from "./react"
 import type { RegisteredAppInfo } from "./react"
@@ -86,7 +88,7 @@ function renderBookmarkVisual(
     const matched = apps.find((a) => a.id.toLowerCase() === appId)
     if (matched) {
       return (
-        <Avatar size="xs" className={cn(className, "rounded-(--radius-xs)")}>
+        <Avatar size="xs" className={className}>
           <AvatarImage src={resolveBrowserUrl(matched.logo) ?? "/logo.png"} alt={matched.name} />
           <AvatarFallback className="text-[9px] font-bold">{(matched.name[0] ?? "N").toUpperCase()}</AvatarFallback>
         </Avatar>
@@ -107,6 +109,8 @@ function isBookmarkActive(bookmarkUrl: string): boolean {
 export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavigate }: BookmarksPanelProps) {
   const api = React.useMemo(() => createEleuthiaTreaty(apiBaseUrl), [apiBaseUrl])
   const { apps } = useApps()
+  const { t } = useEleuthiaI18n()
+  const { t: th } = useHephaestusI18n()
 
   const [bookmarks, setBookmarks] = React.useState<BookmarkItem[]>(() => cachedBookmarks ?? [])
   const [serverGroups, setServerGroups] = React.useState<string[]>(() => cachedGroups ?? [])
@@ -319,8 +323,8 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
         key={bm.id}
         style={cardStyle}
         className={cn(
-          "group relative flex min-w-0 cursor-pointer flex-col gap-1.5 rounded-xl border p-2.5 transition-all hover:bg-(--surface)",
-          !color && (active ? "border-(--color-primary-vibrant)/50 bg-(--color-primary-vibrant)/10" : "border-(--border)/70 bg-(--surface)/40")
+          "group relative flex min-w-0 cursor-pointer flex-col gap-1.5 rounded-xl border p-2.5 transition-all hover:bg-surface",
+          !color && (active ? "border-primary/50 bg-primary/10" : "border-border/70 bg-surface/40")
         )}
         onClick={() => handleCardClick(bm)}
       >
@@ -332,10 +336,13 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
             {bm.title}
           </span>
         </div>
-        <div className="min-w-0 truncate text-[10px] text-muted-foreground" title={bm.url}>
-          {bm.url}
-        </div>
-        <div className="absolute top-1.5 right-1.5 flex items-center gap-0.5 rounded-lg bg-background/85 p-0.5 opacity-0 backdrop-blur-xs transition-opacity group-hover:opacity-100">
+        <Tooltip delayDuration={300}>
+          <TooltipTrigger className="min-w-0 max-w-full">
+            <div className="min-w-0 truncate text-[10px] text-muted-foreground">{bm.url}</div>
+          </TooltipTrigger>
+          <TooltipContent className="max-w-xs break-all font-mono text-[11px]">{bm.url}</TooltipContent>
+        </Tooltip>
+        <div className="absolute top-1.5 end-1.5 flex items-center gap-0.5 rounded-lg bg-background/85 p-0.5 opacity-0 backdrop-blur-xs transition-opacity group-hover:opacity-100">
           <button
             type="button"
             onClick={(e) => {
@@ -343,9 +350,9 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
               void handleTogglePin(bm)
             }}
             className="flex size-5 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-            aria-label={bm.pinned ? "Unpin bookmark" : "Pin bookmark"}
+            aria-label={bm.pinned ? t("bookmarks.unpin") : t("bookmarks.pin")}
           >
-            {bm.pinned ? <IconPinFilled className="size-3 text-(--color-primary-vibrant)" /> : <IconPin className="size-3" />}
+            {bm.pinned ? <IconPinFilled className="size-3 text-primary" /> : <IconPin className="size-3" />}
           </button>
           <button
             type="button"
@@ -354,7 +361,7 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
               openEditForm(bm)
             }}
             className="flex size-5 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-            aria-label="Edit bookmark"
+            aria-label={t("bookmarks.edit")}
           >
             <IconEdit className="size-3" />
           </button>
@@ -369,7 +376,7 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
         id: `app:${app.id}`,
         label: app.name,
         render: (cls?: string) => (
-          <Avatar size="xs" className={cn(cls, "rounded-(--radius-xs)")}>
+          <Avatar size="xs" className={cls}>
             <AvatarImage src={resolveBrowserUrl(app.logo) ?? "/logo.png"} alt={app.name} />
             <AvatarFallback className="text-[9px] font-bold">{(app.name[0] ?? "N").toUpperCase()}</AvatarFallback>
           </Avatar>
@@ -379,12 +386,12 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
   )
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-2xl border border-(--border) bg-(--surface)/50 p-3 shadow-xs">
+    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-2xl border border-border bg-surface/50 p-3 shadow-xs">
       <div className="flex shrink-0 items-center justify-between gap-2 px-1">
         <div className="flex shrink-0 items-center gap-1.5">
           <IconBookmark className="size-3.5 text-muted-foreground" />
           <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            {formOpen ? (editingBookmark ? "Edit Bookmark" : "New Bookmark") : "Bookmarks"}
+            {formOpen ? (editingBookmark ? t("bookmarks.edit") : t("bookmarks.add")) : t("bookmarks.title")}
           </span>
         </div>
 
@@ -394,15 +401,15 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search..."
-              className="h-7 w-full rounded-lg border border-(--border)/50 bg-background/60 px-2.5 pe-6 text-[11px] text-foreground placeholder:text-muted-foreground/60 focus:border-(--border) focus:bg-background focus:outline-hidden"
+              placeholder={t("bookmarks.searchPlaceholder")}
+              className="h-7 w-full rounded-lg border border-border/50 bg-background/60 px-2.5 pe-6 text-[11px] text-foreground placeholder:text-muted-foreground/60 focus:border-border focus:bg-background focus:outline-hidden"
             />
             {searchQuery ? (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 className="end-1.5 absolute flex size-4 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
-                aria-label="Clear search"
+                aria-label={th("common.clear")}
               >
                 <IconX className="size-3" />
               </button>
@@ -418,38 +425,38 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
                   <TooltipTrigger>
                     <DropdownTrigger
                       variant="ghost"
-                      size="xs"
+                      size="s"
                       iconOnly
                       className={cn(
-                        "relative size-7 cursor-pointer rounded-lg border border-(--border)/50 bg-background/50 p-0 text-muted-foreground hover:bg-background hover:text-foreground",
-                        (filterAppIds.length > 0 || filterGroups.length > 0) && "border-(--color-primary-vibrant)/40 text-(--color-primary-vibrant)"
+                        "relative border border-border/50 bg-background/50 text-muted-foreground hover:bg-background hover:text-foreground",
+                        (filterAppIds.length > 0 || filterGroups.length > 0) && "border-primary/40 text-primary"
                       )}
-                      aria-label="Filter bookmarks"
+                      aria-label={t("bookmarks.filter")}
                     >
                       <IconFilter className="size-3.5" />
                     </DropdownTrigger>
                   </TooltipTrigger>
-                  <TooltipContent>Filter apps & groups</TooltipContent>
+                  <TooltipContent>{t("bookmarks.filterTooltip")}</TooltipContent>
                 </Tooltip>
-                <DropdownContent side="bottom" align="end" offset={6} className="z-[80]! min-w-44 rounded-2xl p-1.5">
+                <DropdownContent side="bottom" align="end" offset={6} className="z-[80]!">
                   <DropdownSub>
-                    <DropdownSubTrigger className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs">
+                    <DropdownSubTrigger className="justify-between text-xs">
                       <span className="flex items-center gap-2">
                         <IconBookmark className="size-3.5" />
-                        <span>Apps</span>
+                        <span>{t("bookmarks.apps")}</span>
                       </span>
-                      {filterAppIds.length > 0 ? <span className="mr-1 rounded-full bg-(--color-primary-vibrant)/15 px-1.5 text-[10px] font-bold text-(--color-primary-vibrant)">{filterAppIds.length}</span> : null}
+                      {filterAppIds.length > 0 ? <span className="me-1 rounded-full bg-primary/15 px-1.5 text-[10px] font-bold text-primary">{filterAppIds.length}</span> : null}
                     </DropdownSubTrigger>
-                    <DropdownSubContent className="z-[90]! max-h-64 min-w-44 overflow-y-auto rounded-2xl p-1.5">
+                    <DropdownSubContent className="z-[90]! max-h-64 overflow-y-auto">
                       {apps.map((app) => (
                         <DropdownCheckboxItem
                           key={app.id}
                           checked={filterAppIds.includes(app.id)}
                           onCheckedChange={() => setFilterAppIds((prev) => (prev.includes(app.id) ? prev.filter((id) => id !== app.id) : [...prev, app.id]))}
-                          className="rounded-xl py-1.5 text-xs"
+                          className="text-xs"
                         >
                           <span className="flex items-center gap-2">
-                            <Avatar size="xs" className="size-3.5 rounded-(--radius-xs)">
+                            <Avatar size="xs" className="size-3.5">
                               <AvatarImage src={resolveBrowserUrl(app.logo) ?? "/logo.png"} alt={app.name} />
                               <AvatarFallback className="text-[8px] font-bold">{(app.name[0] ?? "N").toUpperCase()}</AvatarFallback>
                             </Avatar>
@@ -461,20 +468,20 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
                   </DropdownSub>
 
                   <DropdownSub>
-                    <DropdownSubTrigger className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs">
+                    <DropdownSubTrigger className="justify-between text-xs">
                       <span className="flex items-center gap-2">
                         <IconFolder className="size-3.5" />
-                        <span>Groups</span>
+                        <span>{t("bookmarks.groups")}</span>
                       </span>
-                      {filterGroups.length > 0 ? <span className="mr-1 rounded-full bg-(--color-primary-vibrant)/15 px-1.5 text-[10px] font-bold text-(--color-primary-vibrant)">{filterGroups.length}</span> : null}
+                      {filterGroups.length > 0 ? <span className="me-1 rounded-full bg-primary/15 px-1.5 text-[10px] font-bold text-primary">{filterGroups.length}</span> : null}
                     </DropdownSubTrigger>
-                    <DropdownSubContent className="z-[90]! max-h-64 min-w-44 overflow-y-auto rounded-2xl p-1.5">
+                    <DropdownSubContent className="z-[90]! max-h-64 overflow-y-auto">
                       <DropdownCheckboxItem
                         checked={filterGroups.includes("ungrouped")}
                         onCheckedChange={() => setFilterGroups((prev) => (prev.includes("ungrouped") ? prev.filter((g) => g !== "ungrouped") : [...prev, "ungrouped"]))}
-                        className="rounded-xl py-1.5 text-xs"
+                        className="text-xs"
                       >
-                        <span>Ungrouped</span>
+                        <span>{t("bookmarks.ungrouped")}</span>
                       </DropdownCheckboxItem>
                       {existingGroups.map((grp) => (
                         <DropdownCheckboxItem
@@ -485,7 +492,7 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
                               prev.some((g) => g.toLowerCase() === grp.toLowerCase()) ? prev.filter((g) => g.toLowerCase() !== grp.toLowerCase()) : [...prev, grp]
                             )
                           }
-                          className="rounded-xl py-1.5 text-xs"
+                          className="text-xs"
                         >
                           <span className="flex items-center gap-2">
                             <IconFolder className="size-3.5 text-muted-foreground" />
@@ -504,9 +511,9 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
                           setFilterAppIds([])
                           setFilterGroups([])
                         }}
-                        className="flex cursor-pointer items-center justify-center rounded-xl py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+                        className="justify-center text-xs font-medium text-muted-foreground hover:text-foreground"
                       >
-                        Clear filters
+                        {t("bookmarks.clearFilters")}
                       </DropdownItem>
                     </>
                   ) : null}
@@ -520,15 +527,15 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
                   type="button"
                   onClick={() => (formOpen ? setFormOpen(false) : openAddForm())}
                   className={cn(
-                    "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-(--border)/50 bg-background/50 text-muted-foreground transition-all hover:bg-background hover:text-foreground",
-                    formOpen && "border-(--color-primary-vibrant)/50 text-(--color-primary-vibrant)"
+                    "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/50 bg-background/50 text-muted-foreground transition-all hover:bg-background hover:text-foreground",
+                    formOpen && "border-primary/50 text-primary"
                   )}
-                  aria-label={formOpen ? "Cancel" : "Add bookmark"}
+                  aria-label={formOpen ? t("bookmarks.cancel") : t("bookmarks.add")}
                 >
                   {formOpen ? <IconX className="size-4" /> : <IconPlus className="size-4" />}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>{formOpen ? "Cancel" : "Add bookmark"}</TooltipContent>
+              <TooltipContent>{formOpen ? t("bookmarks.cancel") : t("bookmarks.add")}</TooltipContent>
             </Tooltip>
           </div>
         ) : null}
@@ -538,22 +545,22 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
         <Button
           href={loginHref}
           variant="ghost"
-          className="h-auto w-full cursor-pointer justify-center gap-2 rounded-2xl border border-dashed border-(--border)/70 py-4 text-xs font-medium text-muted-foreground hover:text-foreground"
+          className="h-auto w-full border border-dashed border-border/70 py-4 text-xs font-medium text-muted-foreground hover:text-foreground"
         >
           <IconLogin className="size-4 shrink-0" />
-          <span>Sign in to use bookmarks</span>
+          <span>{t("bookmarks.signInPrompt")}</span>
         </Button>
       ) : formOpen ? (
-        <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-(--border) bg-(--surface)/50 p-3 shadow-2xs">
+        <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-border bg-surface/50 p-3 shadow-2xs">
           <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col justify-between gap-2.5">
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-(--border)/60 bg-background/50 px-3 py-2">
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-background/50 px-3 py-2">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex size-7 shrink-0 items-center justify-center" style={{ color: resolveColorValue(bmColor || undefined) }}>
                     {renderBookmarkVisual(bmIcon, apps, "size-5", { color: resolveColorValue(bmColor || undefined) })}
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-semibold text-foreground">{bmTitle || "Bookmark title"}</div>
+                    <div className="truncate text-xs font-semibold text-foreground">{bmTitle || t("bookmarks.bookmarkTitle")}</div>
                     <div className="truncate text-[10px] text-muted-foreground">{bmUrl || "https://..."}</div>
                   </div>
                 </div>
@@ -565,45 +572,45 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
                       size="xs"
                       iconOnly
                       onClick={() => setBmPinned(!bmPinned)}
-                      aria-label="Pin to top"
-                      className={cn(bmPinned && "text-(--color-primary-vibrant)")}
+                      aria-label={t("bookmarks.pinToTop")}
+                      className={cn(bmPinned && "text-primary")}
                     >
                       {bmPinned ? <IconPinFilled className="size-4" /> : <IconPin className="size-4 text-muted-foreground" />}
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>Pin to top</TooltipContent>
+                  <TooltipContent>{t("bookmarks.pinToTop")}</TooltipContent>
                 </Tooltip>
               </div>
 
-              {bmError ? <div className="rounded-lg border border-destructive/40 bg-(--color-negative-vibrant)/10 px-2.5 py-1 text-[11px] text-(--color-negative-vibrant)">{bmError}</div> : null}
+              {bmError ? <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-2.5 py-1 text-[11px] text-destructive">{bmError}</div> : null}
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <Input size="s" value={bmTitle} onChange={(e) => setBmTitle(e.target.value)} placeholder="Bookmark title" required />
+                <Input size="s" value={bmTitle} onChange={(e) => setBmTitle(e.target.value)} placeholder={t("bookmarks.bookmarkTitle")} required />
                 <Input size="s" value={bmUrl} onChange={(e) => setBmUrl(e.target.value)} placeholder="https://..." required />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <AppSelector value={bmAppId} onChange={setBmAppId} emptyLabel="No app" triggerClassName="w-full" />
+                <AppSelector value={bmAppId} onChange={setBmAppId} emptyLabel={t("bookmarks.noApp")} triggerClassName="w-full" />
 
                 <Dropdown>
-                  <DropdownTrigger variant="outline" size="s" className="h-8 w-full justify-between rounded-xl px-2.5 text-xs font-normal">
+                  <DropdownTrigger variant="outline" size="s" className="w-full justify-between font-normal">
                     <span className="flex min-w-0 items-center gap-1.5">
                       <IconFolder className="size-3.5 shrink-0 text-muted-foreground" />
                       <span className={cn("truncate", !bmGroup && !bmCreatingGroup && "text-muted-foreground")}>
-                        {bmCreatingGroup ? bmGroup || "New group" : bmGroup || "Ungrouped"}
+                        {bmCreatingGroup ? bmGroup || t("bookmarks.newGroup") : bmGroup || t("bookmarks.ungrouped")}
                       </span>
                     </span>
                   </DropdownTrigger>
-                  <DropdownContent side="bottom" align="end" offset={4} className="z-[90]! min-w-44 rounded-2xl p-1.5">
+                  <DropdownContent side="bottom" align="end" offset={4} className="z-[90]!">
                     <DropdownItem
                       onClick={() => {
                         setBmCreatingGroup(false)
                         setBmGroup("")
                       }}
-                      className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs"
+                      className="justify-between text-xs"
                     >
-                      <span className="text-muted-foreground">Ungrouped</span>
-                      {!bmGroup && !bmCreatingGroup ? <IconCheck className="size-3.5 text-(--color-primary-vibrant)" /> : null}
+                      <span className="text-muted-foreground">{t("bookmarks.ungrouped")}</span>
+                      {!bmGroup && !bmCreatingGroup ? <IconCheck className="size-3.5 text-primary" /> : null}
                     </DropdownItem>
                     {existingGroups.length > 0 ? <DropdownSeparator /> : null}
                     {existingGroups.map((grp) => (
@@ -613,7 +620,7 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
                           setBmCreatingGroup(false)
                           setBmGroup(grp)
                         }}
-                        className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", !bmCreatingGroup && bmGroup === grp && "font-semibold text-(--color-primary-vibrant)")}
+                        className={cn("justify-between text-xs", !bmCreatingGroup && bmGroup === grp && "font-semibold text-primary")}
                       >
                         <span className="flex items-center gap-2">
                           <IconFolder className="size-3.5 text-muted-foreground" />
@@ -628,38 +635,38 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
                         setBmCreatingGroup(true)
                         setBmGroup("")
                       }}
-                      className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-(--color-primary-vibrant)"
+                      className="text-xs font-medium text-primary"
                     >
                       <IconPlus className="size-3.5" />
-                      <span>New group</span>
+                      <span>{t("bookmarks.newGroup")}</span>
                     </DropdownItem>
                   </DropdownContent>
                 </Dropdown>
 
                 <Popover>
-                  <PopoverTrigger variant="outline" size="s" className="h-8 w-full justify-start gap-2 rounded-xl px-2.5 text-xs font-normal">
+                  <PopoverTrigger variant="outline" size="s" className="w-full justify-start font-normal">
                     <span className="flex size-4 shrink-0 items-center justify-center" style={{ color: resolveColorValue(bmColor || undefined) }}>
                       {renderBookmarkVisual(bmIcon, apps, "size-4", { color: resolveColorValue(bmColor || undefined) })}
                     </span>
-                    <span className="truncate text-muted-foreground">Icon</span>
+                    <span className="truncate text-muted-foreground">{t("bookmarks.icon")}</span>
                   </PopoverTrigger>
-                  <PopoverContent side="top" align="start" offset={6} className="z-[90]! w-72 rounded-2xl p-2.5 shadow-xl">
-                    <IconSelector value={bmIcon} onValueChange={setBmIcon} placeholder="Search icons..." extraItems={extraAppIconItems} />
+                  <PopoverContent side="top" align="start" offset={6} className="z-[90]! p-2.5">
+                    <IconSelector value={bmIcon} onValueChange={setBmIcon} placeholder={th("iconSelector.searchPlaceholder")} extraItems={extraAppIconItems} />
                   </PopoverContent>
                 </Popover>
 
                 <Popover>
-                  <PopoverTrigger variant="outline" size="s" className="h-8 w-full justify-start gap-2 rounded-xl px-2.5 text-xs font-normal">
-                    <span className="size-3.5 shrink-0 rounded-full border border-(--border)/60" style={{ backgroundColor: resolveColorValue(bmColor || undefined) }} />
-                    <span className="truncate text-muted-foreground">Color</span>
+                  <PopoverTrigger variant="outline" size="s" className="w-full justify-start font-normal">
+                    <span className="size-3.5 shrink-0 rounded-full border border-border/60" style={{ backgroundColor: resolveColorValue(bmColor || undefined) }} />
+                    <span className="truncate text-muted-foreground">{t("bookmarks.color")}</span>
                   </PopoverTrigger>
-                  <PopoverContent side="top" align="end" offset={6} className="z-[90]! w-64 rounded-2xl p-2.5 shadow-xl">
+                  <PopoverContent side="top" align="end" offset={6} className="z-[90]! w-64 p-2.5">
                     <ColorSelector value={bmColor} onValueChange={setBmColor} allowCustom />
                   </PopoverContent>
                 </Popover>
               </div>
 
-              {bmCreatingGroup ? <Input size="s" value={bmGroup} onChange={(e) => setBmGroup(e.target.value)} placeholder="New group name..." autoFocus /> : null}
+              {bmCreatingGroup ? <Input size="s" value={bmGroup} onChange={(e) => setBmGroup(e.target.value)} placeholder={t("bookmarks.newGroupPlaceholder")} autoFocus /> : null}
             </div>
 
             <div className="flex items-center justify-between gap-2 pt-1">
@@ -673,42 +680,42 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
                     onClick={() => void handleDelete(editingBookmark.id)}
                     startIcon={<IconTrash className="size-3.5" />}
                   >
-                    Delete
+                    {t("bookmarks.delete")}
                   </Button>
                 ) : null}
               </div>
               <div className="flex items-center gap-1.5">
                 <Button type="button" size="xs" variant="outline" disabled={bmSubmitting || bmDeleting} onClick={() => setFormOpen(false)}>
-                  Cancel
+                  {t("bookmarks.cancel")}
                 </Button>
                 <Button type="submit" size="xs" disabled={bmSubmitting || bmDeleting} startIcon={<IconCheck className="size-3.5" />}>
-                  {editingBookmark ? "Save" : "Add bookmark"}
+                  {editingBookmark ? t("bookmarks.save") : t("bookmarks.add")}
                 </Button>
               </div>
             </div>
           </form>
         </div>
       ) : loading ? (
-        <div className="flex flex-1 items-center justify-center rounded-2xl border border-(--border) bg-(--surface)/50 p-6">
+        <div className="flex flex-1 items-center justify-center rounded-2xl border border-border bg-surface/50 p-6">
           <Spinner />
         </div>
       ) : bookmarks.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-(--border)/60 bg-background/40 py-6 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-6 text-center">
           <IconBookmark className="mb-1.5 size-7 text-muted-foreground/40" />
-          <p className="text-xs font-medium text-muted-foreground/70">No saved bookmarks</p>
+          <p className="text-xs font-medium text-muted-foreground/70">{t("bookmarks.empty")}</p>
           <button
             type="button"
             onClick={openAddForm}
-            className="mt-2.5 flex cursor-pointer items-center gap-1.5 rounded-xl border border-(--border)/60 bg-accent/40 px-3.5 py-1.5 text-xs font-medium text-foreground transition-all hover:bg-accent"
+            className="mt-2.5 flex cursor-pointer items-center gap-1.5 rounded-xl border border-border/60 bg-accent/40 px-3.5 py-1.5 text-xs font-medium text-foreground transition-all hover:bg-accent"
           >
             <IconPlus className="size-3.5" />
-            <span>Add bookmark</span>
+            <span>{t("bookmarks.add")}</span>
           </button>
         </div>
       ) : filteredBookmarks.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-(--border)/60 bg-background/40 py-5 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-5 text-center">
           <IconBookmark className="mb-1.5 size-6 text-muted-foreground/40" />
-          <p className="text-xs font-medium text-muted-foreground/70">No matching bookmarks</p>
+          <p className="text-xs font-medium text-muted-foreground/70">{t("bookmarks.emptyFiltered")}</p>
           <button
             type="button"
             onClick={() => {
@@ -716,10 +723,10 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
               setFilterAppIds([])
               setFilterGroups([])
             }}
-            className="mt-2 flex cursor-pointer items-center gap-1.5 rounded-xl border border-(--border)/60 bg-accent/40 px-3 py-1 text-xs font-medium text-foreground transition-all hover:bg-accent"
+            className="mt-2 flex cursor-pointer items-center gap-1.5 rounded-xl border border-border/60 bg-accent/40 px-3 py-1 text-xs font-medium text-foreground transition-all hover:bg-accent"
           >
             <IconX className="size-3.5" />
-            <span>Clear filters</span>
+            <span>{t("bookmarks.clearFilters")}</span>
           </button>
         </div>
       ) : (
@@ -729,8 +736,8 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
               <>
                 <div>
                   <div className="mb-1 flex items-center gap-1 px-1">
-                    <IconPinFilled className="size-3 text-(--color-primary-vibrant)" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Pinned</span>
+                    <IconPinFilled className="size-3 text-primary" />
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t("bookmarks.pinned")}</span>
                   </div>
                   <div className="grid grid-cols-3 gap-2">{pinnedBookmarks.map(renderCard)}</div>
                 </div>
@@ -738,7 +745,7 @@ export function BookmarksPanel({ apiBaseUrl, isAuthenticated, loginHref, onNavig
                   <div>
                     <div className="mb-1 flex items-center gap-1 px-1">
                       <IconBookmark className="size-3 text-muted-foreground" />
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Bookmarks</span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t("bookmarks.title")}</span>
                     </div>
                     <div className="grid grid-cols-3 gap-2">{otherBookmarks.map(renderCard)}</div>
                   </div>

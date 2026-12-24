@@ -117,7 +117,7 @@ export function EleuthiaAdminConnectionsSettings() {
         <CardContent className="flex flex-col gap-3">
           {configProvider ? (
             <form
-              className="flex flex-col gap-3 rounded-xl border border-(--border) bg-(--surface)/50 p-3"
+              className="flex flex-col gap-3 rounded-xl border border-border bg-surface/50 p-3"
               onSubmit={(e) => void handleSaveProviderConfig(e)}
             >
               <div className="flex items-center justify-between">
@@ -128,13 +128,13 @@ export function EleuthiaAdminConnectionsSettings() {
               </div>
               <div className="flex items-center gap-2">
                 <Switch checked={cfgEnabled} onCheckedChange={setCfgEnabled} />
-                <Label className="text-xs">Enabled</Label>
+                <Label size="s">Enabled</Label>
               </div>
               {configProvider.authType === "oauth2" ? (
                 <>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <div className="space-y-1">
-                      <Label className="text-xs">Client ID / API Key</Label>
+                      <Label size="s">Client ID / API Key</Label>
                       <Input
                         value={cfgClientId}
                         onChange={(e) => setCfgClientId(e.target.value)}
@@ -142,7 +142,7 @@ export function EleuthiaAdminConnectionsSettings() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">
+                      <Label size="s">
                         Client Secret {configProvider.hasClientSecret ? "(saved)" : ""}
                       </Label>
                       <Input
@@ -156,7 +156,7 @@ export function EleuthiaAdminConnectionsSettings() {
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">Callback URL</Label>
+                    <Label size="s">Callback URL</Label>
                     <Input
                       readOnly
                       value={
@@ -169,7 +169,7 @@ export function EleuthiaAdminConnectionsSettings() {
                 </>
               ) : null}
               <div className="space-y-1">
-                <Label className="text-xs">Default API URL</Label>
+                <Label size="s">Default API URL</Label>
                 <Input
                   value={cfgApiUrl}
                   onChange={(e) => setCfgApiUrl(e.target.value)}
@@ -187,18 +187,18 @@ export function EleuthiaAdminConnectionsSettings() {
             {providers.map((provider) => (
               <div
                 key={provider.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-(--border) bg-(--surface)/40 p-2.5"
+                className="flex items-center justify-between gap-2 rounded-xl border border-border bg-surface/40 p-2.5"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="truncate text-xs font-semibold">{provider.name}</span>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" size="xs">
                       {provider.category}
                     </Badge>
                     {provider.enabled ? (
-                      <Badge className="text-[10px]">Enabled</Badge>
+                      <Badge size="xs">Enabled</Badge>
                     ) : (
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" size="xs">
                         Disabled
                       </Badge>
                     )}

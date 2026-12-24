@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Zakładki",
+      "notifications": "Powiadomienia",
+      "friends": "Znajomi",
+      "noFriends": "Nie dodano jeszcze żadnych znajomych",
+      "preferences": "Preferencje",
+      "theme": "Motyw",
+      "sidebarPosition": "Pozycja paska bocznego",
+      "settings": "Ustawienia",
+      "signIn": "Zaloguj się",
+      "signOut": "Wyloguj się",
+      "signedOut": "Wylogowano",
+      "signOutFailed": "Nie udało się wylogować",
+      "positions": {
+        "left": "Po lewej",
+        "right": "Po prawej",
+        "top": "Na górze",
+        "bottom": "Na dole"
+      }
+    },
+    "appMenu": {
+      "applications": "Aplikacje",
+      "reorganize": "Zmień układ menu",
+      "edit": "Edytuj",
+      "cancel": "Anuluj",
+      "done": "Gotowe",
+      "noApps": "Nie znaleziono uruchomionych aplikacji",
+      "orderSaved": "Zapisano kolejność aplikacji"
+    },
+    "notifications": {
+      "title": "Powiadomienia",
+      "allApps": "Wszystkie aplikacje",
+      "unread": "Nieprzeczytane",
+      "markRead": "Oznacz jako przeczytane",
+      "markAsRead": "Oznacz jako przeczytane",
+      "markAllRead": "Oznacz wszystkie jako przeczytane",
+      "openLink": "Otwórz link",
+      "delete": "Usuń",
+      "deleteNotification": "Usuń powiadomienie",
+      "empty": "Nie znaleziono powiadomień"
+    },
+    "bookmarks": {
+      "title": "Zakładki",
+      "pinned": "Przypięte",
+      "searchPlaceholder": "Szukaj zakładek...",
+      "filter": "Filtruj zakładki",
+      "filterTooltip": "Filtruj aplikacje i grupy",
+      "apps": "Aplikacje",
+      "groups": "Grupy",
+      "ungrouped": "Bez grupy",
+      "clearFilters": "Wyczyść filtry",
+      "add": "Dodaj zakładkę",
+      "edit": "Edytuj zakładkę",
+      "cancel": "Anuluj",
+      "bookmarkTitle": "Tytuł zakładki",
+      "newGroup": "Nowa grupa",
+      "newGroupPlaceholder": "Nazwa nowej grupy...",
+      "noApp": "Brak aplikacji",
+      "icon": "Ikona",
+      "color": "Kolor",
+      "pinToTop": "Przypnij u góry",
+      "pin": "Przypnij zakładkę",
+      "unpin": "Odepnij zakładkę",
+      "save": "Zapisz",
+      "delete": "Usuń",
+      "signInPrompt": "Zaloguj się, aby korzystać z zakładek",
+      "empty": "Brak zapisanych zakładek",
+      "emptyFiltered": "Brak pasujących zakładek"
+    },
+    "settings": {
+      "general": "Ogólne",
+      "notifications": "Powiadomienia"
+    }
+  }
+}

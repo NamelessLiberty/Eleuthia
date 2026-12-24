@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Obeleživači",
+      "notifications": "Obaveštenja",
+      "friends": "Prijatelji",
+      "noFriends": "Još uvek nema dodatih prijatelja",
+      "preferences": "Podešavanja",
+      "theme": "Tema",
+      "sidebarPosition": "Pozicija bočne trake",
+      "settings": "Podešavanja",
+      "signIn": "Prijavi se",
+      "signOut": "Odjavi se",
+      "signedOut": "Odjavljeni ste",
+      "signOutFailed": "Odjava nije uspela",
+      "positions": {
+        "left": "Levo",
+        "right": "Desno",
+        "top": "Gore",
+        "bottom": "Dole"
+      }
+    },
+    "appMenu": {
+      "applications": "Aplikacije",
+      "reorganize": "Preuredi meni",
+      "edit": "Izmeni",
+      "cancel": "Otkaži",
+      "done": "Gotovo",
+      "noApps": "Nije pronađena nijedna pokrenuta aplikacija",
+      "orderSaved": "Redosled aplikacija sačuvan"
+    },
+    "notifications": {
+      "title": "Obaveštenja",
+      "allApps": "Sve aplikacije",
+      "unread": "Nepročitano",
+      "markRead": "Označi pročitano",
+      "markAsRead": "Označi kao pročitano",
+      "markAllRead": "Označi sve kao pročitano",
+      "openLink": "Otvori link",
+      "delete": "Obriši",
+      "deleteNotification": "Obriši obaveštenje",
+      "empty": "Nema pronađenih obaveštenja"
+    },
+    "bookmarks": {
+      "title": "Obeleživači",
+      "pinned": "Zakačeno",
+      "searchPlaceholder": "Pretraži obeleživače...",
+      "filter": "Filtriraj obeleživače",
+      "filterTooltip": "Filtriraj aplikacije i grupe",
+      "apps": "Aplikacije",
+      "groups": "Grupe",
+      "ungrouped": "Negrupisano",
+      "clearFilters": "Očisti filtere",
+      "add": "Dodaj obeleživač",
+      "edit": "Izmeni obeleživač",
+      "cancel": "Otkaži",
+      "bookmarkTitle": "Naslov obeleživača",
+      "newGroup": "Nova grupa",
+      "newGroupPlaceholder": "Naziv nove grupe...",
+      "noApp": "Bez aplikacije",
+      "icon": "Ikona",
+      "color": "Boja",
+      "pinToTop": "Zakači na vrh",
+      "pin": "Zakači obeleživač",
+      "unpin": "Otkači obeleživač",
+      "save": "Sačuvaj",
+      "delete": "Obriši",
+      "signInPrompt": "Prijavite se da biste koristili obeleživače",
+      "empty": "Nema sačuvanih obeleživača",
+      "emptyFiltered": "Nema odgovarajućih obeleživača"
+    },
+    "settings": {
+      "general": "Opšte",
+      "notifications": "Obaveštenja"
+    }
+  }
+}

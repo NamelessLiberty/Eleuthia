@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Yer imleri",
+      "notifications": "Bildirimler",
+      "friends": "Arkadaşlar",
+      "noFriends": "Henüz arkadaş eklenmedi",
+      "preferences": "Tercihler",
+      "theme": "Tema",
+      "sidebarPosition": "Kenar çubuğu konumu",
+      "settings": "Ayarlar",
+      "signIn": "Oturum aç",
+      "signOut": "Oturumu kapat",
+      "signedOut": "Oturum kapatıldı",
+      "signOutFailed": "Oturum kapatılamadı",
+      "positions": {
+        "left": "Sol",
+        "right": "Sağ",
+        "top": "Üst",
+        "bottom": "Alt"
+      }
+    },
+    "appMenu": {
+      "applications": "Uygulamalar",
+      "reorganize": "Menüyü yeniden düzenle",
+      "edit": "Düzenle",
+      "cancel": "İptal",
+      "done": "Bitti",
+      "noApps": "Çalışan uygulama bulunamadı",
+      "orderSaved": "Uygulama sırası kaydedildi"
+    },
+    "notifications": {
+      "title": "Bildirimler",
+      "allApps": "Tüm uygulamalar",
+      "unread": "Okunmamış",
+      "markRead": "Okundu işaretle",
+      "markAsRead": "Okundu olarak işaretle",
+      "markAllRead": "Tümünü okundu işaretle",
+      "openLink": "Bağlantıyı aç",
+      "delete": "Sil",
+      "deleteNotification": "Bildirimi sil",
+      "empty": "Bildirim bulunamadı"
+    },
+    "bookmarks": {
+      "title": "Yer imleri",
+      "pinned": "Sabitlenenler",
+      "searchPlaceholder": "Yer imlerinde ara...",
+      "filter": "Yer imlerini filtrele",
+      "filterTooltip": "Uygulamaları ve grupları filtrele",
+      "apps": "Uygulamalar",
+      "groups": "Gruplar",
+      "ungrouped": "Gruplandırılmamış",
+      "clearFilters": "Filtreleri temizle",
+      "add": "Yer imi ekle",
+      "edit": "Yer imini düzenle",
+      "cancel": "İptal",
+      "bookmarkTitle": "Yer imi başlığı",
+      "newGroup": "Yeni grup",
+      "newGroupPlaceholder": "Yeni grup adı...",
+      "noApp": "Uygulama yok",
+      "icon": "Simge",
+      "color": "Renk",
+      "pinToTop": "Üste sabitle",
+      "pin": "Yer imini sabitle",
+      "unpin": "Yer imi sabitlemesini kaldır",
+      "save": "Kaydet",
+      "delete": "Sil",
+      "signInPrompt": "Yer imlerini kullanmak için oturum açın",
+      "empty": "Kayıtlı yer imi yok",
+      "emptyFiltered": "Eşleşen yer imi yok"
+    },
+    "settings": {
+      "general": "Genel",
+      "notifications": "Bildirimler"
+    }
+  }
+}

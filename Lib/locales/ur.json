@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "بک مارکس",
+      "notifications": "اطلاعات",
+      "friends": "دوست",
+      "noFriends": "ابھی تک کوئی دوست شامل نہیں کیا گیا",
+      "preferences": "ترجیحات",
+      "theme": "تھیم",
+      "sidebarPosition": "سائیڈ بار کی پوزیشن",
+      "settings": "ترتیبات",
+      "signIn": "سائن ان کریں",
+      "signOut": "سائن آؤٹ کریں",
+      "signedOut": "سائن آؤٹ ہو گیا",
+      "signOutFailed": "سائن آؤٹ ناکام رہا",
+      "positions": {
+        "left": "بائیں",
+        "right": "دائیں",
+        "top": "اوپر",
+        "bottom": "نیچے"
+      }
+    },
+    "appMenu": {
+      "applications": "ایپلیکیشنز",
+      "reorganize": "مینو کو دوبارہ ترتیب دیں",
+      "edit": "ترمیم کریں",
+      "cancel": "منسوخ کریں",
+      "done": "مکمل",
+      "noApps": "کوئی چلتی ہوئی ایپ نہیں ملی",
+      "orderSaved": "ایپس کی ترتیب محفوظ ہو گئی"
+    },
+    "notifications": {
+      "title": "اطلاعات",
+      "allApps": "تمام ایپس",
+      "unread": "ان پڑھی",
+      "markRead": "پڑھا ہوا نشان لگائیں",
+      "markAsRead": "پڑھا ہوا کے طور پر نشان زد کریں",
+      "markAllRead": "سب کو پڑھا ہوا نشان لگائیں",
+      "openLink": "لنک کھولیں",
+      "delete": "حذف کریں",
+      "deleteNotification": "اطلاع حذف کریں",
+      "empty": "کوئی اطلاع نہیں ملی"
+    },
+    "bookmarks": {
+      "title": "بک مارکس",
+      "pinned": "پن کیے گئے",
+      "searchPlaceholder": "بک مارکس تلاش کریں...",
+      "filter": "بک مارکس فلٹر کریں",
+      "filterTooltip": "ایپس اور گروپس فلٹر کریں",
+      "apps": "ایپس",
+      "groups": "گروپس",
+      "ungrouped": "بغیر گروپ",
+      "clearFilters": "فلٹرز صاف کریں",
+      "add": "بک مارک شامل کریں",
+      "edit": "بک مارک میں ترمیم کریں",
+      "cancel": "منسوخ کریں",
+      "bookmarkTitle": "بک مارک کا عنوان",
+      "newGroup": "نیا گروپ",
+      "newGroupPlaceholder": "نئے گروپ کا نام...",
+      "noApp": "کوئی ایپ نہیں",
+      "icon": "آئیکن",
+      "color": "رنگ",
+      "pinToTop": "اوپر پن کریں",
+      "pin": "بک مارک پن کریں",
+      "unpin": "بک مارک ان پن کریں",
+      "save": "محفوظ کریں",
+      "delete": "حذف کریں",
+      "signInPrompt": "بک مارکس استعمال کرنے کے لیے سائن ان کریں",
+      "empty": "کوئی محفوظ شدہ بک مارک نہیں",
+      "emptyFiltered": "کوئی مماثل بک مارک نہیں"
+    },
+    "settings": {
+      "general": "عمومی",
+      "notifications": "اطلاعات"
+    }
+  }
+}

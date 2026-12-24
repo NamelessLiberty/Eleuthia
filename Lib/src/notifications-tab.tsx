@@ -13,9 +13,13 @@ import {
   IconTrash,
   ScrollContainer,
   SwipeActions,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
   cn,
   type SwipeAction,
 } from "@NamelessLiberty/hephaestus"
+import { useEleuthiaI18n } from "./i18n"
 import { AppSelector } from "./app-selector"
 import { useEleuthia } from "./eleuthia-provider"
 import { NotificationBlocksRenderer } from "./notifications-blocks"
@@ -60,13 +64,14 @@ function SwipeableNotificationItem({
   onAction,
   onNavigate,
 }: SwipeableNotificationItemProps) {
+  const { t } = useEleuthiaI18n()
   const appLogo = resolveBrowserUrl(app?.logo)
 
   const rightActions = React.useMemo<SwipeAction[]>(() => {
     const actions: SwipeAction[] = [
       {
         id: "delete",
-        label: "Delete",
+        label: t("notifications.delete"),
         icon: <IconTrash className="size-4" />,
         tone: "destructive",
         onAction: () => onDelete(item.id),
@@ -75,14 +80,14 @@ function SwipeableNotificationItem({
     if (!item.read) {
       actions.unshift({
         id: "read",
-        label: "Mark read",
+        label: t("notifications.markRead"),
         icon: <IconCheck className="size-4" />,
         tone: "primary",
         onAction: () => onRead(item.id),
       })
     }
     return actions
-  }, [item.id, item.read, onDelete, onRead])
+  }, [item.id, item.read, onDelete, onRead, t])
 
   return (
     <SwipeActions
@@ -102,7 +107,7 @@ function SwipeableNotificationItem({
             <AlertHeader className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-1.5">
                 {!item.read ? (
-                  <span className="size-1.5 shrink-0 rounded-full bg-(--color-primary-vibrant)" aria-label="Unread" />
+                  <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-label={t("notifications.unread")} />
                 ) : null}
                 {appLogo ? (
                   <img src={appLogo} alt={app?.name ?? item.appId} className="size-4 shrink-0 rounded-md object-cover" />
@@ -119,7 +124,7 @@ function SwipeableNotificationItem({
                     size="xs"
                     variant="ghost"
                     iconOnly
-                    aria-label="Open link"
+                    aria-label={t("notifications.openLink")}
                     onClick={() => {
                       onNavigate?.()
                       window.open(item.link!, "_blank", "noopener,noreferrer")
@@ -134,7 +139,7 @@ function SwipeableNotificationItem({
                     size="xs"
                     variant="ghost"
                     iconOnly
-                    aria-label="Mark as read"
+                    aria-label={t("notifications.markAsRead")}
                     onClick={() => void onRead(item.id)}
                   >
                     <IconCheck className="size-3.5" />
@@ -145,7 +150,7 @@ function SwipeableNotificationItem({
                   size="xs"
                   variant="ghost"
                   iconOnly
-                  aria-label="Delete notification"
+                  aria-label={t("notifications.deleteNotification")}
                   onClick={() => void onDelete(item.id)}
                 >
                   <IconTrash className="size-3.5" />
@@ -186,6 +191,7 @@ export function NotificationsPanel({ onNavigate }: NotificationsPanelProps) {
     triggerNotificationAction,
   } = useEleuthia()
   const { apps } = useApps()
+  const { t } = useEleuthiaI18n()
 
   const [appFilter, setAppFilter] = React.useState<string>("")
   const [unreadOnly, setUnreadOnly] = React.useState(false)
@@ -199,53 +205,56 @@ export function NotificationsPanel({ onNavigate }: NotificationsPanelProps) {
   }, [notifications, appFilter, unreadOnly])
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden rounded-2xl border border-(--border) bg-(--surface)/50 p-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden rounded-2xl border border-border bg-surface/50 p-3">
       <div className="flex shrink-0 items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <IconBell className="size-4 text-muted-foreground" />
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Notifications</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("notifications.title")}</span>
         </div>
 
         <div className="flex items-center gap-1.5">
           <AppSelector
             value={appFilter}
             onChange={setAppFilter}
-            emptyLabel="All apps"
+            emptyLabel={t("notifications.allApps")}
             align="end"
-            triggerClassName="h-7 min-w-28"
+            triggerClassName="min-w-28"
           />
 
           <Button
             type="button"
-            size="xs"
+            size="s"
             variant={unreadOnly ? "default" : "outline"}
             onClick={() => setUnreadOnly((v) => !v)}
-            className="h-7 text-[11px]"
           >
-            Unread
+            {t("notifications.unread")}
           </Button>
 
           {unreadCount > 0 ? (
-            <Button
-              type="button"
-              size="xs"
-              variant="ghost"
-              iconOnly
-              onClick={() => void markAllNotificationsRead(appFilter || undefined)}
-              aria-label="Mark all read"
-              title="Mark all read"
-            >
-              <IconCheck className="size-3.5" />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="ghost"
+                  iconOnly
+                  onClick={() => void markAllNotificationsRead(appFilter || undefined)}
+                  aria-label={t("notifications.markAllRead")}
+                >
+                  <IconCheck className="size-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{t("notifications.markAllRead")}</TooltipContent>
+            </Tooltip>
           ) : null}
         </div>
       </div>
 
-      <ScrollContainer className="min-h-0 flex-1 pr-0.5">
+      <ScrollContainer className="min-h-0 flex-1 pe-0.5">
         {filtered.length === 0 ? (
           <div className="flex h-full min-h-40 flex-col items-center justify-center gap-2 text-muted-foreground">
             <IconBell className="size-6 opacity-50" />
-            <p className="text-xs font-medium">No notifications found</p>
+            <p className="text-xs font-medium">{t("notifications.empty")}</p>
           </div>
         ) : (
           <div className="flex flex-col gap-2">

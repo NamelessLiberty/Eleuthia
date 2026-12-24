@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "बुकमार्क",
+      "notifications": "सूचना",
+      "friends": "दोस्त",
+      "noFriends": "अखनी ले कवनो दोस्त नइखे जोड़ल गइल",
+      "preferences": "पसंद",
+      "theme": "थीम",
+      "sidebarPosition": "साइडबार के जगह",
+      "settings": "सेटिंग्स",
+      "signIn": "साइन इन करीं",
+      "signOut": "साइन आउट करीं",
+      "signedOut": "साइन आउट हो गइल",
+      "signOutFailed": "साइन आउट ना हो सकल",
+      "positions": {
+        "left": "बायाँ",
+        "right": "दायाँ",
+        "top": "ऊपर",
+        "bottom": "नीचे"
+      }
+    },
+    "appMenu": {
+      "applications": "ऐप्स",
+      "reorganize": "मेनू फेर से सजाईं",
+      "edit": "संपादन करीं",
+      "cancel": "रद्द करीं",
+      "done": "हो गइल",
+      "noApps": "कवनो चलत ऐप ना मिलल",
+      "orderSaved": "ऐप्स के क्रम सहेजल गइल"
+    },
+    "notifications": {
+      "title": "सूचना",
+      "allApps": "सभ ऐप्स",
+      "unread": "अनपढ़ल",
+      "markRead": "पढ़ल चिन्हित करीं",
+      "markAsRead": "पढ़ल के रूप में चिन्हित करीं",
+      "markAllRead": "सभ के पढ़ल चिन्हित करीं",
+      "openLink": "लिंक खोलीं",
+      "delete": "हटाईं",
+      "deleteNotification": "सूचना हटाईं",
+      "empty": "कवनो सूचना ना मिलल"
+    },
+    "bookmarks": {
+      "title": "बुकमार्क",
+      "pinned": "पिन कइल गइल",
+      "searchPlaceholder": "बुकमार्क खोजीं...",
+      "filter": "बुकमार्क छांटीं",
+      "filterTooltip": "ऐप्स आ समूह छांटीं",
+      "apps": "ऐप्स",
+      "groups": "समूह",
+      "ungrouped": "बिना समूह के",
+      "clearFilters": "फिल्टर हटाईं",
+      "add": "बुकमार्क जोड़ीं",
+      "edit": "बुकमार्क संपादित करीं",
+      "cancel": "रद्द करीं",
+      "bookmarkTitle": "बुकमार्क के नाम",
+      "newGroup": "नया समूह",
+      "newGroupPlaceholder": "नया समूह के नाम...",
+      "noApp": "कवनो ऐप ना",
+      "icon": "आइकन",
+      "color": "रंग",
+      "pinToTop": "सबसे ऊपर पिन करीं",
+      "pin": "बुकमार्क पिन करीं",
+      "unpin": "बुकमार्क अनपिन करीं",
+      "save": "सहेजीं",
+      "delete": "हटाईं",
+      "signInPrompt": "बुकमार्क इस्तेमाल करे खातिर साइन इन करीं",
+      "empty": "कवनो सहेजल बुकमार्क नइखे",
+      "emptyFiltered": "कवनो मेल खात बुकमार्क नइखे"
+    },
+    "settings": {
+      "general": "सामान्य",
+      "notifications": "सूचना"
+    }
+  }
+}

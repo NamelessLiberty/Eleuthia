@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Favoritos",
+      "notifications": "Notificações",
+      "friends": "Amigos",
+      "noFriends": "Nenhum amigo adicionado ainda",
+      "preferences": "Preferências",
+      "theme": "Tema",
+      "sidebarPosition": "Posição da barra lateral",
+      "settings": "Configurações",
+      "signIn": "Entrar",
+      "signOut": "Sair",
+      "signedOut": "Desconectado",
+      "signOutFailed": "Falha ao sair",
+      "positions": {
+        "left": "Esquerda",
+        "right": "Direita",
+        "top": "Superior",
+        "bottom": "Inferior"
+      }
+    },
+    "appMenu": {
+      "applications": "Aplicativos",
+      "reorganize": "Reorganizar menu",
+      "edit": "Editar",
+      "cancel": "Cancelar",
+      "done": "Concluído",
+      "noApps": "Nenhum aplicativo em execução encontrado",
+      "orderSaved": "Ordem dos aplicativos salva"
+    },
+    "notifications": {
+      "title": "Notificações",
+      "allApps": "Todos os aplicativos",
+      "unread": "Não lidas",
+      "markRead": "Marcar como lida",
+      "markAsRead": "Marcar como lida",
+      "markAllRead": "Marcar todas como lidas",
+      "openLink": "Abrir link",
+      "delete": "Excluir",
+      "deleteNotification": "Excluir notificação",
+      "empty": "Nenhuma notificação encontrada"
+    },
+    "bookmarks": {
+      "title": "Favoritos",
+      "pinned": "Fixados",
+      "searchPlaceholder": "Pesquisar favoritos...",
+      "filter": "Filtrar favoritos",
+      "filterTooltip": "Filtrar aplicativos e grupos",
+      "apps": "Aplicativos",
+      "groups": "Grupos",
+      "ungrouped": "Sem grupo",
+      "clearFilters": "Limpar filtros",
+      "add": "Adicionar favorito",
+      "edit": "Editar favorito",
+      "cancel": "Cancelar",
+      "bookmarkTitle": "Título do favorito",
+      "newGroup": "Novo grupo",
+      "newGroupPlaceholder": "Nome do novo grupo...",
+      "noApp": "Sem aplicativo",
+      "icon": "Ícone",
+      "color": "Cor",
+      "pinToTop": "Fixar no topo",
+      "pin": "Fixar favorito",
+      "unpin": "Desafixar favorito",
+      "save": "Salvar",
+      "delete": "Excluir",
+      "signInPrompt": "Entre para usar os favoritos",
+      "empty": "Nenhum favorito salvo",
+      "emptyFiltered": "Nenhum favorito correspondente"
+    },
+    "settings": {
+      "general": "Geral",
+      "notifications": "Notificações"
+    }
+  }
+}

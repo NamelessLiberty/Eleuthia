@@ -246,14 +246,14 @@ export function EleuthiaAdminRolesSettings() {
             </div>
           ) : forbidden ? (
             <p className="text-sm text-muted-foreground">
-              You need the <code className="rounded bg-(--surface) px-1 py-0.5 text-xs">eleuthia.roles.manage</code>{" "}
+              You need the <code className="rounded bg-surface px-1 py-0.5 text-xs">eleuthia.roles.manage</code>{" "}
               permission to manage roles for this scope.
             </p>
           ) : (
             <>
               <form
                 onSubmit={(e) => void handleSaveRole(e)}
-                className="flex flex-col gap-3 rounded-xl border border-(--border) bg-(--surface)/50 p-3"
+                className="flex flex-col gap-3 rounded-xl border border-border bg-surface/50 p-3"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold">
@@ -269,7 +269,7 @@ export function EleuthiaAdminRolesSettings() {
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div className="space-y-1">
-                    <Label className="text-xs">Role Name</Label>
+                    <Label size="s">Role Name</Label>
                     <Input
                       value={roleName}
                       onChange={(e) => setRoleName(e.target.value)}
@@ -278,7 +278,7 @@ export function EleuthiaAdminRolesSettings() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">Description</Label>
+                    <Label size="s">Description</Label>
                     <Input
                       value={roleDesc}
                       onChange={(e) => setRoleDesc(e.target.value)}
@@ -287,7 +287,7 @@ export function EleuthiaAdminRolesSettings() {
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs">Permissions (comma-separated, supports * and namespace.*)</Label>
+                  <Label size="s">Permissions (comma-separated, supports * and namespace.*)</Label>
                   <Input
                     value={rolePerms}
                     onChange={(e) => setRolePerms(e.target.value)}
@@ -307,16 +307,16 @@ export function EleuthiaAdminRolesSettings() {
                   roles.map((role) => (
                     <div
                       key={role.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-(--border) bg-(--surface)/40 p-2.5"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface/40 p-2.5"
                     >
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="text-xs font-semibold">{role.name}</span>
-                          <Badge variant={role.appId ? "outline" : undefined} className="text-[10px]">
+                          <Badge variant={role.appId ? "outline" : undefined} size="xs">
                             {role.appId ?? "global"}
                           </Badge>
                           {role.permissions.map((perm) => (
-                            <Badge key={perm} variant="outline" className="text-[10px]">
+                            <Badge key={perm} variant="outline" size="xs">
                               {perm}
                             </Badge>
                           ))}
@@ -355,7 +355,7 @@ export function EleuthiaAdminRolesSettings() {
                 )}
               </div>
 
-              <div className="space-y-2 border-t border-(--border) pt-3">
+              <div className="space-y-2 border-t border-border pt-3">
                 <div className="text-xs font-semibold">User Role Assignments</div>
                 {members.length === 0 ? (
                   <p className="text-xs text-muted-foreground">No users found.</p>
@@ -366,7 +366,7 @@ export function EleuthiaAdminRolesSettings() {
                     return (
                       <div
                         key={member.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-(--border) bg-(--surface)/40 p-2.5"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface/40 p-2.5"
                       >
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="text-xs font-semibold">
@@ -378,7 +378,7 @@ export function EleuthiaAdminRolesSettings() {
                               <span className="text-[11px] text-muted-foreground">No roles assigned</span>
                             ) : (
                               member.roles.map((role) => (
-                                <Badge key={role.id} variant={role.appId ? "outline" : undefined} className="gap-1 text-[10px]">
+                                <Badge key={role.id} variant={role.appId ? "outline" : undefined} size="xs">
                                   <span>{role.appId ? `${role.appId}:${role.name}` : role.name}</span>
                                   <button
                                     type="button"

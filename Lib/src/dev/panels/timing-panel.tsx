@@ -80,7 +80,7 @@ export function TimingPanel() {
                 key={s}
                 type="button"
                 onClick={() => setSourceFilter(s)}
-                className={cn("rounded px-2 py-0.5 font-mono capitalize transition-colors", sourceFilter === s ? "shadow-xs bg-background text-foreground" : "text-grey-vibrant hover:text-foreground")}
+                className={cn("rounded px-2 py-0.5 font-mono capitalize transition-colors", sourceFilter === s ? "shadow-xs bg-background text-foreground" : "text-muted-foreground hover:text-foreground")}
               >
                 {s}
               </button>
@@ -98,9 +98,9 @@ export function TimingPanel() {
       <div className="min-h-0 space-y-2.5 p-3 flex-1 overflow-y-auto">
         {items.length === 0 ? (
           <div className="gap-1.5 p-6 flex h-full flex-col items-center justify-center text-center">
-            <IconClock className="size-6 text-grey-vibrant/60" />
-            <p className="text-xs font-mono text-grey-vibrant">No Elysia Server-Timing metrics captured yet.</p>
-            <p className="text-[11px] text-grey-vibrant/70">Requests returning a Server-Timing header or PerformanceResourceTiming serverTiming entries will appear here.</p>
+            <IconClock className="size-6 text-muted-foreground/60" />
+            <p className="text-xs font-mono text-muted-foreground">No Elysia Server-Timing metrics captured yet.</p>
+            <p className="text-[11px] text-muted-foreground/70">Requests returning a Server-Timing header or PerformanceResourceTiming serverTiming entries will appear here.</p>
           </div>
         ) : (
           items.map((item) => {
@@ -116,12 +116,12 @@ export function TimingPanel() {
                     </div>
                     <div className="gap-2 flex shrink-0 items-center font-mono text-[10px]">
                       <Badge>{item.source}</Badge>
-                      {item.totalDurationMs !== null && <span className="text-grey-vibrant">{item.totalDurationMs} ms</span>}
-                      <span className="text-grey-vibrant/70">{formatTime(item.timestamp)}</span>
+                      {item.totalDurationMs !== null && <span className="text-muted-foreground">{item.totalDurationMs} ms</span>}
+                      <span className="text-muted-foreground/70">{formatTime(item.timestamp)}</span>
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-1.5 pt-0 pb-3">
+                <CardContent className="space-y-1.5">
                   {item.metrics.map((metric, idx) => {
                     const pct = metric.durationMs !== null ? Math.min(100, Math.max(2, (metric.durationMs / maxMetricMs) * 100)) : 0
                     return (
@@ -129,7 +129,7 @@ export function TimingPanel() {
                         <div className="gap-2 flex items-center justify-between">
                           <span className="truncate text-foreground">
                             {metric.name}
-                            {metric.description ? <span className="ms-1.5 text-grey-vibrant">({metric.description})</span> : null}
+                            {metric.description ? <span className="ms-1.5 text-muted-foreground">({metric.description})</span> : null}
                           </span>
                           <span className="text-violet-400 shrink-0">{metric.durationMs !== null ? `${metric.durationMs.toFixed(2)} ms` : "—"}</span>
                         </div>

@@ -23,6 +23,25 @@ import {
   verifyTotpCode,
 } from "../../utils/crypto"
 import { configManager } from "../config"
+import { sendEmailMfaChallenge, verifyEmailMfaChallenge } from "../email-2fa/service"
+
+export type MfaMethod = "totp" | "email" | "backup" | "passkey"
+
+async function getAvailableMfaMethods(user: {
+  id: string
+  totpEnabled: boolean
+  totpSecret: string | null
+  emailMfaEnabled: boolean
+  backupCodes: string[]
+}): Promise<MfaMethod[]> {
+  const methods: MfaMethod[] = []
+  if (user.totpEnabled && user.totpSecret) methods.push("totp")
+  if (user.emailMfaEnabled) methods.push("email")
+  const passkeys = await db.orm.passkeys.where({ userId: user.id }).all()
+  if (passkeys.length > 0) methods.push("passkey")
+  if (user.backupCodes.length > 0) methods.push("backup")
+  return methods
+}
 import { sendOrUpsertNotification } from "../notifications/service"
 import { getUserAccess } from "../roles/service"
 import type { LoginBody, RegisterBody } from "./model"
@@ -111,6 +130,22 @@ export function validatePasswordStrength(password: string): string | null {
   return null
 }
 
+export async function checkAvailability(body: {
+  username?: string
+  email?: string
+}): Promise<{ usernameTaken: boolean; emailTaken: boolean }> {
+  const username = body.username?.trim()
+  const email = body.email?.trim()
+  const [existingByUsername, existingByEmail] = await Promise.all([
+    username ? db.orm.users.where({ username }).first() : Promise.resolve(null),
+    email ? db.orm.users.where({ email }).first() : Promise.resolve(null),
+  ])
+  return {
+    usernameTaken: Boolean(existingByUsername),
+    emailTaken: Boolean(existingByEmail),
+  }
+}
+
 export async function registerUser(
   body: RegisterBody,
   meta: { userAgent: string | null; ipAddress: string | null }
@@ -159,7 +194,10 @@ export async function registerUser(
 export async function loginUser(
   body: LoginBody,
   meta: { userAgent: string | null; ipAddress: string | null }
-): Promise<{ ok: true; data: IssuedSessionResult } | { ok: false; code: "UNAUTHORIZED" | "MFA_REQUIRED"; message: string }> {
+): Promise<
+  | { ok: true; data: IssuedSessionResult }
+  | { ok: false; code: "UNAUTHORIZED" | "MFA_REQUIRED"; message: string; mfaMethods?: MfaMethod[] }
+> {
   const user =
     (await db.orm.users.where({ username: body.username }).first()) ??
     (await db.orm.users.where({ email: body.username }).first())
@@ -172,18 +210,27 @@ export async function loginUser(
     return { ok: false, code: "UNAUTHORIZED", message: "Invalid credentials" }
   }
 
-  if (user.totpEnabled || user.emailMfaEnabled) {
+  const availableMethods = await getAvailableMfaMethods(user)
+  if (availableMethods.length > 0) {
     if (!body.mfaCode) {
-      return { ok: false, code: "MFA_REQUIRED", message: "MFA code required" }
+      return { ok: false, code: "MFA_REQUIRED", message: "MFA code required", mfaMethods: availableMethods }
     }
 
     let mfaValid = false
-    if (user.totpEnabled && user.totpSecret) {
+    const tryTotp = (!body.mfaMethod || body.mfaMethod === "totp") && user.totpEnabled && Boolean(user.totpSecret)
+    const tryEmail = (!body.mfaMethod || body.mfaMethod === "email") && user.emailMfaEnabled
+    const tryBackup = (!body.mfaMethod || body.mfaMethod === "backup") && user.backupCodes.length > 0
+
+    if (tryTotp && user.totpSecret) {
       const secret = decryptSecret(user.totpSecret)
       mfaValid = verifyTotpCode(secret, body.mfaCode)
     }
 
-    if (!mfaValid && user.backupCodes.length > 0) {
+    if (!mfaValid && tryEmail) {
+      mfaValid = await verifyEmailMfaChallenge(user.id, body.mfaCode)
+    }
+
+    if (!mfaValid && tryBackup) {
       const codeHash = sha256Hex(body.mfaCode.trim().toUpperCase())
       const matchIdx = user.backupCodes.indexOf(codeHash)
       if (matchIdx !== -1) {
@@ -197,7 +244,7 @@ export async function loginUser(
     }
 
     if (!mfaValid) {
-      return { ok: false, code: "UNAUTHORIZED", message: "Invalid MFA code" }
+      return { ok: false, code: "UNAUTHORIZED", message: "Invalid MFA code", mfaMethods: availableMethods }
     }
   }
 
@@ -219,6 +266,23 @@ export async function loginUser(
 
   const issued = await issueSessionForUser(user, meta)
   return { ok: true, data: issued }
+}
+
+export async function sendLoginEmailMfa(body: {
+  username: string
+  password: string
+}): Promise<{ ok: true; challengeId: string; expiresAt: string } | { ok: false; message: string }> {
+  const user =
+    (await db.orm.users.where({ username: body.username }).first()) ??
+    (await db.orm.users.where({ email: body.username }).first())
+  if (!user || !(await verifyPassword(body.password, user.passwordHash))) {
+    return { ok: false, message: "Invalid credentials" }
+  }
+  if (!user.emailMfaEnabled) {
+    return { ok: false, message: "Email 2FA is not enabled for this account" }
+  }
+  const challenge = await sendEmailMfaChallenge(user.id)
+  return { ok: true, challengeId: challenge.challengeId, expiresAt: challenge.expiresAt }
 }
 
 export async function refreshSession(

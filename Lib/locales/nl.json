@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Bladwijzers",
+      "notifications": "Meldingen",
+      "friends": "Vrienden",
+      "noFriends": "Nog geen vrienden toegevoegd",
+      "preferences": "Voorkeuren",
+      "theme": "Thema",
+      "sidebarPosition": "Positie van zijbalk",
+      "settings": "Instellingen",
+      "signIn": "Inloggen",
+      "signOut": "Uitloggen",
+      "signedOut": "Uitgelogd",
+      "signOutFailed": "Uitloggen mislukt",
+      "positions": {
+        "left": "Links",
+        "right": "Rechts",
+        "top": "Boven",
+        "bottom": "Onder"
+      }
+    },
+    "appMenu": {
+      "applications": "Toepassingen",
+      "reorganize": "Menu opnieuw indelen",
+      "edit": "Bewerken",
+      "cancel": "Annuleren",
+      "done": "Gereed",
+      "noApps": "Geen actieve apps gevonden",
+      "orderSaved": "App-volgorde opgeslagen"
+    },
+    "notifications": {
+      "title": "Meldingen",
+      "allApps": "Alle apps",
+      "unread": "Ongelezen",
+      "markRead": "Als gelezen markeren",
+      "markAsRead": "Markeren als gelezen",
+      "markAllRead": "Alles als gelezen markeren",
+      "openLink": "Link openen",
+      "delete": "Verwijderen",
+      "deleteNotification": "Melding verwijderen",
+      "empty": "Geen meldingen gevonden"
+    },
+    "bookmarks": {
+      "title": "Bladwijzers",
+      "pinned": "Vastgezet",
+      "searchPlaceholder": "Bladwijzers zoeken...",
+      "filter": "Bladwijzers filteren",
+      "filterTooltip": "Apps en groepen filteren",
+      "apps": "Apps",
+      "groups": "Groepen",
+      "ungrouped": "Niet gegroepeerd",
+      "clearFilters": "Filters wissen",
+      "add": "Bladwijzer toevoegen",
+      "edit": "Bladwijzer bewerken",
+      "cancel": "Annuleren",
+      "bookmarkTitle": "Titel van bladwijzer",
+      "newGroup": "Nieuwe groep",
+      "newGroupPlaceholder": "Naam nieuwe groep...",
+      "noApp": "Geen app",
+      "icon": "Pictogram",
+      "color": "Kleur",
+      "pinToTop": "Bovenaan vastzetten",
+      "pin": "Bladwijzer vastzetten",
+      "unpin": "Bladwijzer losmaken",
+      "save": "Opslaan",
+      "delete": "Verwijderen",
+      "signInPrompt": "Log in om bladwijzers te gebruiken",
+      "empty": "Geen opgeslagen bladwijzers",
+      "emptyFiltered": "Geen overeenkomende bladwijzers"
+    },
+    "settings": {
+      "general": "Algemeen",
+      "notifications": "Meldingen"
+    }
+  }
+}

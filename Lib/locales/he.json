@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "סימניות",
+      "notifications": "התראות",
+      "friends": "חברים",
+      "noFriends": "עדיין לא נוספו חברים",
+      "preferences": "העדפות",
+      "theme": "ערכת נושא",
+      "sidebarPosition": "מיקום סרגל הצד",
+      "settings": "הגדרות",
+      "signIn": "התחברות",
+      "signOut": "התנתקות",
+      "signedOut": "התנתקת מהמערכת",
+      "signOutFailed": "ההתנתקות נכשלה",
+      "positions": {
+        "left": "שמאל",
+        "right": "ימין",
+        "top": "למעלה",
+        "bottom": "למטה"
+      }
+    },
+    "appMenu": {
+      "applications": "יישומים",
+      "reorganize": "סידור מחדש של התפריט",
+      "edit": "עריכה",
+      "cancel": "ביטול",
+      "done": "סיום",
+      "noApps": "לא נמצאו יישומים פועלים",
+      "orderSaved": "סדר היישומים נשמר"
+    },
+    "notifications": {
+      "title": "התראות",
+      "allApps": "כל היישומים",
+      "unread": "לא נקראו",
+      "markRead": "סמן כנקרא",
+      "markAsRead": "סמן כנקרא",
+      "markAllRead": "סמן הכל כנקרא",
+      "openLink": "פתח קישור",
+      "delete": "מחיקה",
+      "deleteNotification": "מחק התראה",
+      "empty": "לא נמצאו התראות"
+    },
+    "bookmarks": {
+      "title": "סימניות",
+      "pinned": "מוצמדות",
+      "searchPlaceholder": "חיפוש סימניות...",
+      "filter": "סינון סימניות",
+      "filterTooltip": "סינון יישומים וקבוצות",
+      "apps": "יישומים",
+      "groups": "קבוצות",
+      "ungrouped": "ללא קבוצה",
+      "clearFilters": "נקה מסננים",
+      "add": "הוסף סימנייה",
+      "edit": "ערוך סימנייה",
+      "cancel": "ביטול",
+      "bookmarkTitle": "כותרת הסימנייה",
+      "newGroup": "קבוצה חדשה",
+      "newGroupPlaceholder": "שם הקבוצה החדשה...",
+      "noApp": "ללא יישום",
+      "icon": "סמל",
+      "color": "צבע",
+      "pinToTop": "הצמד למעלה",
+      "pin": "הצמד סימנייה",
+      "unpin": "בטל הצמדת סימנייה",
+      "save": "שמירה",
+      "delete": "מחיקה",
+      "signInPrompt": "התחבר כדי להשתמש בסימניות",
+      "empty": "אין סימניות שמורות",
+      "emptyFiltered": "אין סימניות תואמות"
+    },
+    "settings": {
+      "general": "כללי",
+      "notifications": "התראות"
+    }
+  }
+}

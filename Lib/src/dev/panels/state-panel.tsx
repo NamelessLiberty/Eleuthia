@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { IconCheck, IconChevronDown, IconChevronRight, IconCopy, IconPlayerPlay, IconRefresh, IconSearch, IconX } from "@NamelessLiberty/hephaestus/icons"
-import { Button, Input, cn } from "@NamelessLiberty/hephaestus"
+import { Button, Input, Tooltip, TooltipContent, TooltipTrigger, cn } from "@NamelessLiberty/hephaestus"
 import { collectReactComponents, safeSerialize, type HookKind, type InspectedComponent, type InspectedHook } from "../react-fiber-inspector"
 
 export interface StatePanelAppState {
@@ -32,7 +32,7 @@ function hookBadgeClass(kind: HookKind): string {
     case "useRef":
       return "border-emerald-500/30 bg-emerald-500/15 text-emerald-400"
     default:
-      return "border-border bg-accent text-grey-vibrant"
+      return "border-border bg-accent text-muted-foreground"
   }
 }
 
@@ -62,7 +62,7 @@ function HookRow({ hook, onTriggered }: { hook: InspectedHook; onTriggered: () =
     <div className="px-3 py-1.5 border-t border-border/40 font-mono text-[11px]">
       <div className="gap-2 flex items-start justify-between">
         <div onClick={() => isMultiline && setExpanded((v) => !v)} className={cn("min-w-0 gap-2 flex flex-1 items-start", isMultiline && "cursor-pointer")}>
-          <span className="w-5 shrink-0 text-[10px] text-grey-vibrant">#{hook.index}</span>
+          <span className="w-5 shrink-0 text-[10px] text-muted-foreground">#{hook.index}</span>
           <span className={cn("py-0.2 rounded px-1.5 font-semibold shrink-0 border text-[10px]", hookBadgeClass(hook.kind))}>{hook.kind}</span>
           {hook.varName && <span className="font-semibold text-emerald-300 shrink-0">{hook.varName}</span>}
           <span className={cn("min-w-0 flex-1 break-all text-foreground/90", !expanded && "line-clamp-2")}>{hook.preview}</span>
@@ -106,7 +106,7 @@ function ComponentHookCard({ comp, hookFilter, onRefresh }: { comp: InspectedCom
     <div className="rounded-lg border border-border/70 bg-accent/20">
       <div onClick={() => setOpen((v) => !v)} className="gap-2 px-3 py-2 flex cursor-pointer items-center justify-between hover:bg-accent/40">
         <div className="min-w-0 gap-2 flex items-center">
-          {open ? <IconChevronDown className="size-3.5 shrink-0 text-grey-vibrant" /> : <IconChevronRight className="size-3.5 shrink-0 text-grey-vibrant" />}
+          {open ? <IconChevronDown className="size-3.5 shrink-0 text-muted-foreground" /> : <IconChevronRight className="size-3.5 shrink-0 text-muted-foreground" />}
           <span className="text-xs font-semibold truncate font-mono text-foreground">&lt;{comp.name} /&gt;</span>
         </div>
 
@@ -121,7 +121,7 @@ function ComponentHookCard({ comp, hookFilter, onRefresh }: { comp: InspectedCom
         <div>
           {Object.keys(comp.propsPreview).length > 0 && (
             <div className="px-3 py-1 border-t border-border/40">
-              <button type="button" onClick={() => setShowProps((v) => !v)} className="font-mono text-[10px] text-grey-vibrant hover:text-foreground">
+              <button type="button" onClick={() => setShowProps((v) => !v)} className="font-mono text-[10px] text-muted-foreground hover:text-foreground">
                 {showProps ? "Hide props" : `Show props (${Object.keys(comp.propsPreview).length})`}
               </button>
               {showProps && <pre className="mt-1 max-h-40 rounded p-2 overflow-auto border border-border/60 bg-background/80 font-mono text-[10px] whitespace-pre-wrap">{safeSerialize(comp.propsPreview)}</pre>}
@@ -160,15 +160,20 @@ function JsonSection({ title, badge, data, defaultOpen = false, action }: { titl
     <div className="rounded-lg border border-border/70 bg-accent/20">
       <div onClick={() => setOpen((v) => !v)} className="gap-2 px-3 py-2 flex cursor-pointer items-center justify-between hover:bg-accent/40">
         <div className="min-w-0 gap-2 flex items-center">
-          {open ? <IconChevronDown className="size-3.5 shrink-0 text-grey-vibrant" /> : <IconChevronRight className="size-3.5 shrink-0 text-grey-vibrant" />}
+          {open ? <IconChevronDown className="size-3.5 shrink-0 text-muted-foreground" /> : <IconChevronRight className="size-3.5 shrink-0 text-muted-foreground" />}
           <span className="text-xs font-semibold font-mono text-foreground">{title}</span>
           {badge}
         </div>
         <div className="gap-1 flex items-center">
           {action}
-          <button type="button" onClick={handleCopy} className="rounded p-1 text-grey-vibrant hover:bg-accent hover:text-foreground" title="Copy JSON">
-            {copied ? <IconCheck className="size-3.5 text-emerald-400" /> : <IconCopy className="size-3.5" />}
-          </button>
+          <Tooltip delayDuration={200}>
+            <TooltipTrigger>
+              <button type="button" onClick={handleCopy} aria-label="Copy JSON" className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground">
+                {copied ? <IconCheck className="size-3.5 text-emerald-400" /> : <IconCopy className="size-3.5" />}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{copied ? "Copied" : "Copy JSON"}</TooltipContent>
+          </Tooltip>
         </div>
       </div>
 
@@ -227,14 +232,14 @@ export function StatePanel({ appState }: { appState?: StatePanelAppState }) {
           <button
             type="button"
             onClick={() => setSubTab("hooks")}
-            className={cn("rounded px-2.5 py-0.5 font-mono transition-colors", subTab === "hooks" ? "font-semibold shadow-xs bg-background text-foreground" : "text-grey-vibrant hover:text-foreground")}
+            className={cn("rounded px-2.5 py-0.5 font-mono transition-colors", subTab === "hooks" ? "font-semibold shadow-xs bg-background text-foreground" : "text-muted-foreground hover:text-foreground")}
           >
             React Hooks ({components.length})
           </button>
           <button
             type="button"
             onClick={() => setSubTab("app")}
-            className={cn("rounded px-2.5 py-0.5 font-mono transition-colors", subTab === "app" ? "font-semibold shadow-xs bg-background text-foreground" : "text-grey-vibrant hover:text-foreground")}
+            className={cn("rounded px-2.5 py-0.5 font-mono transition-colors", subTab === "app" ? "font-semibold shadow-xs bg-background text-foreground" : "text-muted-foreground hover:text-foreground")}
           >
             App &amp; Auth
           </button>
@@ -252,10 +257,10 @@ export function StatePanel({ appState }: { appState?: StatePanelAppState }) {
         <div className="min-h-0 flex flex-1 flex-col">
           <div className="gap-2 px-3 py-2 flex flex-wrap items-center border-b border-border/60">
             <div className="relative min-w-[150px] flex-1">
-              <IconSearch className="start-2.5 size-3.5 pointer-events-none absolute top-1/2 -translate-y-1/2 text-grey-vibrant" />
-              <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter components or values..." className="ps-8 pe-7 text-xs font-mono" />
+              <IconSearch className="start-2.5 size-3.5 pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input size="s" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter components or values..." className="ps-8 pe-7 font-mono" />
               {query && (
-                <button type="button" onClick={() => setQuery("")} className="end-2 absolute top-1/2 -translate-y-1/2 text-grey-vibrant hover:text-foreground">
+                <button type="button" onClick={() => setQuery("")} className="end-2 absolute top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                   <IconX className="size-3" />
                 </button>
               )}
@@ -267,7 +272,7 @@ export function StatePanel({ appState }: { appState?: StatePanelAppState }) {
                   key={f}
                   type="button"
                   onClick={() => setHookFilter(f)}
-                  className={cn("rounded px-2 py-0.5 font-mono capitalize transition-colors", hookFilter === f ? "shadow-xs bg-background text-foreground" : "text-grey-vibrant hover:text-foreground")}
+                  className={cn("rounded px-2 py-0.5 font-mono capitalize transition-colors", hookFilter === f ? "shadow-xs bg-background text-foreground" : "text-muted-foreground hover:text-foreground")}
                 >
                   {f}
                 </button>
@@ -277,7 +282,7 @@ export function StatePanel({ appState }: { appState?: StatePanelAppState }) {
 
           <div className="min-h-0 space-y-2 p-3 flex-1 overflow-y-auto">
             {filteredComponents.length === 0 ? (
-              <div className="gap-1 p-6 text-xs flex h-full flex-col items-center justify-center text-center font-mono text-grey-vibrant">
+              <div className="gap-1 p-6 text-xs flex h-full flex-col items-center justify-center text-center font-mono text-muted-foreground">
                 <p>No matching React components with hooks found.</p>
                 <p className="text-[11px] opacity-70">Click Refresh after interacting with the page.</p>
               </div>
@@ -290,7 +295,7 @@ export function StatePanel({ appState }: { appState?: StatePanelAppState }) {
         <div className="min-h-0 space-y-3 p-3 flex-1 overflow-y-auto">
           <div className="gap-2 sm:grid-cols-3 grid grid-cols-2">
             <div className="px-3 py-2 rounded-lg border border-border/70 bg-accent/20">
-              <div className="font-medium text-[10px] text-grey-vibrant uppercase">Auth Status</div>
+              <div className="font-medium text-[10px] text-muted-foreground uppercase">Auth Status</div>
               <div className="mt-0.5 gap-1.5 text-xs font-semibold flex items-center font-mono">
                 <span className={cn("size-2 rounded-full", authStatus === "authenticated" ? "bg-emerald-500" : authStatus === "loading" ? "bg-amber-500" : "bg-zinc-500")} />
                 <span>{authStatus}</span>
@@ -298,22 +303,27 @@ export function StatePanel({ appState }: { appState?: StatePanelAppState }) {
             </div>
 
             <div className="px-3 py-2 rounded-lg border border-border/70 bg-accent/20">
-              <div className="font-medium text-[10px] text-grey-vibrant uppercase">WebSocket</div>
+              <div className="font-medium text-[10px] text-muted-foreground uppercase">WebSocket</div>
               <div className="mt-0.5 gap-1 text-xs font-semibold flex items-center justify-between font-mono">
                 <span className="gap-1.5 flex items-center">
                   <span className={cn("size-2 rounded-full", wsConnected ? "bg-emerald-500" : "bg-rose-500")} />
                   <span>{wsConnected ? "Connected" : "Disconnected"}</span>
                 </span>
                 {appState?.onReconnectWs && (
-                  <button type="button" onClick={() => appState.onReconnectWs?.()} className="rounded p-0.5 text-grey-vibrant hover:bg-accent hover:text-foreground" title="Reconnect WebSocket">
-                    <IconRefresh className="size-3" />
-                  </button>
+                  <Tooltip delayDuration={200}>
+                    <TooltipTrigger>
+                      <button type="button" onClick={() => appState.onReconnectWs?.()} aria-label="Reconnect WebSocket" className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground">
+                        <IconRefresh className="size-3" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent>Reconnect WebSocket</TooltipContent>
+                  </Tooltip>
                 )}
               </div>
             </div>
 
             <div className="px-3 py-2 sm:col-span-1 col-span-2 rounded-lg border border-border/70 bg-accent/20">
-              <div className="font-medium text-[10px] text-grey-vibrant uppercase">User</div>
+              <div className="font-medium text-[10px] text-muted-foreground uppercase">User</div>
               <div className="mt-0.5 text-xs font-semibold truncate font-mono">{user?.username || (session as { user?: { username?: string } } | null)?.user?.username || "Guest"}</div>
             </div>
           </div>
@@ -322,7 +332,7 @@ export function StatePanel({ appState }: { appState?: StatePanelAppState }) {
 
           <JsonSection
             title="Session"
-            badge={<span className="rounded px-1.5 py-0.5 bg-accent font-mono text-[10px] text-grey-vibrant">{authStatus}</span>}
+            badge={<span className="rounded px-1.5 py-0.5 bg-accent font-mono text-[10px] text-muted-foreground">{authStatus}</span>}
             data={session}
             action={
               <Button

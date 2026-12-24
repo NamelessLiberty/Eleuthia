@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Adreces d'interès",
+      "notifications": "Notificacions",
+      "friends": "Amics",
+      "noFriends": "Encara no s'han afegit amics",
+      "preferences": "Preferències",
+      "theme": "Tema",
+      "sidebarPosition": "Posició de la barra lateral",
+      "settings": "Configuració",
+      "signIn": "Inicia la sessió",
+      "signOut": "Tanca la sessió",
+      "signedOut": "Sessió tancada",
+      "signOutFailed": "No s'ha pogut tancar la sessió",
+      "positions": {
+        "left": "Esquerra",
+        "right": "Dreta",
+        "top": "Dalt",
+        "bottom": "Baix"
+      }
+    },
+    "appMenu": {
+      "applications": "Aplicacions",
+      "reorganize": "Reorganitza el menú",
+      "edit": "Edita",
+      "cancel": "Cancel·lar",
+      "done": "Fet",
+      "noApps": "No s'han trobat aplicacions en execució",
+      "orderSaved": "Ordre de les aplicacions desat"
+    },
+    "notifications": {
+      "title": "Notificacions",
+      "allApps": "Totes les aplicacions",
+      "unread": "No llegides",
+      "markRead": "Marca com a llegida",
+      "markAsRead": "Marca com a llegida",
+      "markAllRead": "Marca-ho tot com a llegit",
+      "openLink": "Obre l'enllaç",
+      "delete": "Suprimeix",
+      "deleteNotification": "Suprimeix la notificació",
+      "empty": "No s'han trobat notificacions"
+    },
+    "bookmarks": {
+      "title": "Adreces d'interès",
+      "pinned": "Fixades",
+      "searchPlaceholder": "Cerca adreces d'interès...",
+      "filter": "Filtra les adreces d'interès",
+      "filterTooltip": "Filtra aplicacions i grups",
+      "apps": "Aplicacions",
+      "groups": "Grups",
+      "ungrouped": "Sense grup",
+      "clearFilters": "Esborra els filtres",
+      "add": "Afegeix una adreça d'interès",
+      "edit": "Edita l'adreça d'interès",
+      "cancel": "Cancel·lar",
+      "bookmarkTitle": "Títol de l'adreça d'interès",
+      "newGroup": "Grup nou",
+      "newGroupPlaceholder": "Nom del grup nou...",
+      "noApp": "Cap aplicació",
+      "icon": "Icona",
+      "color": "Color",
+      "pinToTop": "Fixa a dalt",
+      "pin": "Fixa l'adreça d'interès",
+      "unpin": "Desfixa l'adreça d'interès",
+      "save": "Desa",
+      "delete": "Suprimeix",
+      "signInPrompt": "Inicieu la sessió per utilitzar les adreces d'interès",
+      "empty": "No hi ha adreces d'interès desades",
+      "emptyFiltered": "No hi ha adreces d'interès coincidents"
+    },
+    "settings": {
+      "general": "General",
+      "notifications": "Notificacions"
+    }
+  }
+}

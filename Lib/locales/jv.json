@@ -1,0 +1,77 @@
+{
+  "eleuthia": {
+    "userMenu": {
+      "bookmarks": "Tetenger",
+      "notifications": "Notifikasi",
+      "friends": "Kanca",
+      "noFriends": "Durung ana kanca sing ditambahake",
+      "preferences": "Preferensi",
+      "theme": "Tema",
+      "sidebarPosition": "Posisi bilah samping",
+      "settings": "Setelan",
+      "signIn": "Mlebu",
+      "signOut": "Metu",
+      "signedOut": "Wis metu",
+      "signOutFailed": "Gagal metu",
+      "positions": {
+        "left": "Kiwa",
+        "right": "Tengen",
+        "top": "Ndhuwur",
+        "bottom": "Ngisor"
+      }
+    },
+    "appMenu": {
+      "applications": "Aplikasi",
+      "reorganize": "Tata maneh menu",
+      "edit": "Owahi",
+      "cancel": "Batal",
+      "done": "Rampung",
+      "noApps": "Ora ana aplikasi sing lagi mlaku",
+      "orderSaved": "Urutan aplikasi disimpen"
+    },
+    "notifications": {
+      "title": "Notifikasi",
+      "allApps": "Kabeh aplikasi",
+      "unread": "Durung diwaca",
+      "markRead": "Tandhani wis diwaca",
+      "markAsRead": "Tandhani wis diwaca",
+      "markAllRead": "Tandhani kabeh wis diwaca",
+      "openLink": "Bukak tautan",
+      "delete": "Busak",
+      "deleteNotification": "Busak notifikasi",
+      "empty": "Ora ana notifikasi"
+    },
+    "bookmarks": {
+      "title": "Tetenger",
+      "pinned": "Disematake",
+      "searchPlaceholder": "Golek tetenger...",
+      "filter": "Saring tetenger",
+      "filterTooltip": "Saring aplikasi lan grup",
+      "apps": "Aplikasi",
+      "groups": "Grup",
+      "ungrouped": "Tanpa grup",
+      "clearFilters": "Resiki saringan",
+      "add": "Tambah tetenger",
+      "edit": "Owahi tetenger",
+      "cancel": "Batal",
+      "bookmarkTitle": "Judhul tetenger",
+      "newGroup": "Grup anyar",
+      "newGroupPlaceholder": "Jeneng grup anyar...",
+      "noApp": "Tanpa aplikasi",
+      "icon": "Ikon",
+      "color": "Werna",
+      "pinToTop": "Sematake ing ndhuwur",
+      "pin": "Sematake tetenger",
+      "unpin": "Copot sematan tetenger",
+      "save": "Simpen",
+      "delete": "Busak",
+      "signInPrompt": "Mlebu kanggo nggunakake tetenger",
+      "empty": "Ora ana tetenger sing disimpen",
+      "emptyFiltered": "Ora ana tetenger sing cocog"
+    },
+    "settings": {
+      "general": "Umum",
+      "notifications": "Notifikasi"
+    }
+  }
+}
