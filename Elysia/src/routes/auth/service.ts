@@ -24,6 +24,7 @@ import {
 } from "../../utils/crypto"
 import { configManager } from "../config"
 import { sendOrUpsertNotification } from "../notifications/service"
+import { getUserAccess } from "../roles/service"
 import type { LoginBody, RegisterBody } from "./model"
 
 export interface IssuedSessionResult {
@@ -270,14 +271,21 @@ export async function logoutSession(accessToken: string | null): Promise<void> {
   await db.orm.sessions.where({ accessTokenHash: tokenHash }).deleteFirst()
 }
 
-export async function verifyRequestCredential(token: string | null | undefined, headers: Headers) {
+export async function verifyRequestCredential(
+  token: string | null | undefined,
+  headers: Headers,
+  appId?: string | null
+) {
   const isService = isValidServiceSecret(headers)
   const resolved = await resolveCredential(token)
+  const access = resolved.valid && resolved.user ? await getUserAccess(resolved.user.id, appId) : null
   return {
     valid: resolved.valid || isService,
     authKind: resolved.valid ? resolved.authKind : isService ? ("service" as const) : null,
     user: resolved.user,
     sessionId: resolved.sessionId,
     isService,
+    roles: access?.roles ?? [],
+    permissions: access?.permissions ?? [],
   }
 }

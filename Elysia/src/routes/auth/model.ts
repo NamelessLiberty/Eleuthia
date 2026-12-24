@@ -20,6 +20,7 @@ export const refreshBodySchema = t.Object({
 
 export const verifyBodySchema = t.Object({
   token: t.Optional(t.String()),
+  appId: t.Optional(t.String()),
 })
 
 export const sessionUserSchema = t.Object({
@@ -43,6 +44,8 @@ export const verifyResponseSchema = t.Object({
   user: t.Nullable(sessionUserSchema),
   sessionId: t.Nullable(t.String()),
   isService: t.Boolean(),
+  roles: t.Array(t.String()),
+  permissions: t.Array(t.String()),
 })
 
 export type RegisterBody = UnwrapSchema<typeof registerBodySchema>

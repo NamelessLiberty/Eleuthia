@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs"
 import { Suspense } from "react"
 import type { Metadata } from "next"
 import { AppMenu, AppProvider, UserMenu } from "@NamelessLiberty/eleuthia-lib/react"
-import { AppSidebar, AppSidebarProvider, LanguageProvider, SidebarInset, ThemeProvider } from "@NamelessLiberty/hephaestus"
-import { sidebarConfig } from "../config/sidebar"
+import { AppSidebar, LanguageProvider, SidebarInset, ThemeProvider } from "@NamelessLiberty/hephaestus"
+import { EleuthiaSidebarShell } from "../components/eleuthia-sidebar-shell"
 import "./globals.css"
 
 const appConfig = JSON.parse(readFileSync("../eleuthia.json", "utf-8")) as {
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider>
           <LanguageProvider>
             <AppProvider isDev={Bun.env.BUN_ENV === "development"}>
-              <AppSidebarProvider initialConfig={sidebarConfig}>
+              <EleuthiaSidebarShell>
                 <Suspense>
                   <AppSidebar
                     header={<AppMenu currentAppId="eleuthia" />}
@@ -53,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   />
                 </Suspense>
                 <SidebarInset>{children}</SidebarInset>
-              </AppSidebarProvider>
+              </EleuthiaSidebarShell>
             </AppProvider>
           </LanguageProvider>
         </ThemeProvider>

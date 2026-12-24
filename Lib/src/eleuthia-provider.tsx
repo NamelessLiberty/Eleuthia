@@ -4,6 +4,7 @@ import * as React from "react"
 import { useAlertBus } from "@NamelessLiberty/hephaestus"
 import { NotificationBlocksRenderer } from "./notifications-blocks"
 import type { NotificationPriority, NotificationRecord, NotificationStreamEvent } from "./notifications-types"
+import { hasPermission as checkHasPermission, hasRole as checkHasRole } from "./permissions"
 import { toSafeUser } from "./safe-user"
 import type { SafeUser } from "./safe-user"
 import { createEleuthiaTreaty } from "./treaty"
@@ -12,6 +13,10 @@ export interface EleuthiaContextValue {
   user: SafeUser | null
   isAuthenticated: boolean
   isLoading: boolean
+  roles: string[]
+  permissions: string[]
+  hasRole: (role: string) => boolean
+  hasPermission: (permission: string) => boolean
   refresh: () => Promise<void>
   setUser: React.Dispatch<React.SetStateAction<SafeUser | null>>
   notifications: NotificationRecord[]
@@ -26,6 +31,7 @@ export interface EleuthiaContextValue {
 export interface EleuthiaProviderProps {
   children: React.ReactNode
   apiBaseUrl?: string
+  appId?: string
 }
 
 const DEFAULT_API_BASE = "/elysia"
@@ -40,12 +46,14 @@ const PRIORITY_ALERT_DURATION_MS: Record<NotificationPriority, number> = {
 
 const EleuthiaContext = React.createContext<EleuthiaContextValue | null>(null)
 
-export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE }: EleuthiaProviderProps) {
+export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appId }: EleuthiaProviderProps) {
   const parent = React.useContext(EleuthiaContext)
   const base = apiBaseUrl.replace(/\/$/, "")
   const api = React.useMemo(() => createEleuthiaTreaty(base), [base])
   const { addAlert } = useAlertBus()
   const [user, setUser] = React.useState<SafeUser | null>(null)
+  const [roles, setRoles] = React.useState<string[]>([])
+  const [permissions, setPermissions] = React.useState<string[]>([])
   const [isLoading, setIsLoading] = React.useState<boolean>(!parent)
   const [notifications, setNotifications] = React.useState<NotificationRecord[]>([])
   const [unreadCount, setUnreadCount] = React.useState<number>(0)
@@ -63,25 +71,35 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE }: El
       const { data: sessionData } = await api.eleuthia.auth.session.get()
       if (!sessionData?.authenticated || !sessionData.user) {
         setUser(null)
+        setRoles([])
+        setPermissions([])
         return
       }
       const baseUser = sessionData.user as unknown as Record<string, unknown>
-      try {
-        const { data: profileData } = await api.eleuthia.profile.get()
-        if (profileData && "profile" in profileData) {
-          setUser(toSafeUser({ ...baseUser, ...(profileData.profile as unknown as Record<string, unknown>) }))
-          return
-        }
-      } catch {
-        // Fallback to session user if profile endpoint is unavailable
+      const [profileResult, accessResult] = await Promise.allSettled([
+        api.eleuthia.profile.get(),
+        api.eleuthia.roles.me.get({ query: appId ? { appId } : {} }),
+      ])
+      if (accessResult.status === "fulfilled" && accessResult.value.data) {
+        setRoles(Array.isArray(accessResult.value.data.roles) ? accessResult.value.data.roles : [])
+        setPermissions(Array.isArray(accessResult.value.data.permissions) ? accessResult.value.data.permissions : [])
+      } else {
+        setRoles([])
+        setPermissions([])
+      }
+      if (profileResult.status === "fulfilled" && profileResult.value.data && "profile" in profileResult.value.data) {
+        setUser(toSafeUser({ ...baseUser, ...(profileResult.value.data.profile as unknown as Record<string, unknown>) }))
+        return
       }
       setUser(toSafeUser(baseUser))
     } catch {
       setUser(null)
+      setRoles([])
+      setPermissions([])
     } finally {
       setIsLoading(false)
     }
-  }, [api, parent])
+  }, [api, appId, parent])
 
   const sendWs = React.useCallback((payload: Record<string, unknown>): boolean => {
     const ws = wsRef.current
@@ -339,11 +357,21 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE }: El
     }
   }, [base, parent, userId])
 
+  const hasRole = React.useCallback((role: string) => checkHasRole(roles, role), [roles])
+  const hasPermission = React.useCallback(
+    (permission: string) => checkHasPermission(permissions, permission),
+    [permissions]
+  )
+
   const value = React.useMemo<EleuthiaContextValue>(
     () => ({
       user,
       isAuthenticated: Boolean(user),
       isLoading,
+      roles,
+      permissions,
+      hasRole,
+      hasPermission,
       refresh,
       setUser,
       notifications,
@@ -357,6 +385,10 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE }: El
     [
       user,
       isLoading,
+      roles,
+      permissions,
+      hasRole,
+      hasPermission,
       refresh,
       notifications,
       unreadCount,
@@ -382,6 +414,10 @@ export function useEleuthia(): EleuthiaContextValue {
       user: null,
       isAuthenticated: false,
       isLoading: false,
+      roles: [],
+      permissions: [],
+      hasRole: () => false,
+      hasPermission: () => false,
       refresh: async () => {
         // No-op outside EleuthiaProvider
       },

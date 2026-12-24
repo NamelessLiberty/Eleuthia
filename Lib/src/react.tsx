@@ -47,6 +47,7 @@ export interface AppContextValue {
 export interface AppProviderProps {
   children: React.ReactNode
   apiBaseUrl?: string
+  appId?: string
   cacheTtlMs?: number
   settingsLoaders?: Record<string, AppSettingsLoader>
   isDev?: boolean
@@ -101,7 +102,7 @@ const AppContext = React.createContext<AppContextValue>({
   },
 })
 
-export function AppProvider({ children, apiBaseUrl = DEFAULT_API_BASE, cacheTtlMs = DEFAULT_CACHE_TTL_MS, settingsLoaders, isDev = false }: AppProviderProps) {
+export function AppProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appId, cacheTtlMs = DEFAULT_CACHE_TTL_MS, settingsLoaders, isDev = false }: AppProviderProps) {
   const base = apiBaseUrl.replace(/\/$/, "")
   const [apps, setApps] = React.useState<RegisteredAppInfo[]>([])
   const [runtimeIsDev, setRuntimeIsDev] = React.useState<boolean>(false)
@@ -180,7 +181,7 @@ export function AppProvider({ children, apiBaseUrl = DEFAULT_API_BASE, cacheTtlM
   return (
     <AppContext.Provider value={value}>
       <AlertBusProvider>
-        <EleuthiaProvider apiBaseUrl={base}>
+        <EleuthiaProvider apiBaseUrl={base} appId={appId}>
           {children}
           <AlertBus position="top-right" />
           <DevToolsGate isDev={isDev || runtimeIsDev} />
@@ -219,6 +220,7 @@ export {
   type EleuthiaProviderProps,
 } from "./eleuthia-provider"
 export { toSafeUser, type SafeUser, type SafeUserExternalLink } from "./safe-user"
+export { hasPermission, hasRole, type RoleInfo, type RoleInput, type UserAccessInfo } from "./permissions"
 export { AppNotificationsSettings, type AppNotificationsSettingsProps } from "./settings-notifications"
 export {
   deleteDevicePinRecord,

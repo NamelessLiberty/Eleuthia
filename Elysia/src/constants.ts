@@ -55,10 +55,14 @@ export const CACHE_PREFIX_API_KEY = "eleuthia:key:"
 export const CACHE_PREFIX_OAUTH_TOKEN = "eleuthia:oat:"
 export const CACHE_PREFIX_PASSKEY_CHALLENGE = "eleuthia:pk:"
 export const CACHE_PREFIX_EXTERNAL_STATE = "eleuthia:ext:"
+export const CACHE_PREFIX_USER_ROLES = "eleuthia:roles:user:"
 export const CACHE_PREFIX_APP = "eleuthia:apps:item:"
 export const CACHE_KEY_APP_IDS = "eleuthia:apps:ids"
+export const USER_ROLES_CACHE_TTL_SECONDS = 300
 export const APP_DISCOVERY_TTL_SECONDS = 90
 export const APP_HEARTBEAT_INTERVAL_MS = 30_000
+
+export const PERMISSION_MANAGE_ROLES = "eleuthia.roles.manage"
 
 export const COOKIE_ACCESS_TOKEN = "eleuthia_session"
 export const COOKIE_REFRESH_TOKEN = "eleuthia_refresh"

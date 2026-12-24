@@ -17,6 +17,7 @@
     "db:emit": "bun scripts/run.ts db:emit",
     "db:update": "bun scripts/run.ts db:update",
     "db:verify": "bun scripts/run.ts db:verify",
+    "grant-admin": "bun scripts/grant-admin.ts",
     "update": "bun ../scripts/update.ts --only Eleuthia",
     "update:force": "bun ../scripts/update.ts --only Eleuthia --force",
     "git": "bun ../scripts/git.ts --only Eleuthia"

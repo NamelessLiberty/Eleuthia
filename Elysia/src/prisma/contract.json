@@ -68,8 +68,16 @@
       "model": "QuickConnect",
       "namespace": "unbound"
     },
+    "roles": {
+      "model": "Role",
+      "namespace": "unbound"
+    },
     "sessions": {
       "model": "Session",
+      "namespace": "unbound"
+    },
+    "user_roles": {
+      "model": "UserRole",
       "namespace": "unbound"
     },
     "users": {
@@ -1730,6 +1738,89 @@
               }
             }
           },
+          "Role": {
+            "fields": {
+              "appId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "permissions": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "roles",
+              "fields": {
+                "appId": {
+                  "field": "appId"
+                },
+                "createdAt": {
+                  "field": "createdAt"
+                },
+                "description": {
+                  "field": "description"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "name": {
+                  "field": "name"
+                },
+                "permissions": {
+                  "field": "permissions"
+                },
+                "updatedAt": {
+                  "field": "updatedAt"
+                }
+              }
+            }
+          },
           "Session": {
             "fields": {
               "accessExpiresAt": {
@@ -2169,6 +2260,66 @@
                 },
                 "website": {
                   "field": "website"
+                }
+              }
+            }
+          },
+          "UserRole": {
+            "fields": {
+              "appId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "roleId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "user_roles",
+              "fields": {
+                "appId": {
+                  "field": "appId"
+                },
+                "createdAt": {
+                  "field": "createdAt"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "roleId": {
+                  "field": "roleId"
+                },
+                "userId": {
+                  "field": "userId"
                 }
               }
             }
@@ -3505,6 +3656,84 @@
                 "validationLevel": "strict"
               }
             },
+            "roles": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "appId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "appId_1"
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "appId"
+                    },
+                    {
+                      "direction": 1,
+                      "field": "name"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "appId_1_name_1",
+                  "unique": true
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "appId": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "createdAt": {
+                      "bsonType": "date"
+                    },
+                    "description": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "name": {
+                      "bsonType": "string"
+                    },
+                    "permissions": {
+                      "bsonType": "array",
+                      "items": {
+                        "bsonType": "string"
+                      }
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "createdAt",
+                    "name",
+                    "permissions",
+                    "updatedAt"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
             "sessions": {
               "indexes": [
                 {
@@ -3593,6 +3822,95 @@
                     "createdAt",
                     "lastActiveAt",
                     "refreshTokenHash",
+                    "userId"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "user_roles": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "roleId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "roleId_1"
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1"
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    },
+                    {
+                      "direction": 1,
+                      "field": "appId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1_appId_1"
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    },
+                    {
+                      "direction": 1,
+                      "field": "roleId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1_roleId_1",
+                  "unique": true
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "appId": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "createdAt": {
+                      "bsonType": "date"
+                    },
+                    "roleId": {
+                      "bsonType": "string"
+                    },
+                    "userId": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "createdAt",
+                    "roleId",
                     "userId"
                   ]
                 },
@@ -3832,10 +4150,10 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "f319f589e2bd234a61792988526bdb89497d55d185bd00f521dbb818d0cdd4f0"
+    "storageHash": "36158eed4eb0e5f51495b28999c2eb90339da8af8967ea23360e64943fa65eaf"
   },
   "execution": {
-    "executionHash": "1d36d187c1dfb9f5a4f5490d375bfa486943e317c1f662dbc5272f462807395f",
+    "executionHash": "52c0658fefc69590db8325e65e3b79e69e048bc89e84aedc1399a0032f7fd1b1",
     "mutations": {
       "defaults": [
         {
@@ -4086,6 +4404,28 @@
             "kind": "generator"
           },
           "ref": {
+            "entry": "roles",
+            "field": "createdAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "roles",
+            "field": "updatedAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
             "entry": "sessions",
             "field": "createdAt",
             "namespace": "unbound"
@@ -4099,6 +4439,17 @@
           "ref": {
             "entry": "sessions",
             "field": "lastActiveAt",
+            "namespace": "unbound"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "user_roles",
+            "field": "createdAt",
             "namespace": "unbound"
           }
         },

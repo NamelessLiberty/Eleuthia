@@ -1,6 +1,9 @@
 import { Elysia } from "elysia"
+import { hasPermission, hasRole } from "./permissions"
+import type { RoleInfo, RoleInput, UserAccessInfo } from "./permissions"
 
 export { toSafeUser, type SafeUser, type SafeUserExternalLink } from "./safe-user"
+export { hasPermission, hasRole, type RoleInfo, type RoleInput, type UserAccessInfo } from "./permissions"
 
 export type EleuthiaApp = Elysia
 
@@ -29,10 +32,13 @@ export interface AuthVerifyResponse {
   user: SessionUser | null
   sessionId: string | null
   isService: boolean
+  roles?: string[]
+  permissions?: string[]
 }
 
 export interface EleuthiaAuthPluginOptions {
   eleuthiaUrl: string
+  appId?: string
   serviceSecret?: string
   allowServiceBypass?: boolean
   fetchFn?: (input: string | URL | Request, init?: RequestInit) => Promise<Response>
@@ -65,6 +71,15 @@ function buildVerifyHeaders(serviceSecret?: string, incomingServiceSecret?: stri
   return headers
 }
 
+function buildQuery(params: Record<string, string | boolean | undefined>): string {
+  const search = new URLSearchParams()
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined) search.set(k, String(v))
+  }
+  const qs = search.toString()
+  return qs ? `?${qs}` : ""
+}
+
 export function createEleuthiaClient(baseUrl: string, options: EleuthiaClientOptions = {}) {
   const normalizedBase = baseUrl.replace(/\/$/, "")
   const fetcher = options.fetchFn ?? globalThis.fetch
@@ -90,11 +105,14 @@ export function createEleuthiaClient(baseUrl: string, options: EleuthiaClientOpt
   }
 
   return {
-    verify(token: string | null, incomingServiceSecret?: string | null) {
+    verify(token: string | null, incomingServiceSecret?: string | null, appId?: string) {
+      const payload: { token?: string; appId?: string } = {}
+      if (token) payload.token = token
+      if (appId) payload.appId = appId
       return requestJson<AuthVerifyResponse>("/eleuthia/auth/verify", {
         method: "POST",
         headers: buildVerifyHeaders(options.serviceSecret, incomingServiceSecret),
-        body: JSON.stringify(token ? { token } : {}),
+        body: JSON.stringify(payload),
       })
     },
     getSession(token: string) {
@@ -131,6 +149,70 @@ export function createEleuthiaClient(baseUrl: string, options: EleuthiaClientOpt
         },
       })
     },
+    getMyAccess(token: string, appId?: string) {
+      return requestJson<UserAccessInfo>(`/eleuthia/roles/me${buildQuery({ appId })}`, {
+        method: "GET",
+        headers: {
+          [HEADER_AUTHORIZATION]: `${BEARER_PREFIX}${token}`,
+        },
+      })
+    },
+    getUserAccess(userId: string, appId?: string) {
+      return requestJson<UserAccessInfo>(`/eleuthia/roles/users/${encodeURIComponent(userId)}${buildQuery({ appId })}`, {
+        method: "GET",
+      })
+    },
+    checkPermission(userId: string, permission: string, appId?: string) {
+      return requestJson<{ allowed: boolean; appId: string | null; roles: string[]; permissions: string[] }>(
+        `/eleuthia/roles/users/${encodeURIComponent(userId)}/check${buildQuery({ permission, appId })}`,
+        { method: "GET" }
+      )
+    },
+    listRoles(appId?: string, includeGlobal?: boolean) {
+      return requestJson<{ roles: RoleInfo[] }>(`/eleuthia/roles${buildQuery({ appId, includeGlobal })}`, {
+        method: "GET",
+      })
+    },
+    createRole(body: { appId?: string | null; name: string; description?: string | null; permissions: string[] }) {
+      return requestJson<{ role: RoleInfo }>("/eleuthia/roles", {
+        method: "POST",
+        body: JSON.stringify(body),
+      })
+    },
+    updateRole(roleId: string, body: { name?: string; description?: string | null; permissions?: string[] }) {
+      return requestJson<{ role: RoleInfo }>(`/eleuthia/roles/${encodeURIComponent(roleId)}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      })
+    },
+    deleteRole(roleId: string) {
+      return requestJson<{ ok: boolean }>(`/eleuthia/roles/${encodeURIComponent(roleId)}`, {
+        method: "DELETE",
+      })
+    },
+    syncAppRoles(appId: string, roles: RoleInput[]) {
+      return requestJson<{ appId: string; roles: RoleInfo[] }>(`/eleuthia/roles/apps/${encodeURIComponent(appId)}`, {
+        method: "PUT",
+        body: JSON.stringify({ roles }),
+      })
+    },
+    assignRole(userId: string, roleId: string) {
+      return requestJson<{ ok: boolean; created: boolean; role: RoleInfo; access: UserAccessInfo }>(
+        `/eleuthia/roles/users/${encodeURIComponent(userId)}`,
+        {
+          method: "POST",
+          body: JSON.stringify({ roleId }),
+        }
+      )
+    },
+    removeRole(userId: string, roleId: string) {
+      return requestJson<{ ok: boolean }>(
+        `/eleuthia/roles/users/${encodeURIComponent(userId)}/${encodeURIComponent(roleId)}`,
+        {
+          method: "DELETE",
+        }
+      )
+    },
   }
 }
 
@@ -155,20 +237,29 @@ export function eleuthiaAuthPlugin(options: EleuthiaAuthPluginOptions) {
           user: null,
           sessionId: null,
           isService: false,
+          roles: [],
+          permissions: [],
         }
         return {
           session: emptySession,
           user: null as SessionUser | null,
           isService: false,
+          roles: [] as string[],
+          permissions: [] as string[],
         }
       }
 
       try {
-        const verified = await client.verify(token, incomingServiceSecret)
+        const verified = await client.verify(token, incomingServiceSecret, options.appId)
+        const effectiveIsService = Boolean(incomingServiceSecret) && verified.isService
+        const roles = verified.roles ?? []
+        const permissions = verified.permissions ?? []
         return {
-          session: verified,
+          session: { ...verified, isService: effectiveIsService },
           user: verified.user,
-          isService: verified.isService,
+          isService: effectiveIsService,
+          roles,
+          permissions,
         }
       } catch {
         const failedSession: AuthVerifyResponse = {
@@ -177,11 +268,15 @@ export function eleuthiaAuthPlugin(options: EleuthiaAuthPluginOptions) {
           user: null,
           sessionId: null,
           isService: false,
+          roles: [],
+          permissions: [],
         }
         return {
           session: failedSession,
           user: null as SessionUser | null,
           isService: false,
+          roles: [] as string[],
+          permissions: [] as string[],
         }
       }
     })
@@ -217,6 +312,60 @@ export function eleuthiaAuthPlugin(options: EleuthiaAuthPluginOptions) {
           }) {
             if (!isService) {
               return status(HTTP_FORBIDDEN, { error: "Forbidden: internal service access required" })
+            }
+          },
+        }
+      },
+      requireRole(required: string | string[]) {
+        const requiredRoles = Array.isArray(required) ? required : [required]
+        if (requiredRoles.length === 0) return
+        return {
+          beforeHandle({
+            session,
+            isService,
+            roles,
+            status,
+          }: {
+            session?: AuthVerifyResponse
+            isService?: boolean
+            roles?: string[]
+            status: (code: number, body: { error: string }) => unknown
+          }) {
+            if (allowServiceBypass && isService) return
+            if (!session?.valid || !session.user) {
+              return status(HTTP_UNAUTHORIZED, { error: "Unauthorized" })
+            }
+            const userRoles = roles ?? session.roles ?? []
+            if (!requiredRoles.some((r) => hasRole(userRoles, r))) {
+              return status(HTTP_FORBIDDEN, { error: `Forbidden: requires role ${requiredRoles.join(" or ")}` })
+            }
+          },
+        }
+      },
+      requirePermission(required: string | string[]) {
+        const requiredPermissions = Array.isArray(required) ? required : [required]
+        if (requiredPermissions.length === 0) return
+        return {
+          beforeHandle({
+            session,
+            isService,
+            permissions,
+            status,
+          }: {
+            session?: AuthVerifyResponse
+            isService?: boolean
+            permissions?: string[]
+            status: (code: number, body: { error: string }) => unknown
+          }) {
+            if (allowServiceBypass && isService) return
+            if (!session?.valid || !session.user) {
+              return status(HTTP_UNAUTHORIZED, { error: "Unauthorized" })
+            }
+            const userPermissions = permissions ?? session.permissions ?? []
+            if (!requiredPermissions.some((p) => hasPermission(userPermissions, p))) {
+              return status(HTTP_FORBIDDEN, {
+                error: `Forbidden: requires permission ${requiredPermissions.join(" or ")}`,
+              })
             }
           },
         }

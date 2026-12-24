@@ -19,6 +19,7 @@ import { EleuthiaApiKeysSettings } from "./settings-apikeys"
 import { EleuthiaConnectionsSettings } from "./settings-connections"
 import { AppNotificationsSettings } from "./settings-notifications"
 import { EleuthiaProfileSettings } from "./settings-profile"
+import { EleuthiaAdminRolesSettings } from "./settings-roles"
 import { EleuthiaSecuritySettings } from "./settings-security"
 import type { AppSettingsTab } from "./settings-types"
 
@@ -90,8 +91,18 @@ export const settingsTabs: AppSettingsTab[] = [
     id: "admin-eleuthia",
     label: "Admin Eleuthia",
     icon: <IconShield className="size-4" />,
-    sections: [{ id: "connection-providers", label: "Connection Providers" }],
-    component: EleuthiaAdminConnectionsSettings,
+    sections: [
+      { id: "connection-providers", label: "Connection Providers" },
+      { id: "roles-permissions", label: "Roles & Permissions" },
+    ],
+    component: () => (
+      <div className="flex flex-col gap-4">
+        <div id="connection-providers" data-settings-section="connection-providers">
+          <EleuthiaAdminConnectionsSettings />
+        </div>
+        <EleuthiaAdminRolesSettings />
+      </div>
+    ),
   },
 ]
 

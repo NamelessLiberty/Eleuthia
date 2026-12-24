@@ -182,6 +182,6 @@ export const authRoutes = new Elysia({ name: "eleuthia-auth-routes", prefix: "/a
       const rawCookie = cookie[COOKIE_ACCESS_TOKEN]?.value
       const cookieToken = typeof rawCookie === "string" ? rawCookie : undefined
       const token = body?.token ?? extractTokenFromHeaders(request.headers, cookieToken)
-      return verifyRequestCredential(token, request.headers)
+      return verifyRequestCredential(token, request.headers, body?.appId)
     }
   )

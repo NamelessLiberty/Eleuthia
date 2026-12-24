@@ -15,6 +15,7 @@ import appConfig from "../../eleuthia.json"
 import { LOGIN_RATE_LIMIT, REGISTER_RATE_LIMIT } from "./constants"
 import { env } from "./env/env"
 import { cleanupCronPlugin } from "./plugins/cleanup-cron"
+import { adminUserRoutes } from "./routes/admin/users"
 import { apiKeyRoutes } from "./routes/apikeys"
 import { appDiscoveryRoutes, startSelfAppHeartbeat } from "./routes/apps"
 import { authRoutes } from "./routes/auth"
@@ -30,6 +31,7 @@ import { oauthRoutes } from "./routes/oauth"
 import { passkeyRoutes } from "./routes/passkeys"
 import { profileRoutes } from "./routes/profile"
 import { qcRoutes } from "./routes/qc"
+import { roleRoutes } from "./routes/roles"
 import { sessionRoutes } from "./routes/sessions"
 import { totpRoutes } from "./routes/totp"
 import { wellKnownRoutes } from "./routes/well-known"
@@ -81,6 +83,7 @@ export const app = new Elysia({ name: "eleuthia-api" })
   .use(wellKnownRoutes)
   .group("/eleuthia", (group) =>
     group
+      .use(adminUserRoutes)
       .use(appDiscoveryRoutes)
       .use(authRoutes)
       .use(sessionRoutes)
@@ -88,6 +91,7 @@ export const app = new Elysia({ name: "eleuthia-api" })
       .use(totpRoutes)
       .use(passkeyRoutes)
       .use(profileRoutes)
+      .use(roleRoutes)
       .use(email2faRoutes)
       .use(backupCodeRoutes)
       .use(bookmarkRoutes)

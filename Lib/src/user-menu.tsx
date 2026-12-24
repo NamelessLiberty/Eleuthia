@@ -31,6 +31,7 @@ import {
   IconSettings,
   IconSun,
   IconUsers,
+  LOCALE_GROUPS,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -43,8 +44,9 @@ import {
   TooltipContent,
   TooltipTrigger,
   cn,
+  normalizeLocaleCode,
   toast,
-  useLocale,
+  useHephaestusI18n,
   useSidebar,
   useTheme,
 } from "@NamelessLiberty/hephaestus"
@@ -97,9 +99,9 @@ export interface UserMenuProps {
 const POSITIONS: readonly SidebarPosition[] = ["left", "right", "top", "bottom"]
 const TOOLTIP_DELAY_MS = 150
 const TAB_TRIGGER_CLASS =
-  "relative size-8 cursor-pointer rounded-xl border border-border/40 bg-background/50 p-0 shadow-2xs transition-all hover:bg-background hover:text-(--color-primary-vibrant) data-[state=active]:border-(--color-primary-vibrant)/40 data-[state=active]:bg-(--color-primary-vibrant)/15 data-[state=active]:text-(--color-primary-vibrant)"
+  "relative size-8 cursor-pointer rounded-(--radius-sm) border border-border/40 bg-transparent p-0 transition-colors hover:bg-(--surface-well) hover:text-primary data-[state=active]:border-primary/40 data-[state=active]:bg-primary-container data-[state=active]:text-primary"
 const TOOLBAR_ICON_BTN_CLASS =
-  "size-8 cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-(--color-primary-vibrant)"
+  "size-8 cursor-pointer rounded-(--radius-sm) border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary"
 
 const LazyBookmarksPanel = React.lazy(() => import("./bookmarks-panel").then((m) => ({ default: m.BookmarksPanel })))
 
@@ -126,7 +128,8 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
   const { state, position, isMobile } = useSidebar()
   const appSidebar = React.useContext(AppSidebarNavigationContext)
   const { theme, setTheme } = useTheme()
-  const currentLocale = useLocale()
+  const { locale: activeLocaleRaw, setLocale } = useHephaestusI18n()
+  const currentLocale = normalizeLocaleCode(activeLocaleRaw)
 
   const eleuthiaBaseUrl = React.useMemo(() => {
     const eleuthiaApp = apps.find((a) => a.id.toLowerCase() === "eleuthia")
@@ -182,265 +185,317 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
   return (
     <>
       <Popover open={menuOpen} onOpenChange={setMenuOpen}>
-      <PopoverTrigger
-        variant="ghost"
-        className={cn(
-          "relative h-12 w-full min-w-0 cursor-pointer overflow-hidden rounded-xl border border-(--border) bg-(--surface)/80 p-0 hover:bg-(--surface) focus-visible:ring-0",
-          isCollapsed && "mx-auto size-10",
-          className
-        )}
-      >
-        {nameplateSrc ? (
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-35"
-            style={{ backgroundImage: `url(${nameplateSrc})` }}
-          />
-        ) : null}
-        <div className={cn("relative z-10 flex h-full w-full items-center gap-2.5 px-2.5 text-start", isCollapsed && "justify-center px-0")}>
-          <div className="relative shrink-0">
-            <Avatar size="s" className="size-8">
-              {avatarSrc ? <AvatarImage src={avatarSrc} alt={displayName} /> : null}
-              <AvatarFallback className="text-xs font-bold">{initial}</AvatarFallback>
-            </Avatar>
-            {avatarFrameSrc ? (
-              <img src={avatarFrameSrc} alt="" className="pointer-events-none absolute inset-0 size-full scale-[1.22] object-contain" />
-            ) : null}
-          </div>
-          {!isCollapsed ? (
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-sm font-semibold leading-tight text-(--color-primary-vibrant)" style={nameStyle}>
-                {displayName}
-              </span>
-              <span className="truncate text-[11px] text-muted-foreground">{subtitle}</span>
-            </div>
+        <PopoverTrigger
+          variant="ghost"
+          className={cn(
+            "relative h-12 w-full min-w-0 cursor-pointer overflow-hidden rounded-xl border border-(--border) bg-(--surface)/80 p-0 hover:bg-(--surface) focus-visible:ring-0",
+            isCollapsed && "mx-auto size-10",
+            className
+          )}
+        >
+          {nameplateSrc ? (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-35"
+              style={{ backgroundImage: `url(${nameplateSrc})` }}
+            />
           ) : null}
-        </div>
-      </PopoverTrigger>
-
-      <PopoverContent
-        side={popoverSide}
-        align="end"
-        offset={8}
-        style={{
-          width: "min(540px, calc(100vw - 32px))",
-          maxWidth: "calc(100vw - 32px)",
-          height: "min(475px, calc(100vh - 32px))",
-          maxHeight: "calc(100vh - 32px)",
-        }}
-        className="z-[70]! flex flex-col gap-2.5 overflow-hidden rounded-3xl p-3 shadow-2xl"
-      >
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden">
-          <div className="flex shrink-0 items-center justify-between gap-2 rounded-2xl border border-(--border) bg-(--surface)/50 px-3 py-2 shadow-xs">
-            <div className="flex min-w-0 max-w-[220px] flex-1 items-center gap-2">
-              <div className="relative shrink-0">
-                <Avatar size="s" className="size-8">
-                  {avatarSrc ? <AvatarImage src={avatarSrc} alt={displayName} /> : null}
-                  <AvatarFallback className="text-xs font-bold">{initial}</AvatarFallback>
-                </Avatar>
-                {avatarFrameSrc ? (
-                  <img src={avatarFrameSrc} alt="" className="pointer-events-none absolute inset-0 size-full scale-[1.22] object-contain" />
-                ) : null}
-              </div>
+          <div className={cn("relative z-10 flex h-full w-full items-center gap-2.5 px-2.5 text-start", isCollapsed && "justify-center px-0")}>
+            <div className="relative shrink-0">
+              <Avatar size="s" className="size-8 rounded-(--radius-sm)">
+                {avatarSrc ? <AvatarImage src={avatarSrc} alt={displayName} /> : null}
+                <AvatarFallback className="text-xs font-bold">{initial}</AvatarFallback>
+              </Avatar>
+              {avatarFrameSrc ? (
+                <img src={avatarFrameSrc} alt="" className="pointer-events-none absolute inset-0 size-full scale-[1.22] object-contain" />
+              ) : null}
+            </div>
+            {!isCollapsed ? (
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-semibold leading-tight text-(--color-primary-vibrant)" style={nameStyle}>
                   {displayName}
                 </span>
                 <span className="truncate text-[11px] text-muted-foreground">{subtitle}</span>
               </div>
-            </div>
+            ) : null}
+          </div>
+        </PopoverTrigger>
 
-            <div className="flex shrink-0 items-center gap-1">
-              <TabsList className="gap-1 border-0 bg-transparent p-0">
-                <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
-                  <TooltipTrigger>
-                    <TabsTrigger value="bookmarks" className={TAB_TRIGGER_CLASS} aria-label="Bookmarks">
-                      <IconBookmark className="size-4" />
-                    </TabsTrigger>
-                  </TooltipTrigger>
-                  <TooltipContent>Bookmarks</TooltipContent>
-                </Tooltip>
+        <PopoverContent
+          side={popoverSide}
+          align="end"
+          offset={8}
+          style={{
+            width: "min(540px, calc(100vw - 32px))",
+            maxWidth: "calc(100vw - 32px)",
+            height: "min(475px, calc(100vh - 32px))",
+            maxHeight: "calc(100vh - 32px)",
+          }}
+          className="z-[70]! flex flex-col gap-2.5 overflow-hidden rounded-3xl p-3 shadow-2xl"
+        >
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden">
+            <div className="flex shrink-0 items-center justify-between gap-2 rounded-2xl border border-(--border) bg-(--surface)/50 px-3 py-2 shadow-xs">
+              <div className="flex min-w-0 max-w-[220px] flex-1 items-center gap-2">
+                <div className="relative shrink-0">
+                  <Avatar size="s" className="size-8 rounded-(--radius-sm)">
+                    {avatarSrc ? <AvatarImage src={avatarSrc} alt={displayName} /> : null}
+                    <AvatarFallback className="text-xs font-bold">{initial}</AvatarFallback>
+                  </Avatar>
+                  {avatarFrameSrc ? (
+                    <img src={avatarFrameSrc} alt="" className="pointer-events-none absolute inset-0 size-full scale-[1.22] object-contain" />
+                  ) : null}
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-sm font-semibold leading-tight text-(--color-primary-vibrant)" style={nameStyle}>
+                    {displayName}
+                  </span>
+                  <span className="truncate text-[11px] text-muted-foreground">{subtitle}</span>
+                </div>
+              </div>
 
-                <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
-                  <TooltipTrigger>
-                    <TabsTrigger value="notifications" className={TAB_TRIGGER_CLASS} aria-label="Notifications">
-                      <IconBell className="size-4" />
-                      {unreadCount > 0 ? (
-                        <span className="absolute -right-0.5 -top-0.5 flex size-3.5 items-center justify-center rounded-full bg-(--color-primary-vibrant) text-[9px] font-bold text-white">
-                          {unreadCount > 9 ? "9+" : unreadCount}
-                        </span>
-                      ) : null}
-                    </TabsTrigger>
-                  </TooltipTrigger>
-                  <TooltipContent>Notifications</TooltipContent>
-                </Tooltip>
+              <div className="flex shrink-0 items-center gap-1">
+                <TabsList variant="pill" className="gap-1 bg-transparent p-0">
+                  <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
+                    <TooltipTrigger>
+                      <TabsTrigger value="bookmarks" className={TAB_TRIGGER_CLASS} aria-label="Bookmarks">
+                        <IconBookmark className="size-4" />
+                      </TabsTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>Bookmarks</TooltipContent>
+                  </Tooltip>
 
-                <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
-                  <TooltipTrigger>
-                    <TabsTrigger value="friends" className={TAB_TRIGGER_CLASS} aria-label="Friends">
-                      <IconUsers className="size-4" />
-                    </TabsTrigger>
-                  </TooltipTrigger>
-                  <TooltipContent>Friends</TooltipContent>
-                </Tooltip>
-              </TabsList>
+                  <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
+                    <TooltipTrigger>
+                      <TabsTrigger value="notifications" className={TAB_TRIGGER_CLASS} aria-label="Notifications">
+                        <IconBell className="size-4" />
+                        {unreadCount > 0 ? (
+                          <span className="absolute -end-0.5 -top-0.5 flex size-3.5 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
+                            {unreadCount > 9 ? "9+" : unreadCount}
+                          </span>
+                        ) : null}
+                      </TabsTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>Notifications</TooltipContent>
+                  </Tooltip>
 
-              <div className="mx-0.5 h-5 w-px shrink-0 bg-border/60" />
+                  <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
+                    <TooltipTrigger>
+                      <TabsTrigger value="friends" className={TAB_TRIGGER_CLASS} aria-label="Friends">
+                        <IconUsers className="size-4" />
+                      </TabsTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>Friends</TooltipContent>
+                  </Tooltip>
+                </TabsList>
 
-              <Dropdown>
-                <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
-                  <TooltipTrigger>
-                    <DropdownTrigger variant="ghost" size="xs" iconOnly className={TOOLBAR_ICON_BTN_CLASS} aria-label="Preferences">
-                      <IconAdjustmentsHorizontal className="size-4" />
-                    </DropdownTrigger>
-                  </TooltipTrigger>
-                  <TooltipContent>Preferences</TooltipContent>
-                </Tooltip>
+                <div className="mx-0.5 h-5 w-px shrink-0 bg-border/60" />
 
-                <DropdownContent side="bottom" align="end" offset={6} className="z-[80]! min-w-52 rounded-2xl p-1.5">
-                  <DropdownSub>
-                    <DropdownSubTrigger className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs">
-                      <span className="flex items-center gap-2">
-                        <ThemeIcon theme={theme ?? "amoled"} />
-                        <span>Theme</span>
-                      </span>
-                      <span className="mr-1 text-[10px] uppercase text-muted-foreground">{theme ?? "amoled"}</span>
-                    </DropdownSubTrigger>
-                    <DropdownSubContent className="z-[90]! min-w-36 rounded-2xl p-1.5">
-                      {HEPHAESTUS_THEMES.map((t: (typeof HEPHAESTUS_THEMES)[number]) => {
-                        const isCurrent = theme === t
-                        return (
-                          <DropdownItem
-                            key={t}
-                            onClick={() => setTheme(t)}
-                            className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isCurrent && "font-semibold text-(--color-primary-vibrant)")}
-                          >
-                            <span className="flex items-center gap-2">
-                              <ThemeIcon theme={t} />
-                              <span className="capitalize">{t}</span>
-                            </span>
-                            {isCurrent ? <IconCheck className="size-3.5" /> : null}
-                          </DropdownItem>
-                        )
-                      })}
-                    </DropdownSubContent>
-                  </DropdownSub>
+                <Dropdown>
+                  <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
+                    <TooltipTrigger>
+                      <DropdownTrigger variant="ghost" size="xs" iconOnly className={TOOLBAR_ICON_BTN_CLASS} aria-label="Preferences">
+                        <IconAdjustmentsHorizontal className="size-4" />
+                      </DropdownTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>Preferences</TooltipContent>
+                  </Tooltip>
 
-                  <DropdownSub>
-                    <DropdownSubTrigger className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs">
-                      <span className="flex items-center gap-2">
-                        <IconLanguage className="size-3.5" />
-                        <span>Language</span>
-                      </span>
-                      <span className="mr-1 text-[10px] uppercase text-muted-foreground">{currentLocale}</span>
-                    </DropdownSubTrigger>
-                    <DropdownSubContent className="z-[90]! min-w-36 rounded-2xl p-1.5">
-                      <DropdownItem className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs font-semibold text-(--color-primary-vibrant)">
-                        <span>English</span>
-                        <IconCheck className="size-3.5" />
-                      </DropdownItem>
-                    </DropdownSubContent>
-                  </DropdownSub>
-
-                  {appSidebar ? (
+                  <DropdownContent side="bottom" align="end" offset={6} className="z-[80]! min-w-52 rounded-2xl p-1.5">
                     <DropdownSub>
                       <DropdownSubTrigger className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs">
                         <span className="flex items-center gap-2">
-                          <PositionIcon pos={appSidebar.position} />
-                          <span>Sidebar Position</span>
+                          <ThemeIcon theme={theme ?? "amoled"} />
+                          <span>Theme</span>
                         </span>
-                        <span className="mr-1 text-[10px] capitalize text-muted-foreground">{appSidebar.position}</span>
+                        <span className="mr-1 text-[10px] uppercase text-muted-foreground">{theme ?? "amoled"}</span>
                       </DropdownSubTrigger>
                       <DropdownSubContent className="z-[90]! min-w-36 rounded-2xl p-1.5">
-                        {POSITIONS.map((pos) => (
-                          <DropdownItem
-                            key={pos}
-                            onClick={() => appSidebar.setPosition(pos)}
-                            className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", appSidebar.position === pos && "font-semibold text-(--color-primary-vibrant)")}
-                          >
-                            <span className="flex items-center gap-2">
-                              <PositionIcon pos={pos} />
-                              <span className="capitalize">{pos}</span>
-                            </span>
-                            {appSidebar.position === pos ? <IconCheck className="size-3.5" /> : null}
-                          </DropdownItem>
-                        ))}
+                        {HEPHAESTUS_THEMES.map((t: (typeof HEPHAESTUS_THEMES)[number]) => {
+                          const isCurrent = theme === t
+                          return (
+                            <DropdownItem
+                              key={t}
+                              onClick={() => setTheme(t)}
+                              className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", isCurrent && "font-semibold text-primary")}
+                            >
+                              <span className="flex items-center gap-2">
+                                <ThemeIcon theme={t} />
+                                <span className="capitalize">{t}</span>
+                              </span>
+                              {isCurrent ? <IconCheck className="size-3.5" /> : null}
+                            </DropdownItem>
+                          )
+                        })}
                       </DropdownSubContent>
                     </DropdownSub>
-                  ) : null}
-                </DropdownContent>
-              </Dropdown>
 
-              <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
-                <TooltipTrigger>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    iconOnly
-                    className={TOOLBAR_ICON_BTN_CLASS}
-                    aria-label="Settings"
-                    onClick={() => {
-                      setMenuOpen(false)
-                      setSettingsOpen(true)
-                    }}
-                  >
-                    <IconSettings className="size-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Settings</TooltipContent>
-              </Tooltip>
+                    <DropdownSub>
+                      <DropdownSubTrigger className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs">
+                        <span className="flex items-center gap-2">
+                          <IconLanguage className="size-3.5" />
+                          <span>Language</span>
+                        </span>
+                        <span className="me-1 text-[10px] uppercase text-muted-foreground">{currentLocale}</span>
+                      </DropdownSubTrigger>
+                      <DropdownSubContent className="z-[90]! scrollbar scrollbar-thin max-h-72 min-w-52 overflow-y-auto rounded-(--radius-md) p-1.5">
+                        {LOCALE_GROUPS.map((group) => {
+                          const groupLabel =
+                            group.nativeLabel === group.label
+                              ? group.label
+                              : `${group.nativeLabel} (${group.label})`
+                          const isGroupActive = group.variants.some((v) => v.code === currentLocale)
 
-              <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
-                <TooltipTrigger>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    iconOnly
-                    className={cn(TOOLBAR_ICON_BTN_CLASS, "text-(--color-negative-vibrant) hover:bg-(--color-negative-vibrant)/10 hover:text-(--color-negative-vibrant)")}
-                    aria-label="Sign out"
-                    onClick={() => void handleLogout()}
-                  >
-                    <IconLogout className="size-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Sign out</TooltipContent>
-              </Tooltip>
+                          if (group.variants.length > 1) {
+                            return (
+                              <DropdownSub key={group.id}>
+                                <DropdownSubTrigger
+                                  className={cn(
+                                    "flex cursor-pointer items-center justify-between rounded-(--radius-sm) px-2.5 py-1.5 text-xs",
+                                    isGroupActive && "font-semibold text-primary"
+                                  )}
+                                >
+                                  <span className="truncate">{groupLabel}</span>
+                                </DropdownSubTrigger>
+                                <DropdownSubContent className="z-[95]! min-w-44 rounded-(--radius-md) p-1.5">
+                                  {group.variants.map((variant) => {
+                                    const isCurrent = variant.code === currentLocale
+                                    return (
+                                      <DropdownItem
+                                        key={variant.code}
+                                        onClick={() => setLocale(variant.code)}
+                                        className={cn(
+                                          "flex cursor-pointer items-center justify-between rounded-(--radius-sm) px-2.5 py-1.5 text-xs",
+                                          isCurrent && "font-semibold text-primary"
+                                        )}
+                                      >
+                                        <span>{variant.label}</span>
+                                        {isCurrent ? <IconCheck className="size-3.5" /> : null}
+                                      </DropdownItem>
+                                    )
+                                  })}
+                                </DropdownSubContent>
+                              </DropdownSub>
+                            )
+                          }
+
+                          const singleCode = group.defaultLocale
+                          const isCurrent = currentLocale === singleCode
+                          return (
+                            <DropdownItem
+                              key={group.id}
+                              onClick={() => setLocale(singleCode)}
+                              className={cn(
+                                "flex cursor-pointer items-center justify-between rounded-(--radius-sm) px-2.5 py-1.5 text-xs",
+                                isCurrent && "font-semibold text-primary"
+                              )}
+                            >
+                              <span className="truncate">{groupLabel}</span>
+                              {isCurrent ? <IconCheck className="size-3.5" /> : null}
+                            </DropdownItem>
+                          )
+                        })}
+                      </DropdownSubContent>
+                    </DropdownSub>
+
+                    {appSidebar ? (
+                      <DropdownSub>
+                        <DropdownSubTrigger className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs">
+                          <span className="flex items-center gap-2">
+                            <PositionIcon pos={appSidebar.position} />
+                            <span>Sidebar Position</span>
+                          </span>
+                          <span className="mr-1 text-[10px] capitalize text-muted-foreground">{appSidebar.position}</span>
+                        </DropdownSubTrigger>
+                        <DropdownSubContent className="z-[90]! min-w-36 rounded-2xl p-1.5">
+                          {POSITIONS.map((pos) => (
+                            <DropdownItem
+                              key={pos}
+                              onClick={() => appSidebar.setPosition(pos)}
+                              className={cn("flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs", appSidebar.position === pos && "font-semibold text-primary")}
+                            >
+                              <span className="flex items-center gap-2">
+                                <PositionIcon pos={pos} />
+                                <span className="capitalize">{pos}</span>
+                              </span>
+                              {appSidebar.position === pos ? <IconCheck className="size-3.5" /> : null}
+                            </DropdownItem>
+                          ))}
+                        </DropdownSubContent>
+                      </DropdownSub>
+                    ) : null}
+                  </DropdownContent>
+                </Dropdown>
+
+                <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
+                  <TooltipTrigger>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      iconOnly
+                      className={TOOLBAR_ICON_BTN_CLASS}
+                      aria-label="Settings"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        setSettingsOpen(true)
+                      }}
+                    >
+                      <IconSettings className="size-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Settings</TooltipContent>
+                </Tooltip>
+
+                <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
+                  <TooltipTrigger>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      iconOnly
+                      className={cn(TOOLBAR_ICON_BTN_CLASS, "text-destructive hover:bg-destructive/10 hover:text-destructive")}
+                      aria-label="Sign out"
+                      onClick={() => void handleLogout()}
+                    >
+                      <IconLogout className="size-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Sign out</TooltipContent>
+                </Tooltip>
+              </div>
             </div>
-          </div>
 
-          <TabsContent value="bookmarks" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
-            <React.Suspense
-              fallback={
-                <div className="flex flex-1 items-center justify-center rounded-2xl border border-(--border) bg-(--surface)/50 p-6">
-                  <Spinner />
-                </div>
-              }
-            >
-              <LazyBookmarksPanel
-                apiBaseUrl={apiBaseUrl}
-                isAuthenticated={Boolean(user)}
-                loginHref={resolvedLoginHref}
-                onNavigate={() => setMenuOpen(false)}
-              />
-            </React.Suspense>
-          </TabsContent>
+            <TabsContent value="bookmarks" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
+              <React.Suspense
+                fallback={
+                  <div className="flex flex-1 items-center justify-center rounded-2xl border border-(--border) bg-(--surface)/50 p-6">
+                    <Spinner />
+                  </div>
+                }
+              >
+                <LazyBookmarksPanel
+                  apiBaseUrl={apiBaseUrl}
+                  isAuthenticated={Boolean(user)}
+                  loginHref={resolvedLoginHref}
+                  onNavigate={() => setMenuOpen(false)}
+                />
+              </React.Suspense>
+            </TabsContent>
 
-          <TabsContent value="notifications" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
-            <NotificationsPanel apiBaseUrl={apiBaseUrl} onNavigate={() => setMenuOpen(false)} />
-          </TabsContent>
+            <TabsContent value="notifications" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
+              <NotificationsPanel apiBaseUrl={apiBaseUrl} onNavigate={() => setMenuOpen(false)} />
+            </TabsContent>
 
-          <TabsContent value="friends" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
-            <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-(--border) bg-(--surface)/50 p-6 text-muted-foreground">
-              <IconUsers className="size-6 opacity-60" />
-              <p className="text-xs font-medium">No friends added yet</p>
-            </div>
-          </TabsContent>
-        </Tabs>
-      </PopoverContent>
-    </Popover>
-    <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
+            <TabsContent value="friends" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
+              <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-(--border) bg-(--surface)/50 p-6 text-muted-foreground">
+                <IconUsers className="size-6 opacity-60" />
+                <p className="text-xs font-medium">No friends added yet</p>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </PopoverContent>
+      </Popover>
+      <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
     </>
   )
 }

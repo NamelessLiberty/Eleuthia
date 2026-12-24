@@ -299,3 +299,31 @@ model Connection {
   @@index([userId, provider])
   @@map("connections")
 }
+
+model Role {
+  id          String   @id @map("_id")
+  appId       String?
+  name        String
+  description String?
+  permissions String[]
+  createdAt   DateTime @onCreate(now())
+  updatedAt   DateTime @onCreate(now())
+
+  @@unique([appId, name])
+  @@index([appId])
+  @@map("roles")
+}
+
+model UserRole {
+  id        String   @id @map("_id")
+  userId    String
+  roleId    String
+  appId     String?
+  createdAt DateTime @onCreate(now())
+
+  @@unique([userId, roleId])
+  @@index([userId])
+  @@index([userId, appId])
+  @@index([roleId])
+  @@map("user_roles")
+}

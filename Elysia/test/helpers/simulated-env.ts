@@ -54,7 +54,8 @@ function createCollectionStore(collectionName: string) {
         collectionName === "users" ||
         collectionName === "oauth_clients" ||
         collectionName === "oauth_consents" ||
-        collectionName === "bookmarks")
+        collectionName === "bookmarks" ||
+        collectionName === "roles")
     ) {
       base.updatedAt = now
     }
@@ -155,6 +156,8 @@ export const simulatedStores = {
   quick_connect: createCollectionStore("quick_connect"),
   email_mfa_challenges: createCollectionStore("email_mfa_challenges"),
   bookmarks: createCollectionStore("bookmarks"),
+  roles: createCollectionStore("roles"),
+  user_roles: createCollectionStore("user_roles"),
 }
 
 // Mock the Mongo ORM module so no live MongoDB connection is ever attempted.
