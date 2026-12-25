@@ -7,8 +7,9 @@ services:
     env_file:
       - .env.eleuthia
     volumes:
-      - ./eleuthia.json:/app/eleuthia.json
+      - ./eleuthia.json:/app/eleuthia.json:ro
     ports:
-      - "10005:10005"
-      - "11005:11005"
+      # Bound to loopback; use a reverse proxy on the host or shared network for external access.
+      - "127.0.0.1:10005:10005"
+      - "127.0.0.1:11005:11005"
     restart: unless-stopped

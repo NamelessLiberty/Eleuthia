@@ -3,9 +3,8 @@
 
 function requireEnv(key: string): string {
   const val = Bun.env[key];
-  if (val) return val;
-  if (Bun.env.ELYSIA_BUILD === "1") return "build-placeholder";
-  throw new Error("Missing required environment variable: " + String(key));
+  if (!val) throw new Error("Missing required environment variable: " + String(key));
+  return val;
 }
 
 export const env = {

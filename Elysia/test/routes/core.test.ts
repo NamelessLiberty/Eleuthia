@@ -23,8 +23,11 @@ describe("Core, Config, Apps & Well-Known routes", () => {
     expect(body.logo).toContain("/logo.png")
   })
 
-  test("GET /config returns defaults and POST /config updates runtime config", async () => {
-    const getRes = await apiRequest("/config")
+  test("GET /config requires service secret, returns defaults, and POST /config updates runtime config", async () => {
+    const unauthGetRes = await apiRequest("/config")
+    expect(unauthGetRes.status).toBe(401)
+
+    const getRes = await apiRequest("/config", { serviceSecret: true })
     expect(getRes.status).toBe(200)
     const initial = (await getRes.json()) as {
       id: string
@@ -45,6 +48,7 @@ describe("Core, Config, Apps & Well-Known routes", () => {
 
     const updateRes = await apiRequest("/config", {
       method: "POST",
+      serviceSecret: true,
       body: {
         settings: {
           ...initial.settings,
@@ -58,7 +62,7 @@ describe("Core, Config, Apps & Well-Known routes", () => {
     expect(updated.settings.allowRegistration).toBe(false)
     expect(updated.settings.sessionTtlSeconds).toBe(7200)
 
-    const getAfter = await apiRequest("/config")
+    const getAfter = await apiRequest("/config", { serviceSecret: true })
     expect(getAfter.status).toBe(200)
     const fetchedAfter = (await getAfter.json()) as typeof initial
     expect(fetchedAfter.settings.allowRegistration).toBe(false)
@@ -66,6 +70,7 @@ describe("Core, Config, Apps & Well-Known routes", () => {
 
     const invalidRes = await apiRequest("/config", {
       method: "POST",
+      serviceSecret: true,
       body: {
         settings: {
           ...initial.settings,
