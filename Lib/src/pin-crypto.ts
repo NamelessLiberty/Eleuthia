@@ -36,13 +36,7 @@ function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
 async function deriveAesKeyFromPassphrase(passphrase: string, salt: Uint8Array): Promise<CryptoKey> {
   const encoder = new TextEncoder()
   const baseKey = await crypto.subtle.importKey("raw", encoder.encode(passphrase), "PBKDF2", false, ["deriveKey"])
-  return crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt: toArrayBuffer(salt), iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
-    baseKey,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["encrypt", "decrypt"]
-  )
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: toArrayBuffer(salt), iterations: PBKDF2_ITERATIONS, hash: "SHA-256" }, baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])
 }
 
 export async function unwrapPqePrivateKey(pqeEncryptedPrivateKey: string, passphrase: string): Promise<Uint8Array> {
@@ -55,11 +49,7 @@ export async function unwrapPqePrivateKey(pqeEncryptedPrivateKey: string, passph
   const iv = fromBase64(parsed.iv)
   const wrapped = fromBase64(parsed.wrapped)
   const wrappingKey = await deriveAesKeyFromPassphrase(passphrase, salt)
-  const decrypted = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: toArrayBuffer(iv) },
-    wrappingKey,
-    toArrayBuffer(wrapped)
-  )
+  const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv: toArrayBuffer(iv) }, wrappingKey, toArrayBuffer(wrapped))
   return new Uint8Array(decrypted)
 }
 
@@ -94,9 +84,7 @@ export async function saveDevicePinRecord(userId: string, secretKey: Uint8Array,
   const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES))
   const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES))
   const key = await deriveAesKeyFromPassphrase(pin, salt)
-  const ciphertext = new Uint8Array(
-    await crypto.subtle.encrypt({ name: "AES-GCM", iv: toArrayBuffer(iv) }, key, toArrayBuffer(secretKey))
-  )
+  const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: toArrayBuffer(iv) }, key, toArrayBuffer(secretKey)))
   const record: DevicePinRecord = {
     userId,
     version: KEY_VERSION,
@@ -135,11 +123,7 @@ export async function unlockWithDevicePin(userId: string, pin: string): Promise<
   const iv = fromBase64(record.iv)
   const ciphertext = fromBase64(record.ciphertext)
   const key = await deriveAesKeyFromPassphrase(pin, salt)
-  const decrypted = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: toArrayBuffer(iv) },
-    key,
-    toArrayBuffer(ciphertext)
-  )
+  const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv: toArrayBuffer(iv) }, key, toArrayBuffer(ciphertext))
   return new Uint8Array(decrypted)
 }
 

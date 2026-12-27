@@ -3,24 +3,8 @@
 import * as React from "react"
 import { Empty, EmptyDescription, EmptyTitle } from "@NamelessLiberty/hephaestus"
 
-import {
-  AccountAccessCard,
-  ControlsMatrixCard,
-  PayoutThresholdCard,
-  PreferencesCard,
-  SavingsProgressCard,
-  SwatchesCard,
-} from "./bento-finance-cards"
-import {
-  CalendarCard,
-  DataTableCard,
-  GesturesFeedbackCard,
-  IntlFormattingCard,
-  MultiSelectAndDisclosureCard,
-  OverlaysFrostCard,
-  SelectorsSearchCard,
-  UtilitiesCard,
-} from "./bento-interactive-cards"
+import { AccountAccessCard, ControlsMatrixCard, PayoutThresholdCard, PreferencesCard, SavingsProgressCard, SwatchesCard } from "./bento-finance-cards"
+import { CalendarCard, DataTableCard, GesturesFeedbackCard, IntlFormattingCard, MultiSelectAndDisclosureCard, OverlaysFrostCard, SelectorsSearchCard, UtilitiesCard } from "./bento-interactive-cards"
 
 interface ShowcaseEntry {
   id: string
@@ -40,16 +24,18 @@ const ENTRIES: ShowcaseEntry[] = [
   { id: "selectors", keywords: "select combobox command color selector search", render: () => <SelectorsSearchCard /> },
   { id: "disclosure", keywords: "multi select list accordion tabs disclosure", render: () => <MultiSelectAndDisclosureCard /> },
   { id: "calendar", keywords: "calendar date picker payments", render: () => <CalendarCard /> },
-  { id: "intl", keywords: "intl locale number format decimal percent currency unit numbering system latin arabic hanidec devanagari bengali calendar gregorian japanese buddhist taiwan persian indian islamic hebrew coptic ethiopic", render: () => <IntlFormattingCard /> },
+  {
+    id: "intl",
+    keywords: "intl locale number format decimal percent currency unit numbering system latin arabic hanidec devanagari bengali calendar gregorian japanese buddhist taiwan persian indian islamic hebrew coptic ethiopic",
+    render: () => <IntlFormattingCard />,
+  },
   { id: "gestures", keywords: "drag lift swipe actions toast stack alert odometer text decode", render: () => <GesturesFeedbackCard /> },
   { id: "utilities", keywords: "breadcrumb pagination input code otp kbd skeleton spinner", render: () => <UtilitiesCard /> },
 ]
 
 export function BentoShowcase({ query }: { query: string }) {
   const normalized = query.trim().toLowerCase()
-  const visible = normalized
-    ? ENTRIES.filter((e) => e.id.includes(normalized) || e.keywords.includes(normalized))
-    : ENTRIES
+  const visible = normalized ? ENTRIES.filter((e) => e.id.includes(normalized) || e.keywords.includes(normalized)) : ENTRIES
 
   if (visible.length === 0) {
     return (
@@ -61,10 +47,7 @@ export function BentoShowcase({ query }: { query: string }) {
   }
 
   return (
-    <section
-      aria-label="Hephaestus bento showcase"
-      className="columns-1 gap-4 space-y-4 md:columns-2 xl:columns-3 2xl:columns-4"
-    >
+    <section aria-label="Hephaestus bento showcase" className="gap-4 space-y-4 md:columns-2 xl:columns-3 2xl:columns-4 columns-1">
       {visible.map((entry) => (
         <div key={entry.id} className="break-inside-avoid">
           {entry.render()}

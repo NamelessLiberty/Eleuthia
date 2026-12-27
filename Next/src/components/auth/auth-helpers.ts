@@ -17,13 +17,7 @@ function pickChar(pool: string): string {
 }
 
 export function generateStrongPassword(): string {
-  const chars = [
-    pickChar(UPPER),
-    pickChar(LOWER),
-    pickChar(DIGITS),
-    pickChar(DIGITS),
-    pickChar(SPECIAL),
-  ]
+  const chars = [pickChar(UPPER), pickChar(LOWER), pickChar(DIGITS), pickChar(DIGITS), pickChar(SPECIAL)]
   while (chars.length < GENERATED_PASSWORD_LENGTH) {
     chars.push(pickChar(ALL_CHARS))
   }

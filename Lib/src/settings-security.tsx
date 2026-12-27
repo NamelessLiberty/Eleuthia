@@ -2,20 +2,7 @@
 
 import * as React from "react"
 import QRCode from "qrcode/lib/browser"
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Input,
-  Label,
-  PasswordInput,
-  PasswordStrength,
-  Spinner,
-  toast,
-  useAlertBus,
-} from "@NamelessLiberty/hephaestus"
+import { Button, Card, CardContent, CardHeader, CardTitle, Input, Label, PasswordInput, PasswordStrength, Spinner, toast, useAlertBus } from "@NamelessLiberty/hephaestus"
 import { useEleuthia } from "./eleuthia-provider"
 import { createEleuthiaTreaty } from "./treaty"
 
@@ -29,11 +16,13 @@ interface PasskeyRow {
 
 interface SessionRow {
   id: string
+  clientType: string
+  deviceName: string | null
   userAgent: string | null
-  lastIpAddress: string | null
+  ipAddress: string | null
   lastActiveAt: string
+  expiresAt: string
   createdAt: string
-  current: boolean
 }
 
 const MIN_PASSWORD_LENGTH = 12
@@ -55,7 +44,10 @@ function evaluatePasswordRules(pw: string) {
 }
 
 function base64UrlToUint8Array(base64Url: string): Uint8Array<ArrayBuffer> {
-  const padded = base64Url.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(base64Url.length / 4) * 4, "=")
+  const padded = base64Url
+    .replace(/-/g, "+")
+    .replace(/_/g, "/")
+    .padEnd(Math.ceil(base64Url.length / 4) * 4, "=")
   const bin = atob(padded)
   const buf = new ArrayBuffer(bin.length)
   const bytes = new Uint8Array(buf)
@@ -72,6 +64,26 @@ function bufferToBase64Url(buffer: ArrayBuffer): string {
     bin += String.fromCharCode(bytes[i] ?? 0)
   }
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "")
+}
+
+function serializeAttestationCredential(credential: PublicKeyCredential): Record<string, unknown> {
+  const maybeToJSON = (credential as unknown as { toJSON?: () => Record<string, unknown> }).toJSON
+  if (typeof maybeToJSON === "function") {
+    return maybeToJSON.call(credential)
+  }
+  const resp = credential.response as AuthenticatorAttestationResponse
+  return {
+    id: credential.id,
+    rawId: bufferToBase64Url(credential.rawId),
+    type: credential.type,
+    authenticatorAttachment: credential.authenticatorAttachment ?? undefined,
+    response: {
+      clientDataJSON: bufferToBase64Url(resp.clientDataJSON),
+      attestationObject: bufferToBase64Url(resp.attestationObject),
+      transports: typeof resp.getTransports === "function" ? resp.getTransports() : [],
+    },
+    clientExtensionResults: credential.getClientExtensionResults(),
+  }
 }
 
 function PasswordSection() {
@@ -99,7 +111,7 @@ function PasswordSection() {
     }
     setSaving(true)
     try {
-      const { error: resError } = await api.eleuthia.profile.password.post({ currentPassword, newPassword })
+      const { error: resError } = await api.auth.password.change.post({ currentPassword, newPassword })
       if (resError) {
         setError("Failed to update password")
         addAlert({ priority: "high", header: "Failed to update password", body: "Check your current password.", duration: 4000 })
@@ -123,36 +135,24 @@ function PasswordSection() {
         <CardTitle>Password</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="grid gap-3">
-          {error ? <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</div> : null}
-          <div className="grid gap-1.5">
+        <form onSubmit={handleSubmit} className="gap-3 grid">
+          {error ? <div className="rounded-xl px-3 py-2 text-xs border border-destructive/40 bg-destructive/10 text-destructive">{error}</div> : null}
+          <div className="gap-1.5 grid">
             <Label htmlFor="sec-cur-pw">Current password</Label>
             <PasswordInput id="sec-cur-pw" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="grid gap-1.5">
+          <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
+            <div className="gap-1.5 grid">
               <Label htmlFor="sec-new-pw">New password</Label>
-              <PasswordInput
-                id="sec-new-pw"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                onFocus={() => setPwFocused(true)}
-                onBlur={() => setPwFocused(false)}
-                required
-              />
+              <PasswordInput id="sec-new-pw" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} onFocus={() => setPwFocused(true)} onBlur={() => setPwFocused(false)} required />
             </div>
-            <div className="grid gap-1.5">
+            <div className="gap-1.5 grid">
               <Label htmlFor="sec-confirm-pw">Confirm new password</Label>
               <PasswordInput id="sec-confirm-pw" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
             </div>
           </div>
           {pwFocused || newPassword.length > 0 ? (
-            <PasswordStrength
-              score={pwEval.score}
-              maxScore={PASSWORD_RULE_COUNT}
-              strengthLabel={pwEval.score <= 2 ? "Weak" : pwEval.score < PASSWORD_RULE_COUNT ? "Good" : "Strong"}
-              rules={pwEval.rules}
-            />
+            <PasswordStrength score={pwEval.score} maxScore={PASSWORD_RULE_COUNT} strengthLabel={pwEval.score <= 2 ? "Weak" : pwEval.score < PASSWORD_RULE_COUNT ? "Good" : "Strong"} rules={pwEval.rules} />
           ) : null}
           <div className="flex justify-end">
             <Button type="submit" size="s" disabled={saving}>
@@ -177,7 +177,7 @@ function PasskeysSection() {
   const load = React.useCallback(async () => {
     setLoading(true)
     try {
-      const { data } = await api.eleuthia.auth.passkeys.get()
+      const { data } = await api.passkeys.get()
       if (data?.passkeys) setPasskeys(data.passkeys)
     } finally {
       setLoading(false)
@@ -195,23 +195,33 @@ function PasskeysSection() {
     }
     setRegistering(true)
     try {
-      const { data: opts, error: optsError } = await api.eleuthia.auth.passkeys.register.options.post()
+      const { data: opts, error: optsError } = await api.passkeys.register.options.post()
       if (optsError || !opts || !("options" in opts)) {
         toast.error("Failed to start passkey registration")
         return
       }
-      const { challengeId, options } = opts
+      const { challengeId } = opts
+      const rawOptions = opts.options as {
+        challenge: string
+        rp: PublicKeyCredentialRpEntity
+        user: { id: string; name: string; displayName: string }
+        pubKeyCredParams?: PublicKeyCredentialParameters[]
+        excludeCredentials?: Array<{ id: string; type?: string }>
+      }
       const credential = (await navigator.credentials.create({
         publicKey: {
-          challenge: base64UrlToUint8Array(options.challenge),
-          rp: options.rp,
+          challenge: base64UrlToUint8Array(rawOptions.challenge),
+          rp: rawOptions.rp,
           user: {
-            id: base64UrlToUint8Array(options.user.id),
-            name: options.user.name,
-            displayName: options.user.displayName,
+            id: base64UrlToUint8Array(rawOptions.user.id),
+            name: rawOptions.user.name,
+            displayName: rawOptions.user.displayName,
           },
-          pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
-          excludeCredentials: options.excludeCredentials.map((c) => ({
+          pubKeyCredParams: rawOptions.pubKeyCredParams ?? [
+            { type: "public-key", alg: -7 },
+            { type: "public-key", alg: -257 },
+          ],
+          excludeCredentials: (rawOptions.excludeCredentials ?? []).map((c) => ({
             id: base64UrlToUint8Array(c.id),
             type: "public-key" as const,
           })),
@@ -222,18 +232,11 @@ function PasskeysSection() {
         toast.error("Passkey registration cancelled")
         return
       }
-      const resp = credential.response as AuthenticatorAttestationResponse & { getPublicKey?: () => ArrayBuffer | null }
-      const pubKeyBuf = resp.getPublicKey?.()
-      if (!pubKeyBuf) {
-        toast.error("Browser did not return a public key for passkey")
-        return
-      }
 
-      const { error: verifyError } = await api.eleuthia.auth.passkeys.register.verify.post({
+      const { error: verifyError } = await api.passkeys.register.verify.post({
         challengeId,
-        credentialId: bufferToBase64Url(credential.rawId),
-        publicKey: bufferToBase64Url(pubKeyBuf),
         name: passkeyName.trim() || "Passkey",
+        response: serializeAttestationCredential(credential),
       })
       if (verifyError) {
         toast.error("Failed to verify passkey")
@@ -254,7 +257,7 @@ function PasskeysSection() {
       toast.error("Enter your password to remove this passkey")
       return
     }
-    const { error } = await api.eleuthia.auth.passkeys({ id }).delete({ password: removePassword })
+    const { error } = await api.passkeys({ id }).delete({ password: removePassword })
     if (!error) {
       setRemovingId(null)
       setRemovePassword("")
@@ -270,8 +273,8 @@ function PasskeysSection() {
       <CardHeader>
         <CardTitle>Passkeys</CardTitle>
       </CardHeader>
-      <CardContent className="grid gap-3">
-        <div className="flex items-center gap-2">
+      <CardContent className="gap-3 grid">
+        <div className="gap-2 flex items-center">
           <Input size="s" value={passkeyName} onChange={(e) => setPasskeyName(e.target.value)} placeholder="Passkey label (e.g. MacBook Touch ID)" />
           <Button type="button" size="s" disabled={registering} onClick={() => void handleAddPasskey()}>
             {registering ? "Adding..." : "Add Passkey"}
@@ -283,10 +286,10 @@ function PasskeysSection() {
           <p className="text-xs text-muted-foreground">No passkeys registered yet.</p>
         ) : (
           passkeys.map((pk) => (
-            <div key={pk.id} className="grid gap-2 rounded-xl border border-border px-3 py-2 text-xs">
-              <div className="flex items-center justify-between gap-2">
+            <div key={pk.id} className="gap-2 rounded-xl px-3 py-2 text-xs grid border border-border">
+              <div className="gap-2 flex items-center justify-between">
                 <div className="min-w-0">
-                  <div className="truncate font-medium">{pk.name}</div>
+                  <div className="font-medium truncate">{pk.name}</div>
                   <div className="text-[11px] text-muted-foreground">{pk.deviceType ?? "Security key"}</div>
                 </div>
                 <Button
@@ -302,7 +305,7 @@ function PasskeysSection() {
                 </Button>
               </div>
               {removingId === pk.id ? (
-                <div className="flex items-center gap-2">
+                <div className="gap-2 flex items-center">
                   <PasswordInput size="s" value={removePassword} onChange={(e) => setRemovePassword(e.target.value)} placeholder="Confirm password" />
                   <Button type="button" size="s" variant="destructive" onClick={() => void handleDelete(pk.id)}>
                     Confirm
@@ -325,8 +328,9 @@ function TwoFactorSection() {
   const [totpSecret, setTotpSecret] = React.useState<string | null>(null)
   const [totpQrDataUrl, setTotpQrDataUrl] = React.useState<string | null>(null)
   const [totpCode, setTotpCode] = React.useState("")
-  const [disableTotpCode, setDisableTotpCode] = React.useState("")
   const [disableTotpPassword, setDisableTotpPassword] = React.useState("")
+  const [emailSetupSent, setEmailSetupSent] = React.useState(false)
+  const [emailSetupCode, setEmailSetupCode] = React.useState("")
   const [showDisableEmailPrompt, setShowDisableEmailPrompt] = React.useState(false)
   const [disableEmailPassword, setDisableEmailPassword] = React.useState("")
   const [showRegeneratePrompt, setShowRegeneratePrompt] = React.useState(false)
@@ -342,13 +346,11 @@ function TwoFactorSection() {
   }, [user])
 
   const refreshStatus = React.useCallback(async () => {
-    const [sesRes, bcRes] = await Promise.all([api.eleuthia.auth.session.get(), api.eleuthia.auth["backup-codes"].get()])
-    if (sesRes.data?.user) {
-      setTotpEnabled(sesRes.data.user.totpEnabled)
-      setEmailMfaEnabled(sesRes.data.user.emailMfaEnabled)
-    }
-    if (bcRes.data && "remainingCount" in bcRes.data) {
-      setBackupCount(bcRes.data.remainingCount)
+    const { data, error } = await api.mfa.status.get()
+    if (!error && data) {
+      setTotpEnabled(data.totpEnabled)
+      setEmailMfaEnabled(data.emailMfaEnabled)
+      setBackupCount(data.backupCodesRemaining)
     }
   }, [api])
 
@@ -357,14 +359,14 @@ function TwoFactorSection() {
   }, [refreshStatus])
 
   const handleSetupTotp = async () => {
-    const { data, error } = await api.eleuthia.auth.totp.setup.post()
+    const { data, error } = await api.mfa.totp.setup.post()
     if (error || !data) {
       toast.error("Failed to start TOTP setup")
       return
     }
     setTotpSecret(data.secret)
     try {
-      const qr = await QRCode.toDataURL(data.otpauthUrl, { width: QR_SIZE_PX, margin: 1 })
+      const qr = await QRCode.toDataURL(data.otpauthUri, { width: QR_SIZE_PX, margin: 1 })
       setTotpQrDataUrl(qr)
     } catch {
       setTotpQrDataUrl(null)
@@ -372,7 +374,7 @@ function TwoFactorSection() {
   }
 
   const handleVerifyTotp = async () => {
-    const { error } = await api.eleuthia.auth.totp.verify.post({ code: totpCode })
+    const { error } = await api.mfa.totp.enable.post({ code: totpCode })
     if (error) {
       toast.error("Invalid TOTP code")
       return
@@ -390,25 +392,41 @@ function TwoFactorSection() {
       toast.error("Enter your password to disable TOTP")
       return
     }
-    const { error } = await api.eleuthia.auth.totp.disable.post({ code: disableTotpCode, password: disableTotpPassword })
+    const { error } = await api.mfa.totp.disable.post({ password: disableTotpPassword })
     if (error) {
-      toast.error("Invalid password or TOTP code")
+      toast.error("Invalid password")
       return
     }
     setTotpEnabled(false)
-    setDisableTotpCode("")
     setDisableTotpPassword("")
     toast.success("Authenticator app disabled")
     await Promise.all([refreshStatus(), refreshEleuthia()])
   }
 
-  const handleEnableEmailMfa = async () => {
-    const { error } = await api.eleuthia.auth["email-2fa"].enable.post()
+  const handleSendEmailMfaSetup = async () => {
+    const { error } = await api.mfa.email["send-setup"].post()
     if (error) {
-      toast.error("Failed to enable email 2FA (verify your email first)")
+      toast.error("Failed to send setup verification code")
+      return
+    }
+    setEmailSetupSent(true)
+    setEmailSetupCode("")
+    toast.success("Verification code sent to your email")
+  }
+
+  const handleEnableEmailMfa = async () => {
+    if (!emailSetupCode.trim()) {
+      toast.error("Enter the 6-digit code sent to your email")
+      return
+    }
+    const { error } = await api.mfa.email.enable.post({ code: emailSetupCode.trim() })
+    if (error) {
+      toast.error("Invalid verification code")
       return
     }
     setEmailMfaEnabled(true)
+    setEmailSetupSent(false)
+    setEmailSetupCode("")
     toast.success("Email 2FA enabled")
     await Promise.all([refreshStatus(), refreshEleuthia()])
   }
@@ -418,7 +436,7 @@ function TwoFactorSection() {
       toast.error("Enter your password to disable email 2FA")
       return
     }
-    const { error } = await api.eleuthia.auth["email-2fa"].disable.post({ password: disableEmailPassword })
+    const { error } = await api.mfa.email.disable.post({ password: disableEmailPassword })
     if (error) {
       toast.error("Invalid password")
       return
@@ -435,8 +453,8 @@ function TwoFactorSection() {
       <CardHeader>
         <CardTitle>Two-Factor Authentication</CardTitle>
       </CardHeader>
-      <CardContent className="grid gap-3">
-        <div className="grid gap-2 rounded-xl border border-border px-3 py-2 text-xs">
+      <CardContent className="gap-3 grid">
+        <div className="gap-2 rounded-xl px-3 py-2 text-xs grid border border-border">
           <div className="flex items-center justify-between">
             <div>
               <div className="font-medium">Email Two-Factor</div>
@@ -455,13 +473,21 @@ function TwoFactorSection() {
                 {showDisableEmailPrompt ? "Cancel" : "Disable"}
               </Button>
             ) : (
-              <Button type="button" size="xs" variant="outline" onClick={() => void handleEnableEmailMfa()}>
-                Enable
+              <Button type="button" size="xs" variant="outline" onClick={() => void handleSendEmailMfaSetup()}>
+                {emailSetupSent ? "Resend code" : "Enable"}
               </Button>
             )}
           </div>
+          {!emailMfaEnabled && emailSetupSent ? (
+            <div className="gap-2 flex items-center">
+              <Input size="s" value={emailSetupCode} onChange={(e) => setEmailSetupCode(e.target.value)} placeholder="6-digit email code" />
+              <Button type="button" size="s" onClick={() => void handleEnableEmailMfa()}>
+                Verify
+              </Button>
+            </div>
+          ) : null}
           {showDisableEmailPrompt ? (
-            <div className="flex items-center gap-2">
+            <div className="gap-2 flex items-center">
               <PasswordInput size="s" value={disableEmailPassword} onChange={(e) => setDisableEmailPassword(e.target.value)} placeholder="Confirm password" />
               <Button type="button" size="s" variant="destructive" onClick={() => void handleDisableEmailMfa()}>
                 Confirm
@@ -470,7 +496,7 @@ function TwoFactorSection() {
           ) : null}
         </div>
 
-        <div className="grid gap-2 rounded-xl border border-border px-3 py-2 text-xs">
+        <div className="gap-2 rounded-xl px-3 py-2 text-xs grid border border-border">
           <div className="flex items-center justify-between">
             <div>
               <div className="font-medium">Authenticator App (TOTP)</div>
@@ -483,14 +509,14 @@ function TwoFactorSection() {
             ) : null}
           </div>
           {totpSecret ? (
-            <div className="grid gap-2 pt-1">
+            <div className="gap-2 pt-1 grid">
               {totpQrDataUrl ? (
-                <div className="mx-auto flex w-fit justify-center rounded-xl bg-white p-2">
+                <div className="rounded-xl p-2 mx-auto flex w-fit justify-center bg-white">
                   <img src={totpQrDataUrl} alt="TOTP QR Code" width={QR_SIZE_PX} height={QR_SIZE_PX} />
                 </div>
               ) : null}
-              <div className="rounded-lg bg-background/60 p-2 font-mono text-[11px] break-all">Secret: {totpSecret}</div>
-              <div className="flex items-center gap-2">
+              <div className="p-2 rounded-lg bg-background/60 font-mono text-[11px] break-all">Secret: {totpSecret}</div>
+              <div className="gap-2 flex items-center">
                 <Input size="s" value={totpCode} onChange={(e) => setTotpCode(e.target.value)} placeholder="6-digit code" />
                 <Button type="button" size="s" onClick={() => void handleVerifyTotp()}>
                   Verify
@@ -499,9 +525,8 @@ function TwoFactorSection() {
             </div>
           ) : null}
           {totpEnabled ? (
-            <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-[1fr_1fr_auto]">
-              <PasswordInput size="s" value={disableTotpPassword} onChange={(e) => setDisableTotpPassword(e.target.value)} placeholder="Password" />
-              <Input size="s" value={disableTotpCode} onChange={(e) => setDisableTotpCode(e.target.value)} placeholder="6-digit TOTP code" />
+            <div className="gap-2 pt-1 sm:grid-cols-[1fr_auto] grid grid-cols-1">
+              <PasswordInput size="s" value={disableTotpPassword} onChange={(e) => setDisableTotpPassword(e.target.value)} placeholder="Confirm password" />
               <Button type="button" size="s" variant="destructive" onClick={() => void handleDisableTotp()}>
                 Disable
               </Button>
@@ -509,13 +534,11 @@ function TwoFactorSection() {
           ) : null}
         </div>
 
-        <div className="grid gap-2 rounded-xl border border-border px-3 py-2 text-xs">
+        <div className="gap-2 rounded-xl px-3 py-2 text-xs grid border border-border">
           <div className="flex items-center justify-between">
             <div>
               <div className="font-medium">Backup Codes</div>
-              <div className="text-[11px] text-muted-foreground">
-                {backupCount !== null ? `${backupCount} unused codes remaining` : "Manage recovery codes"}
-              </div>
+              <div className="text-[11px] text-muted-foreground">{backupCount !== null ? `${backupCount} unused codes remaining` : "Manage recovery codes"}</div>
             </div>
             <Button
               type="button"
@@ -530,7 +553,7 @@ function TwoFactorSection() {
             </Button>
           </div>
           {showRegeneratePrompt ? (
-            <div className="flex items-center gap-2">
+            <div className="gap-2 flex items-center">
               <PasswordInput size="s" value={regeneratePassword} onChange={(e) => setRegeneratePassword(e.target.value)} placeholder="Confirm password" />
               <Button
                 type="button"
@@ -540,7 +563,7 @@ function TwoFactorSection() {
                     toast.error("Enter your password to regenerate backup codes")
                     return
                   }
-                  const { data, error } = await api.eleuthia.auth["backup-codes"].regenerate.post({ password: regeneratePassword })
+                  const { data, error } = await api.mfa["backup-codes"].regenerate.post({ password: regeneratePassword })
                   if (!error && data?.codes) {
                     setGeneratedCodes(data.codes)
                     setShowRegeneratePrompt(false)
@@ -557,7 +580,7 @@ function TwoFactorSection() {
             </div>
           ) : null}
           {generatedCodes.length > 0 ? (
-            <div className="grid grid-cols-2 gap-1 rounded-lg bg-background/60 p-2 font-mono text-[11px]">
+            <div className="gap-1 p-2 grid grid-cols-2 rounded-lg bg-background/60 font-mono text-[11px]">
               {generatedCodes.map((c) => (
                 <span key={c}>{c}</span>
               ))}
@@ -579,7 +602,7 @@ function QuickConnectSection() {
     if (!code.trim()) return
     setSubmitting(true)
     try {
-      const { error } = await api.eleuthia.qc.approve.post({ code: code.trim() })
+      const { error } = await api.auth["quick-connect"].approve.post({ code: code.trim() })
       if (error) {
         toast.error("Quick Connect code not found or expired")
         return
@@ -599,7 +622,7 @@ function QuickConnectSection() {
         <CardTitle>Quick Connect</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleApprove} className="flex items-center gap-2">
+        <form onSubmit={handleApprove} className="gap-2 flex items-center">
           <Input size="s" value={code} onChange={(e) => setCode(e.target.value)} placeholder="XXXX-XXXX" />
           <Button type="submit" size="s" disabled={submitting}>
             {submitting ? "Approving..." : "Authorize"}
@@ -613,13 +636,17 @@ function QuickConnectSection() {
 function SessionsSection() {
   const api = React.useMemo(() => createEleuthiaTreaty("/elysia"), [])
   const [sessions, setSessions] = React.useState<SessionRow[]>([])
+  const [currentSessionId, setCurrentSessionId] = React.useState<string | null>(null)
   const [loading, setLoading] = React.useState(true)
 
   const load = React.useCallback(async () => {
     setLoading(true)
     try {
-      const { data } = await api.eleuthia.auth.sessions.get()
-      if (data?.sessions) setSessions(data.sessions)
+      const { data } = await api.sessions.get()
+      if (data?.sessions) {
+        setSessions(data.sessions)
+        setCurrentSessionId(data.currentSessionId ?? null)
+      }
     } finally {
       setLoading(false)
     }
@@ -631,14 +658,14 @@ function SessionsSection() {
 
   return (
     <Card effect="frost" data-settings-section="sessions">
-      <CardHeader className="flex flex-row items-center justify-between gap-2">
+      <CardHeader className="gap-2 flex flex-row items-center justify-between">
         <CardTitle>Sessions</CardTitle>
         <Button
           type="button"
           size="xs"
           variant="outline"
           onClick={async () => {
-            const { error } = await api.eleuthia.auth.sessions["revoke-others"].post()
+            const { error } = await api.sessions.delete()
             if (!error) {
               toast.success("Revoked all other sessions")
               await load()
@@ -648,38 +675,41 @@ function SessionsSection() {
           Revoke others
         </Button>
       </CardHeader>
-      <CardContent className="grid gap-2">
+      <CardContent className="gap-2 grid">
         {loading ? (
           <Spinner />
         ) : sessions.length === 0 ? (
           <p className="text-xs text-muted-foreground">No active sessions.</p>
         ) : (
-          sessions.map((s) => (
-            <div key={s.id} className="flex items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 text-xs">
-              <div className="min-w-0">
-                <div className="truncate font-medium">
-                  {s.userAgent ?? "Unknown device"} {s.current ? "(Current)" : ""}
+          sessions.map((s) => {
+            const isCurrent = s.id === currentSessionId
+            return (
+              <div key={s.id} className="gap-2 rounded-xl px-3 py-2 text-xs flex items-center justify-between border border-border">
+                <div className="min-w-0">
+                  <div className="font-medium truncate">
+                    {s.deviceName ?? s.userAgent ?? "Unknown device"} {isCurrent ? "(Current)" : ""}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">{s.ipAddress ?? "Unknown IP"}</div>
                 </div>
-                <div className="text-[11px] text-muted-foreground">{s.lastIpAddress ?? "Unknown IP"}</div>
+                {!isCurrent ? (
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="destructive"
+                    onClick={async () => {
+                      const { error } = await api.sessions({ id: s.id }).delete()
+                      if (!error) {
+                        toast.success("Session revoked")
+                        await load()
+                      }
+                    }}
+                  >
+                    Revoke
+                  </Button>
+                ) : null}
               </div>
-              {!s.current ? (
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="destructive"
-                  onClick={async () => {
-                    const { error } = await api.eleuthia.auth.sessions({ sessionId: s.id }).delete()
-                    if (!error) {
-                      toast.success("Session revoked")
-                      await load()
-                    }
-                  }}
-                >
-                  Revoke
-                </Button>
-              ) : null}
-            </div>
-          ))
+            )
+          })
         )}
       </CardContent>
     </Card>
@@ -688,7 +718,7 @@ function SessionsSection() {
 
 export function EleuthiaSecuritySettings() {
   return (
-    <div className="flex flex-col gap-4 pb-8">
+    <div className="gap-4 pb-8 flex flex-col">
       <PasswordSection />
       <PasskeysSection />
       <TwoFactorSection />

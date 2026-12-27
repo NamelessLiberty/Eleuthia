@@ -101,10 +101,8 @@ export interface UserMenuProps {
 
 const POSITIONS: readonly SidebarPosition[] = ["left", "right", "top", "bottom"]
 const TOOLTIP_DELAY_MS = 150
-const TAB_TRIGGER_CLASS =
-  "size-8 p-0 hover:bg-surface-high hover:text-primary data-[state=active]:bg-primary-container data-[state=active]:text-primary"
-const TOOLBAR_ICON_BTN_CLASS =
-  "hover:text-primary"
+const TAB_TRIGGER_CLASS = "size-8 p-0 hover:bg-surface-high hover:text-primary data-[state=active]:bg-primary-container data-[state=active]:text-primary"
+const TOOLBAR_ICON_BTN_CLASS = "hover:text-primary"
 
 const LazyBookmarksPanel = React.lazy(() => import("./bookmarks-panel").then((m) => ({ default: m.BookmarksPanel })))
 
@@ -149,7 +147,7 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
 
   const handleLogout = async () => {
     try {
-      await api.eleuthia.auth.logout.post()
+      await api.auth.logout.post({})
       setUser(null)
       setMenuOpen(false)
       toast.success(t("userMenu.signedOut"))
@@ -164,7 +162,7 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
   const popoverSide = position === "top" ? "bottom" : position === "bottom" ? "top" : position === "right" ? "left" : "right"
 
   if (isLoading) {
-    return <div className={cn("h-12 w-full animate-pulse rounded-xl bg-surface/50", className)} />
+    return <div className={cn("h-12 animate-pulse rounded-xl w-full bg-surface/50", className)} />
   }
 
   if (!user) {
@@ -192,32 +190,20 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
       <Popover open={menuOpen} onOpenChange={setMenuOpen}>
         <PopoverTrigger
           variant="ghost"
-          className={cn(
-            "relative h-12 w-full min-w-0 cursor-pointer overflow-hidden rounded-xl border border-border bg-surface/80 p-0 hover:bg-surface focus-visible:ring-0",
-            isCollapsed && "mx-auto size-10",
-            className
-          )}
+          className={cn("h-12 min-w-0 rounded-xl p-0 relative w-full cursor-pointer overflow-hidden border border-border bg-surface/80 hover:bg-surface focus-visible:ring-0", isCollapsed && "size-10 mx-auto", className)}
         >
-          {nameplateSrc ? (
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-35"
-              style={{ backgroundImage: `url(${nameplateSrc})` }}
-            />
-          ) : null}
-          <div className={cn("relative z-10 flex h-full w-full items-center gap-2.5 px-2.5 text-start", isCollapsed && "justify-center px-0")}>
+          {nameplateSrc ? <span aria-hidden className="inset-0 pointer-events-none absolute bg-cover bg-center opacity-35" style={{ backgroundImage: `url(${nameplateSrc})` }} /> : null}
+          <div className={cn("gap-2.5 px-2.5 relative z-10 flex h-full w-full items-center text-start", isCollapsed && "px-0 justify-center")}>
             <div className="relative shrink-0">
               <Avatar size="s">
                 {avatarSrc ? <AvatarImage src={avatarSrc} alt={displayName} /> : null}
                 <AvatarFallback className="text-xs font-bold">{initial}</AvatarFallback>
               </Avatar>
-              {avatarFrameSrc ? (
-                <img src={avatarFrameSrc} alt="" className="pointer-events-none absolute inset-0 size-full scale-[1.22] object-contain" />
-              ) : null}
+              {avatarFrameSrc ? <img src={avatarFrameSrc} alt="" className="inset-0 pointer-events-none absolute size-full scale-[1.22] object-contain" /> : null}
             </div>
             {!isCollapsed ? (
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-sm font-semibold leading-tight text-primary" style={nameStyle}>
+              <div className="min-w-0 flex flex-1 flex-col">
+                <span className="text-sm font-semibold leading-tight truncate text-primary" style={nameStyle}>
                   {displayName}
                 </span>
                 <span className="truncate text-[11px] text-muted-foreground">{subtitle}</span>
@@ -236,30 +222,28 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
             height: "min(475px, calc(100vh - 32px))",
             maxHeight: "calc(100vh - 32px)",
           }}
-          className="z-[70]! gap-2.5 overflow-hidden p-3"
+          className="gap-2.5 p-3 z-[70]! overflow-hidden"
         >
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden">
-            <div className="flex shrink-0 items-center justify-between gap-2 rounded-2xl border border-border bg-surface/50 px-3 py-2 shadow-xs">
-              <div className="flex min-w-0 max-w-[220px] flex-1 items-center gap-2">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="min-h-0 gap-2.5 flex flex-1 flex-col overflow-hidden">
+            <div className="gap-2 rounded-2xl px-3 py-2 shadow-xs flex shrink-0 items-center justify-between border border-border bg-surface/50">
+              <div className="min-w-0 gap-2 flex max-w-[220px] flex-1 items-center">
                 <div className="relative shrink-0">
                   <Avatar size="s">
                     {avatarSrc ? <AvatarImage src={avatarSrc} alt={displayName} /> : null}
                     <AvatarFallback className="text-xs font-bold">{initial}</AvatarFallback>
                   </Avatar>
-                  {avatarFrameSrc ? (
-                    <img src={avatarFrameSrc} alt="" className="pointer-events-none absolute inset-0 size-full scale-[1.22] object-contain" />
-                  ) : null}
+                  {avatarFrameSrc ? <img src={avatarFrameSrc} alt="" className="inset-0 pointer-events-none absolute size-full scale-[1.22] object-contain" /> : null}
                 </div>
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-sm font-semibold leading-tight text-primary" style={nameStyle}>
+                <div className="min-w-0 flex flex-1 flex-col">
+                  <span className="text-sm font-semibold leading-tight truncate text-primary" style={nameStyle}>
                     {displayName}
                   </span>
                   <span className="truncate text-[11px] text-muted-foreground">{subtitle}</span>
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-1">
-                <TabsList variant="pill" className="gap-1 bg-transparent p-0">
+              <div className="gap-1 flex shrink-0 items-center">
+                <TabsList variant="pill" className="gap-1 p-0 bg-transparent">
                   <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
                     <TooltipTrigger>
                       <TabsTrigger value="bookmarks" className={TAB_TRIGGER_CLASS} aria-label={t("userMenu.bookmarks")}>
@@ -274,9 +258,7 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
                       <TabsTrigger value="notifications" className={TAB_TRIGGER_CLASS} aria-label={t("userMenu.notifications")}>
                         <IconBell className="size-4" />
                         {unreadCount > 0 ? (
-                          <span className="absolute -end-0.5 -top-0.5 flex size-3.5 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
-                            {unreadCount > 9 ? "9+" : unreadCount}
-                          </span>
+                          <span className="-end-0.5 -top-0.5 size-3.5 font-bold absolute flex items-center justify-center rounded-full bg-primary text-[9px] text-primary-foreground">{unreadCount > 9 ? "9+" : unreadCount}</span>
                         ) : null}
                       </TabsTrigger>
                     </TooltipTrigger>
@@ -305,25 +287,21 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
                     <TooltipContent>{t("userMenu.preferences")}</TooltipContent>
                   </Tooltip>
 
-                  <DropdownContent side="bottom" align="end" offset={6} className="z-[80]! min-w-52">
+                  <DropdownContent side="bottom" align="end" offset={6} className="min-w-52 z-[80]!">
                     <DropdownSub>
-                      <DropdownSubTrigger className="justify-between text-xs">
-                        <span className="flex items-center gap-2">
+                      <DropdownSubTrigger className="text-xs justify-between">
+                        <span className="gap-2 flex items-center">
                           <ThemeIcon theme={theme ?? "amoled"} />
                           <span>{t("userMenu.theme")}</span>
                         </span>
-                        <span className="me-1 text-[10px] uppercase text-muted-foreground">{theme ?? "amoled"}</span>
+                        <span className="me-1 text-[10px] text-muted-foreground uppercase">{theme ?? "amoled"}</span>
                       </DropdownSubTrigger>
-                      <DropdownSubContent className="z-[90]! min-w-36">
+                      <DropdownSubContent className="min-w-36 z-[90]!">
                         {HEPHAESTUS_THEMES.map((tName: (typeof HEPHAESTUS_THEMES)[number]) => {
                           const isCurrent = theme === tName
                           return (
-                            <DropdownItem
-                              key={tName}
-                              onClick={() => setTheme(tName)}
-                              className={cn("justify-between text-xs", isCurrent && "font-semibold text-primary")}
-                            >
-                              <span className="flex items-center gap-2">
+                            <DropdownItem key={tName} onClick={() => setTheme(tName)} className={cn("text-xs justify-between", isCurrent && "font-semibold text-primary")}>
+                              <span className="gap-2 flex items-center">
                                 <ThemeIcon theme={tName} />
                                 <span className="capitalize">{tName}</span>
                               </span>
@@ -335,47 +313,35 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
                     </DropdownSub>
 
                     <DropdownSub>
-                      <DropdownSubTrigger className="justify-between text-xs">
-                        <span className="flex items-center gap-2">
+                      <DropdownSubTrigger className="text-xs justify-between">
+                        <span className="gap-2 flex items-center">
                           <IconLanguage className="size-3.5" />
                           <span>{th("languageSelector.language")}</span>
                         </span>
-                        <span className="me-1 inline-flex items-center gap-1.5 text-[10px] uppercase text-muted-foreground">
+                        <span className="me-1 gap-1.5 inline-flex items-center text-[10px] text-muted-foreground uppercase">
                           <Flag code={currentFlagCode} type="rectangle" size="xs" decorative />
                           <span>{currentLocale}</span>
                         </span>
                       </DropdownSubTrigger>
-                      <DropdownSubContent className="z-[90]! scrollbar scrollbar-thin max-h-72 min-w-48 overflow-y-auto">
+                      <DropdownSubContent className="scrollbar max-h-72 min-w-48 z-[90]! scrollbar-thin overflow-y-auto">
                         {LOCALE_GROUPS.map((group) => {
                           const isGroupActive = group.variants.some((v) => v.code === currentLocale)
 
                           if (group.variants.length > 1) {
                             return (
                               <DropdownSub key={group.id}>
-                                <DropdownSubTrigger
-                                  className={cn(
-                                    "justify-between text-xs",
-                                    isGroupActive && "font-semibold text-primary"
-                                  )}
-                                >
-                                  <span className="flex min-w-0 items-center gap-2">
+                                <DropdownSubTrigger className={cn("text-xs justify-between", isGroupActive && "font-semibold text-primary")}>
+                                  <span className="min-w-0 gap-2 flex items-center">
                                     <Flag code={group.flagCode} type="rectangle" size="xs" decorative />
                                     <span className="truncate">{group.nativeLabel}</span>
                                   </span>
                                 </DropdownSubTrigger>
-                                <DropdownSubContent className="z-[95]! min-w-44">
+                                <DropdownSubContent className="min-w-44 z-[95]!">
                                   {group.variants.map((variant) => {
                                     const isCurrent = variant.code === currentLocale
                                     return (
-                                      <DropdownItem
-                                        key={variant.code}
-                                        onClick={() => setLocale(variant.code)}
-                                        className={cn(
-                                          "justify-between text-xs",
-                                          isCurrent && "font-semibold text-primary"
-                                        )}
-                                      >
-                                        <span className="flex min-w-0 items-center gap-2">
+                                      <DropdownItem key={variant.code} onClick={() => setLocale(variant.code)} className={cn("text-xs justify-between", isCurrent && "font-semibold text-primary")}>
+                                        <span className="min-w-0 gap-2 flex items-center">
                                           <Flag code={variant.flagCode} type="rectangle" size="xs" decorative />
                                           <span className="truncate">{variant.label}</span>
                                         </span>
@@ -391,15 +357,8 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
                           const singleCode = group.defaultLocale
                           const isCurrent = currentLocale === singleCode
                           return (
-                            <DropdownItem
-                              key={group.id}
-                              onClick={() => setLocale(singleCode)}
-                              className={cn(
-                                "justify-between text-xs",
-                                isCurrent && "font-semibold text-primary"
-                              )}
-                            >
-                              <span className="flex min-w-0 items-center gap-2">
+                            <DropdownItem key={group.id} onClick={() => setLocale(singleCode)} className={cn("text-xs justify-between", isCurrent && "font-semibold text-primary")}>
+                              <span className="min-w-0 gap-2 flex items-center">
                                 <Flag code={group.flagCode} type="rectangle" size="xs" decorative />
                                 <span className="truncate">{group.nativeLabel}</span>
                               </span>
@@ -412,21 +371,17 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
 
                     {appSidebar ? (
                       <DropdownSub>
-                        <DropdownSubTrigger className="justify-between text-xs">
-                          <span className="flex items-center gap-2">
+                        <DropdownSubTrigger className="text-xs justify-between">
+                          <span className="gap-2 flex items-center">
                             <PositionIcon pos={appSidebar.position} />
                             <span>{t("userMenu.sidebarPosition")}</span>
                           </span>
-                          <span className="me-1 text-[10px] capitalize text-muted-foreground">{t(`userMenu.positions.${appSidebar.position}`)}</span>
+                          <span className="me-1 text-[10px] text-muted-foreground capitalize">{t(`userMenu.positions.${appSidebar.position}`)}</span>
                         </DropdownSubTrigger>
-                        <DropdownSubContent className="z-[90]! min-w-36">
+                        <DropdownSubContent className="min-w-36 z-[90]!">
                           {POSITIONS.map((pos) => (
-                            <DropdownItem
-                              key={pos}
-                              onClick={() => appSidebar.setPosition(pos)}
-                              className={cn("justify-between text-xs", appSidebar.position === pos && "font-semibold text-primary")}
-                            >
-                              <span className="flex items-center gap-2">
+                            <DropdownItem key={pos} onClick={() => appSidebar.setPosition(pos)} className={cn("text-xs justify-between", appSidebar.position === pos && "font-semibold text-primary")}>
+                              <span className="gap-2 flex items-center">
                                 <PositionIcon pos={pos} />
                                 <span>{t(`userMenu.positions.${pos}`)}</span>
                               </span>
@@ -461,15 +416,7 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
 
                 <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
                   <TooltipTrigger>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="m"
-                      iconOnly
-                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                      aria-label={t("userMenu.signOut")}
-                      onClick={() => void handleLogout()}
-                    >
+                    <Button type="button" variant="ghost" size="m" iconOnly className="text-destructive hover:bg-destructive/10 hover:text-destructive" aria-label={t("userMenu.signOut")} onClick={() => void handleLogout()}>
                       <IconLogout className="size-4" />
                     </Button>
                   </TooltipTrigger>
@@ -478,29 +425,24 @@ export function UserMenu({ apiBaseUrl = "/elysia", loginHref = "/login", setting
               </div>
             </div>
 
-            <TabsContent value="bookmarks" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
+            <TabsContent value="bookmarks" className="mt-0 min-h-0 flex flex-1 flex-col overflow-hidden">
               <React.Suspense
                 fallback={
-                  <div className="flex flex-1 items-center justify-center rounded-2xl border border-border bg-surface/50 p-6">
+                  <div className="rounded-2xl p-6 flex flex-1 items-center justify-center border border-border bg-surface/50">
                     <Spinner />
                   </div>
                 }
               >
-                <LazyBookmarksPanel
-                  apiBaseUrl={apiBaseUrl}
-                  isAuthenticated={Boolean(user)}
-                  loginHref={resolvedLoginHref}
-                  onNavigate={() => setMenuOpen(false)}
-                />
+                <LazyBookmarksPanel apiBaseUrl={apiBaseUrl} isAuthenticated={Boolean(user)} loginHref={resolvedLoginHref} onNavigate={() => setMenuOpen(false)} />
               </React.Suspense>
             </TabsContent>
 
-            <TabsContent value="notifications" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
+            <TabsContent value="notifications" className="mt-0 min-h-0 flex flex-1 flex-col overflow-hidden">
               <NotificationsPanel apiBaseUrl={apiBaseUrl} onNavigate={() => setMenuOpen(false)} />
             </TabsContent>
 
-            <TabsContent value="friends" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
-              <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-surface/50 p-6 text-muted-foreground">
+            <TabsContent value="friends" className="mt-0 min-h-0 flex flex-1 flex-col overflow-hidden">
+              <div className="gap-2 rounded-2xl p-6 flex flex-1 flex-col items-center justify-center border border-border bg-surface/50 text-muted-foreground">
                 <IconUsers className="size-6 opacity-60" />
                 <p className="text-xs font-medium">{t("userMenu.noFriends")}</p>
               </div>

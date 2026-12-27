@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { IconBellRinging, IconSend } from "@NamelessLiberty/hephaestus/icons"
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Textarea } from "@NamelessLiberty/hephaestus"
 import { useEleuthia } from "../../eleuthia-provider"
+import { createEleuthiaTreaty } from "../../treaty"
 
 type NotificationPriority = "none" | "low" | "medium" | "high" | "ultra"
 
@@ -18,7 +19,8 @@ const DEFAULT_BLOCKS = JSON.stringify(
 
 export function NotificationsPanel() {
   const { user } = useEleuthia()
-  const [endpoint, setEndpoint] = useState<string>("/elysia/eleuthia/notifications/send")
+  const api = React.useMemo(() => createEleuthiaTreaty("/elysia"), [])
+  const [endpoint, setEndpoint] = useState<string>("/elysia/notifications/send")
   const [userId, setUserId] = useState("")
   const [appId, setAppId] = useState("eleuthia")
   const [title, setTitle] = useState("DevTools Test Notification")
@@ -49,40 +51,36 @@ export function NotificationsPanel() {
       }
     }
 
-    const payload: Record<string, unknown> = {
+    const payload: {
+      title: string
+      body?: string
+      priority: NotificationPriority
+      userId?: string
+      appId: string
+      tag?: string
+      blocks?: unknown[]
+    } = {
       title,
       body,
       priority,
+      appId: appId.trim() || "eleuthia",
     }
     const resolvedUserId = userId.trim() || user?.id
     if (resolvedUserId) payload.userId = resolvedUserId
-    if (appId.trim()) payload.appId = appId.trim()
     if (tag.trim()) payload.tag = tag.trim()
-    if (parsedBlocks !== undefined) payload.blocks = parsedBlocks
+    if (Array.isArray(parsedBlocks)) payload.blocks = parsedBlocks
 
-    const headers: Record<string, string> = {
-      "content-type": "application/json",
-    }
+    const headers: Record<string, string> = {}
     if (serviceSecret.trim()) {
       headers["x-service-secret"] = serviceSecret.trim()
     }
 
     const startedAt = performance.now()
     try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers,
-        credentials: "include",
-        body: JSON.stringify(payload),
-      })
+      const res = await api.notifications.send.post(payload, { headers })
       const durationMs = Math.round(performance.now() - startedAt)
-      const text = await res.text()
-      let formatted = text
-      try {
-        formatted = JSON.stringify(JSON.parse(text), null, 2)
-      } catch {
-        // keep raw text
-      }
+      const bodyPayload = res.error ? res.error.value : res.data
+      const formatted = JSON.stringify(bodyPayload, null, 2)
       setResult({ status: res.status, durationMs, body: formatted || "(empty)" })
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -113,8 +111,7 @@ export function NotificationsPanel() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="/elysia/eleuthia/notifications/send">/elysia/eleuthia/notifications/send</SelectItem>
-                    <SelectItem value="/elysia/eleuthia/notifications/test">/elysia/eleuthia/notifications/test</SelectItem>
+                    <SelectItem value="/elysia/notifications/send">/elysia/notifications/send</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -192,7 +189,7 @@ export function NotificationsPanel() {
         </CardContent>
       </Card>
 
-      {error && <div className="rounded-lg border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-400 border font-mono">{error}</div>}
+      {error && <div className="border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-400 rounded-lg border font-mono">{error}</div>}
 
       {result && (
         <Card>

@@ -11,30 +11,16 @@ export interface AdminPageHeaderProps {
   actions?: React.ReactNode
 }
 
-export function AdminPageHeader({
-  title,
-  description,
-  onRefresh,
-  isRefreshing = false,
-  actions,
-}: AdminPageHeaderProps) {
+export function AdminPageHeader({ title, description, onRefresh, isRefreshing = false, actions }: AdminPageHeaderProps) {
   return (
-    <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <header className="gap-3 sm:flex-row sm:items-end sm:justify-between flex flex-col">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="gap-2 flex items-center">
         {onRefresh ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="m"
-            iconOnly
-            aria-label="Refresh"
-            loading={isRefreshing}
-            onClick={onRefresh}
-          >
+          <Button type="button" variant="outline" size="m" iconOnly aria-label="Refresh" loading={isRefreshing} onClick={onRefresh}>
             <IconRefresh className="size-4" aria-hidden="true" />
           </Button>
         ) : null}

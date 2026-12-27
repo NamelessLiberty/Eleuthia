@@ -1,26 +1,15 @@
 "use client"
 
 import * as React from "react"
-import {
-  Alert,
-  AlertBody,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  Spinner,
-  cn,
-} from "@NamelessLiberty/hephaestus"
-import { createEleuthiaTreaty } from "@NamelessLiberty/eleuthia-lib/react"
+import { Alert, AlertBody, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Spinner, cn } from "@NamelessLiberty/hephaestus"
+import { createEleuthiaTreaty, extractTreatyErrorMessage } from "@NamelessLiberty/eleuthia-lib/react"
 import { DEFAULT_API_BASE_URL, HTTP_UNAUTHORIZED } from "../../constants"
 import { LoginForm } from "./login-form"
 
 export interface OAuthConsentProps {
-  clientId: string
-  redirectUri: string
+  requestId?: string
+  clientId?: string
+  redirectUri?: string
   responseType?: string
   state?: string
   codeChallenge?: string
@@ -32,23 +21,11 @@ export interface OAuthConsentProps {
   className?: string
 }
 
-interface AuthorizeGetResponse {
-  consentRequired?: boolean
-  client?: { clientId: string; name: string }
-  redirectTo?: string
-  error?: string
-}
-
-interface AuthorizePostResponse {
-  approved?: boolean
-  redirectTo?: string
-  error?: string
-}
-
 export function OAuthConsent({
+  requestId,
   clientId,
   redirectUri,
-  responseType: _responseType = "code",
+  responseType = "code",
   state,
   codeChallenge,
   codeChallengeMethod,
@@ -59,14 +36,30 @@ export function OAuthConsent({
   className,
 }: OAuthConsentProps) {
   const api = React.useMemo(() => createEleuthiaTreaty(apiBaseUrl), [apiBaseUrl])
+  const base = apiBaseUrl.replace(/\/$/, "")
   const [statusState, setStatusState] = React.useState<"loading" | "login" | "consent" | "error">("loading")
   const [clientName, setClientName] = React.useState<string>("")
+  const [resolvedRedirectUri, setResolvedRedirectUri] = React.useState<string>(redirectUri ?? "")
+  const [scopes, setScopes] = React.useState<string[]>([])
   const [error, setError] = React.useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = React.useState(false)
 
   const checkAuthorization = React.useCallback(async () => {
-    if (!clientId || !redirectUri) {
-      setError("Missing required OAuth parameters (client_id and redirect_uri)")
+    if (!requestId) {
+      if (clientId && redirectUri) {
+        const qs = new URLSearchParams({
+          client_id: clientId,
+          redirect_uri: redirectUri,
+          response_type: responseType,
+        })
+        if (state) qs.set("state", state)
+        if (codeChallenge) qs.set("code_challenge", codeChallenge)
+        if (codeChallengeMethod) qs.set("code_challenge_method", codeChallengeMethod)
+        if (nonce) qs.set("nonce", nonce)
+        window.location.assign(`${base}/oauth/authorize?${qs.toString()}`)
+        return
+      }
+      setError("Missing required OAuth authorization request_id")
       setStatusState("error")
       return
     }
@@ -75,79 +68,60 @@ export function OAuthConsent({
     setError(null)
 
     try {
-      const { data, error: treatyError } = await api.eleuthia.oauth.authorize.get({
-        query: {
-          client_id: clientId,
-          redirect_uri: redirectUri,
-          response_type: "code",
-          ...(state ? { state } : {}),
-          ...(codeChallenge ? { code_challenge: codeChallenge } : {}),
-          ...(codeChallengeMethod === "S256" || codeChallengeMethod === "plain" ? { code_challenge_method: codeChallengeMethod } : {}),
-          ...(nonce ? { nonce } : {}),
-        },
+      const { data, error: treatyError } = await api.oauth.authorize.details.get({
+        query: { request_id: requestId },
       })
       if (treatyError) {
         if (treatyError.status === HTTP_UNAUTHORIZED) {
           setStatusState("login")
           return
         }
-        const errBody = treatyError.value as { error?: string } | null
-        setError(errBody?.error ?? "Invalid authorization request")
+        setError(extractTreatyErrorMessage(treatyError, "Invalid or expired authorization request"))
         setStatusState("error")
         return
       }
-      const body = data as AuthorizeGetResponse | null
-      if (body?.consentRequired && body.client) {
-        setClientName(body.client.name)
-        setStatusState("consent")
+      if (!data) {
+        setError("Authorization request not found")
+        setStatusState("error")
         return
       }
-      if (body?.redirectTo) {
-        if (onAuthorized) {
-          onAuthorized(body.redirectTo)
-        } else {
-          window.location.assign(body.redirectTo)
-        }
-      }
+      setClientName(data.clientName)
+      setResolvedRedirectUri(data.redirectUri)
+      setScopes(data.scopes ?? [])
+      setStatusState("consent")
     } catch {
       setError("Network error while checking authorization")
       setStatusState("error")
     }
-  }, [api, clientId, codeChallenge, codeChallengeMethod, nonce, onAuthorized, redirectUri, state])
+  }, [api, base, clientId, codeChallenge, codeChallengeMethod, nonce, redirectUri, requestId, responseType, state])
 
   React.useEffect(() => {
     void checkAuthorization()
   }, [checkAuthorization])
 
-  async function handleDecision(approved: boolean) {
+  async function handleDecision(approve: boolean) {
+    if (!requestId) return
     setIsSubmitting(true)
     setError(null)
     try {
-      const { data, error: treatyError } = await api.eleuthia.oauth.authorize.post({
-        client_id: clientId,
-        redirect_uri: redirectUri,
-        state,
-        code_challenge: codeChallenge,
-        code_challenge_method: codeChallengeMethod === "S256" || codeChallengeMethod === "plain" ? codeChallengeMethod : undefined,
-        nonce,
-        approved,
+      const { data, error: treatyError } = await api.oauth.authorize.decision.post({
+        requestId,
+        approve,
       })
-      const body = data as AuthorizePostResponse | null
-      if (treatyError || !body?.redirectTo) {
-        const errBody = treatyError?.value as { error?: string } | null
-        setError(errBody?.error ?? "Failed to complete authorization")
+      if (treatyError || !data?.redirectTo) {
+        setError(extractTreatyErrorMessage(treatyError, "Failed to complete authorization"))
         return
       }
-      if (approved) {
+      if (approve) {
         if (onAuthorized) {
-          onAuthorized(body.redirectTo)
+          onAuthorized(data.redirectTo)
         } else {
-          window.location.assign(body.redirectTo)
+          window.location.assign(data.redirectTo)
         }
       } else if (onDenied) {
-        onDenied(body.redirectTo)
+        onDenied(data.redirectTo)
       } else {
-        window.location.assign(body.redirectTo)
+        window.location.assign(data.redirectTo)
       }
     } catch {
       setError("Network error while submitting decision")
@@ -171,19 +145,15 @@ export function OAuthConsent({
   }
 
   return (
-    <Card className={cn("w-full max-w-md", className)}>
+    <Card className={cn("max-w-md w-full", className)}>
       <CardHeader>
         <CardTitle>{statusState === "consent" ? `Authorize ${clientName}` : "Authorization"}</CardTitle>
-        <CardDescription>
-          {statusState === "consent"
-            ? `${clientName} is requesting access to your Eleuthia account.`
-            : "Processing authorization request"}
-        </CardDescription>
+        <CardDescription>{statusState === "consent" ? `${clientName} is requesting access to your Eleuthia account.` : "Processing authorization request"}</CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-4">
         {statusState === "loading" ? (
-          <div className="flex items-center justify-center py-6">
+          <div className="py-6 flex items-center justify-center">
             <Spinner />
           </div>
         ) : null}
@@ -195,9 +165,12 @@ export function OAuthConsent({
         ) : null}
 
         {statusState === "consent" ? (
-          <p className="text-sm text-muted-foreground">
-            You will be redirected to <span className="font-mono">{redirectUri}</span>.
-          </p>
+          <div className="space-y-2 text-sm text-muted-foreground">
+            {scopes.length > 0 ? <p>Requested scopes: {scopes.join(", ")}</p> : null}
+            <p>
+              You will be redirected to <span className="font-mono">{resolvedRedirectUri}</span>.
+            </p>
+          </div>
         ) : null}
       </CardContent>
 

@@ -11,15 +11,12 @@ function getSingleParam(value: string | string[] | undefined): string {
   return val ?? ""
 }
 
-async function OAuthContent({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
-}) {
+async function OAuthContent({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams
 
   return (
     <OAuthConsent
+      requestId={getSingleParam(params.request_id) || undefined}
       clientId={getSingleParam(params.client_id)}
       redirectUri={getSingleParam(params.redirect_uri)}
       responseType={getSingleParam(params.response_type) || "code"}
@@ -31,13 +28,9 @@ async function OAuthContent({
   )
 }
 
-export default function OAuthPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
-}) {
+export default function OAuthPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
-    <main className="flex min-h-svh flex-1 items-center justify-center p-4">
+    <main className="p-4 flex min-h-svh flex-1 items-center justify-center">
       <Suspense>
         <OAuthContent searchParams={searchParams} />
       </Suspense>

@@ -77,7 +77,7 @@ function DiscordPreview({ metadata }: { metadata: PageMetadataInfo }) {
 
       <div className="rounded-xl border-zinc-900 bg-zinc-800 p-4 text-sm text-zinc-200 border font-sans shadow-md">
         <div className="mb-2 gap-2 flex items-center">
-          <div className="size-6 bg-indigo-500 font-bold text-white flex items-center justify-center rounded-full text-[10px]">U</div>
+          <div className="size-6 bg-indigo-500 font-bold flex items-center justify-center rounded-full text-[10px] text-white">U</div>
           <span className="text-xs font-medium text-zinc-100">User</span>
           <span className="text-zinc-400 text-[10px]">Today at 12:00 PM</span>
         </div>
@@ -137,9 +137,9 @@ function TwitterPreview({ metadata }: { metadata: PageMetadataInfo }) {
         </div>
       </div>
 
-      <div className="rounded-xl border-zinc-800 bg-black p-4 text-zinc-100 border font-sans shadow-md">
+      <div className="rounded-xl border-zinc-800 p-4 text-zinc-100 border bg-black font-sans shadow-md">
         <div className="mb-2.5 gap-2 flex items-center">
-          <div className="size-8 bg-sky-500 text-xs font-bold text-white flex items-center justify-center rounded-full">X</div>
+          <div className="size-8 bg-sky-500 text-xs font-bold flex items-center justify-center rounded-full text-white">X</div>
           <div>
             <div className="gap-1 text-xs font-bold flex items-center">
               Account <span className="font-normal text-zinc-500">@user · 1m</span>
@@ -149,7 +149,7 @@ function TwitterPreview({ metadata }: { metadata: PageMetadataInfo }) {
         </div>
 
         {cardMode === "summary_large_image" ? (
-          <div className="rounded-2xl border-zinc-800 bg-black hover:bg-zinc-950 max-w-[460px] cursor-pointer overflow-hidden border transition-colors">
+          <div className="rounded-2xl border-zinc-800 hover:bg-zinc-950 max-w-[460px] cursor-pointer overflow-hidden border bg-black transition-colors">
             {image ? (
               <div className="bg-zinc-900 relative aspect-[1.91/1] w-full overflow-hidden">
                 <img src={image} alt={title} className="h-full w-full object-cover" />
@@ -166,7 +166,7 @@ function TwitterPreview({ metadata }: { metadata: PageMetadataInfo }) {
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border-zinc-800 bg-black hover:bg-zinc-950 flex max-w-[460px] cursor-pointer overflow-hidden border transition-colors">
+          <div className="rounded-2xl border-zinc-800 hover:bg-zinc-950 flex max-w-[460px] cursor-pointer overflow-hidden border bg-black transition-colors">
             <div className="min-w-0 gap-0.5 p-3 flex flex-1 flex-col justify-center">
               <div className="text-zinc-500 truncate text-[12px]">{domain}</div>
               <div className="text-sm font-bold text-zinc-100 line-clamp-1">{title}</div>
@@ -206,7 +206,7 @@ function GooglePreview({ metadata }: { metadata: PageMetadataInfo }) {
         </button>
       </div>
 
-      <div className={`rounded-xl p-4 border font-sans shadow-sm transition-colors ${isDarkMode ? "border-zinc-700 bg-zinc-900 text-zinc-200" : "border-zinc-300 bg-white text-zinc-900"}`}>
+      <div className={`rounded-xl p-4 border font-sans shadow-sm transition-colors ${isDarkMode ? "border-zinc-700 bg-zinc-900 text-zinc-200" : "border-zinc-300 text-zinc-900 bg-white"}`}>
         <div className="mb-1 gap-2 flex items-center">
           <div className={`size-6 text-xs font-bold flex items-center justify-center rounded-full ${isDarkMode ? "bg-zinc-800 text-white" : "bg-zinc-100 text-zinc-700"}`}>N</div>
           <div className="flex flex-col">
@@ -268,7 +268,7 @@ function SlackPreview({ metadata }: { metadata: PageMetadataInfo }) {
 
       <div className="rounded-xl border-zinc-800 bg-zinc-900 p-4 text-xs text-zinc-300 border font-sans shadow-md">
         <div className="mb-2 gap-2 flex items-center">
-          <div className="size-7 rounded bg-rose-600 text-xs font-bold text-white flex items-center justify-center">#</div>
+          <div className="size-7 rounded bg-rose-600 text-xs font-bold flex items-center justify-center text-white">#</div>
           <div>
             <span className="text-xs font-bold text-zinc-100">bot_agent</span>
             <span className="ms-1.5 text-zinc-400 text-[10px]">APP 2:45 PM</span>
@@ -332,7 +332,7 @@ function TelegramPreview({ metadata }: { metadata: PageMetadataInfo }) {
     <div className="gap-3 flex flex-col">
       <div className="font-semibold tracking-wider text-[11px] text-muted-foreground uppercase">Telegram Preview</div>
 
-      <div className="rounded-xl border-slate-800 bg-slate-900 p-4 text-xs text-white max-w-[420px] border font-sans shadow-md">
+      <div className="rounded-xl border-slate-800 bg-slate-900 p-4 text-xs max-w-[420px] border font-sans text-white shadow-md">
         <div className="mb-2 text-xs text-sky-400 break-all underline">{metadata.url}</div>
 
         <div className="gap-1.5 rounded-xl border-emerald-500 bg-slate-800 p-3 flex flex-col overflow-hidden border-s-[3px]">

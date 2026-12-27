@@ -50,17 +50,7 @@ function resolvePose(props: EileithyiaCharacterPanelProps): CharacterPose {
 }
 
 function resolveColorClass(props: EileithyiaCharacterPanelProps): string {
-  const {
-    tab,
-    loginStep,
-    registerStep,
-    codeProgress = 0,
-    passwordScore = 0,
-    passwordMaxScore = STRENGTH_SEGMENTS,
-    passwordRevealed = false,
-    isPasskeyActive = false,
-    hasError = false,
-  } = props
+  const { tab, loginStep, registerStep, codeProgress = 0, passwordScore = 0, passwordMaxScore = STRENGTH_SEGMENTS, passwordRevealed = false, isPasskeyActive = false, hasError = false } = props
 
   if (hasError) return "text-negative"
 
@@ -92,14 +82,7 @@ export function EileithyiaCharacterPanel(props: EileithyiaCharacterPanelProps) {
   const colorClass = resolveColorClass(props)
 
   return (
-    <div
-      key={hasError ? `char-err-${errorNonce}` : "char-ok"}
-      className={cn(
-        "eileithyia-crest relative flex h-full w-full items-center justify-center overflow-hidden select-none",
-        hasError && "auth-shake",
-        className
-      )}
-    >
+    <div key={hasError ? `char-err-${errorNonce}` : "char-ok"} className={cn("eileithyia-crest relative flex h-full w-full items-center justify-center overflow-hidden select-none", hasError && "auth-shake", className)}>
       {/* Stacked preloaded theme-aware Iris SVG poses tinted by auth state */}
       <div className="relative h-full w-full">
         {POSES.map((pose) => {
@@ -110,8 +93,8 @@ export function EileithyiaCharacterPanel(props: EileithyiaCharacterPanelProps) {
               key={pose.id}
               aria-hidden={!isActive}
               className={cn(
-                "absolute inset-0 flex items-center justify-center transition-[opacity,transform] duration-300 ease-(--ease-spring) motion-reduce:transition-opacity",
-                isActive ? "scale-100 translate-y-0 opacity-100" : "pointer-events-none scale-[0.97] translate-y-1.5 opacity-0"
+                "inset-0 absolute flex items-center justify-center transition-[opacity,transform] duration-300 ease-(--ease-spring) motion-reduce:transition-opacity",
+                isActive ? "translate-y-0 scale-100 opacity-100" : "translate-y-1.5 pointer-events-none scale-[0.97] opacity-0"
               )}
             >
               <Iris
@@ -120,10 +103,7 @@ export function EileithyiaCharacterPanel(props: EileithyiaCharacterPanelProps) {
                 label={pose.alt}
                 decorative={!isActive}
                 preserveAspectRatio="xMidYMid meet"
-                className={cn(
-                  "h-full w-full scale-[1.03] transition-[color,opacity] duration-300 motion-reduce:transition-none",
-                  colorClass
-                )}
+                className={cn("h-full w-full scale-[1.03] transition-[color,opacity] duration-300 motion-reduce:transition-none", colorClass)}
               />
             </div>
           )

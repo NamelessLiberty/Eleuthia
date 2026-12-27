@@ -1,11 +1,5 @@
 import type { PasswordStrengthRule } from "@NamelessLiberty/hephaestus"
-import {
-  PASSWORD_MIN_LENGTH,
-  PASSWORD_MIN_NUMBERS,
-  PASSWORD_STRENGTH_FAIR_THRESHOLD,
-  PASSWORD_STRENGTH_GOOD_THRESHOLD,
-  PASSWORD_STRENGTH_WEAK_THRESHOLD,
-} from "../../constants"
+import { PASSWORD_MIN_LENGTH, PASSWORD_MIN_NUMBERS, PASSWORD_STRENGTH_FAIR_THRESHOLD, PASSWORD_STRENGTH_GOOD_THRESHOLD, PASSWORD_STRENGTH_WEAK_THRESHOLD } from "../../constants"
 
 export interface PasswordEvaluation {
   rules: PasswordStrengthRule[]

@@ -1,19 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  IconBell,
-  IconKey,
-  IconLink,
-  IconLock,
-  IconShield,
-  IconUser,
-} from "@NamelessLiberty/hephaestus"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, IconBell, IconKey, IconLink, IconLock, IconShield, IconUser } from "@NamelessLiberty/hephaestus"
 import { EleuthiaAdminConnectionsSettings } from "./settings-admin"
 import { EleuthiaAdminEmailSettings } from "./settings-email"
 import { EleuthiaApiKeysSettings } from "./settings-apikeys"
@@ -31,9 +19,7 @@ function EleuthiaPrivacySettings() {
         <CardTitle>Privacy</CardTitle>
         <CardDescription>Control visibility and data privacy preferences.</CardDescription>
       </CardHeader>
-      <CardContent className="text-muted-foreground">
-        Privacy settings will appear here.
-      </CardContent>
+      <CardContent className="text-muted-foreground">Privacy settings will appear here.</CardContent>
     </Card>
   )
 }
@@ -99,7 +85,7 @@ export const settingsTabs: AppSettingsTab[] = [
       { id: "roles-permissions", label: "Roles & Permissions" },
     ],
     component: () => (
-      <div className="flex flex-col gap-4">
+      <div className="gap-4 flex flex-col">
         <div id="connection-providers" data-settings-section="connection-providers">
           <EleuthiaAdminConnectionsSettings />
         </div>

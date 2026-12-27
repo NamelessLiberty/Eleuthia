@@ -1,19 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  AppSidebarNavigationContext,
-  Button,
-  IconBell,
-  IconExternalLink,
-  IconSettings,
-  Sheet,
-  SheetContent,
-  SheetTitle,
-  Spinner,
-  useScrollSpy,
-  useSidebar,
-} from "@NamelessLiberty/hephaestus"
+import { AppSidebarNavigationContext, Button, IconBell, IconExternalLink, IconSettings, Sheet, SheetContent, SheetTitle, Spinner, useScrollSpy, useSidebar } from "@NamelessLiberty/hephaestus"
 import { useEleuthiaI18n } from "./i18n"
 import type { AppSidebarConfig, AppSidebarSection } from "@NamelessLiberty/hephaestus"
 import { resolveBrowserUrl, useApps, useEleuthia } from "./react"
@@ -31,11 +19,9 @@ const SHEET_SIZE_PERCENT = "50%"
 function RemoteAppSettingsFallback({ app }: { app: RegisteredAppInfo }) {
   const url = resolveBrowserUrl(app.url)
   return (
-    <div className="flex flex-col items-start gap-3 rounded-2xl border border-border bg-surface/50 p-4">
+    <div className="gap-3 rounded-2xl p-4 flex flex-col items-start border border-border bg-surface/50">
       <div className="text-sm font-medium">{app.name}</div>
-      <p className="text-xs text-muted-foreground">
-        {app.description ?? `Open ${app.name} to configure its settings.`}
-      </p>
+      <p className="text-xs text-muted-foreground">{app.description ?? `Open ${app.name} to configure its settings.`}</p>
       {url ? (
         <Button type="button" variant="outline" size="s" onClick={() => window.location.assign(url)}>
           <IconExternalLink className="size-3.5" />
@@ -53,10 +39,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
   const { t } = useEleuthiaI18n()
   const appSidebar = React.useContext(AppSidebarNavigationContext)
 
-  const isTabVisible = React.useCallback(
-    (tab: AppSettingsTab) => !tab.requiredRole || hasRole(tab.requiredRole),
-    [hasRole]
-  )
+  const isTabVisible = React.useCallback((tab: AppSettingsTab) => !tab.requiredRole || hasRole(tab.requiredRole), [hasRole])
 
   const [loadedTabsByApp, setLoadedTabsByApp] = React.useState<Record<string, AppSettingsTab[]>>({})
   const [isLoadingTabs, setIsLoadingTabs] = React.useState(false)
@@ -86,9 +69,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
     if (!open) return
     let active = true
     const registeredIds = new Set(apps.map((a) => a.id.toLowerCase()))
-    const pendingEntries = Object.entries(settingsLoaders).filter(
-      ([appId]) => registeredIds.has(appId.toLowerCase()) && !loadedKeysRef.current.has(appId.toLowerCase())
-    )
+    const pendingEntries = Object.entries(settingsLoaders).filter(([appId]) => registeredIds.has(appId.toLowerCase()) && !loadedKeysRef.current.has(appId.toLowerCase()))
 
     if (pendingEntries.length === 0) return
 
@@ -139,15 +120,10 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
 
   const [selectedAppKey, selectedTabId] = activeTabKey.split(":")
   const selectedApp = orderedApps.find((a) => a.id.toLowerCase() === selectedAppKey)
-  const selectedTab = selectedAppKey
-    ? loadedTabsByApp[selectedAppKey]?.find((t) => t.id === selectedTabId && isTabVisible(t))
-    : undefined
+  const selectedTab = selectedAppKey ? loadedTabsByApp[selectedAppKey]?.find((t) => t.id === selectedTabId && isTabVisible(t)) : undefined
   const ActiveComponent = selectedTab?.component
 
-  const activeSectionIds = React.useMemo(
-    () => selectedTab?.sections?.map((s) => s.id) ?? [],
-    [selectedTab]
-  )
+  const activeSectionIds = React.useMemo(() => selectedTab?.sections?.map((s) => s.id) ?? [], [selectedTab])
 
   const { activeId: activeSectionId, scrollTo: scrollToSection } = useScrollSpy({
     containerRef: scrollContainerRef,
@@ -289,13 +265,11 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
         }}
         className="flex max-w-none! flex-col overflow-hidden"
       >
-        <SheetTitle className="sr-only">
-          {selectedApp ? `${selectedApp.name} Settings` : "Settings"}
-        </SheetTitle>
+        <SheetTitle className="sr-only">{selectedApp ? `${selectedApp.name} Settings` : "Settings"}</SheetTitle>
 
-        <div ref={scrollContainerRef} className="min-h-0 flex-1 overflow-y-auto p-5 pt-10">
+        <div ref={scrollContainerRef} className="min-h-0 p-5 pt-10 flex-1 overflow-y-auto">
           {isLoadingTabs ? (
-            <div className="flex h-32 items-center justify-center">
+            <div className="h-32 flex items-center justify-center">
               <Spinner />
             </div>
           ) : selectedApp && selectedTabId === "notifications" && !ActiveComponent ? (
@@ -303,7 +277,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
           ) : ActiveComponent ? (
             <React.Suspense
               fallback={
-                <div className="flex h-32 items-center justify-center">
+                <div className="h-32 flex items-center justify-center">
                   <Spinner />
                 </div>
               }

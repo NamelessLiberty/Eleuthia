@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Card, CardContent, Switch, toast } from "@NamelessLiberty/hephaestus"
 import type { NotificationPreferenceRecord } from "./notifications-types"
+import { createEleuthiaTreaty } from "./treaty"
 
 export interface AppNotificationsSettingsProps {
   appId: string
@@ -22,7 +23,16 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
 }
 
 export function AppNotificationsSettings({ appId, appName, apiBaseUrl = "/elysia" }: AppNotificationsSettingsProps) {
-  const base = apiBaseUrl.replace(/\/$/, "")
+  const api = React.useMemo(() => createEleuthiaTreaty(apiBaseUrl), [apiBaseUrl])
+  // Eden Treaty reserves the `.subscribe` key name in types for WebSockets, while runtime proxy routes HTTP normally.
+  const pushSubscribe = React.useMemo(
+    () =>
+      api.notifications.push.subscribe as unknown as {
+        post: (body: { appId: string; endpoint: string; keys: { p256dh: string; auth: string } }) => Promise<{ error: { status?: unknown; value?: unknown } | null }>
+        delete: (body: { appId: string; endpoint: string }) => Promise<{ error: { status?: unknown; value?: unknown } | null }>
+      },
+    [api]
+  )
   const [pref, setPref] = React.useState<NotificationPreferenceRecord>({
     appId,
     inAppEnabled: true,
@@ -33,14 +43,15 @@ export function AppNotificationsSettings({ appId, appName, apiBaseUrl = "/elysia
   const [saving, setSaving] = React.useState(false)
 
   React.useEffect(() => {
-    void fetch(`${base}/eleuthia/notifications/preferences`, { credentials: "include" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { preferences?: NotificationPreferenceRecord[] } | null) => {
-        const match = data?.preferences?.find((p) => p.appId === appId)
+    void api.notifications.preferences
+      .get()
+      .then(({ data, error }) => {
+        if (error || !data?.preferences) return
+        const match = data.preferences.find((p) => p.appId === appId)
         if (match) setPref(match)
       })
       .catch(() => {})
-  }, [base, appId])
+  }, [api, appId])
 
   const syncBrowserPush = async (enable: boolean): Promise<boolean> => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) {
@@ -52,12 +63,7 @@ export function AppNotificationsSettings({ appId, appName, apiBaseUrl = "/elysia
 
     if (!enable) {
       if (existing) {
-        await fetch(`${base}/eleuthia/notifications/push/subscribe`, {
-          method: "DELETE",
-          credentials: "include",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ appId, endpoint: existing.endpoint }),
-        })
+        await pushSubscribe.delete({ appId, endpoint: existing.endpoint })
       }
       return true
     }
@@ -68,11 +74,8 @@ export function AppNotificationsSettings({ appId, appName, apiBaseUrl = "/elysia
       return false
     }
 
-    const keyRes = await fetch(`${base}/eleuthia/notifications/push/vapid-public-key`, {
-      credentials: "include",
-    })
-    const keyData = (await keyRes.json()) as { publicKey?: string | null }
-    if (!keyData.publicKey) {
+    const { data: keyData, error: keyError } = await api.notifications.push["vapid-public-key"].get()
+    if (keyError || !keyData?.publicKey) {
       toast.error("VAPID public key is not configured on Eleuthia")
       return false
     }
@@ -85,15 +88,10 @@ export function AppNotificationsSettings({ appId, appName, apiBaseUrl = "/elysia
     if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
       throw new Error("Incomplete browser push subscription")
     }
-    await fetch(`${base}/eleuthia/notifications/push/subscribe`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        appId,
-        endpoint: json.endpoint,
-        keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
-      }),
+    await pushSubscribe.post({
+      appId,
+      endpoint: json.endpoint,
+      keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
     })
     return true
   }
@@ -109,13 +107,8 @@ export function AppNotificationsSettings({ appId, appName, apiBaseUrl = "/elysia
         }
       }
       setPref((prev) => ({ ...prev, ...patch }))
-      const res = await fetch(`${base}/eleuthia/notifications/preferences/${encodeURIComponent(appId)}`, {
-        method: "PUT",
-        credentials: "include",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(patch),
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const { error } = await api.notifications.preferences({ appId }).put(patch)
+      if (error) throw new Error(`HTTP ${String(error.status)}`)
       toast.success(`Saved notification settings for ${appName}`)
     } catch {
       toast.error(`Failed to update notification settings for ${appName}`)
@@ -126,41 +119,29 @@ export function AppNotificationsSettings({ appId, appName, apiBaseUrl = "/elysia
 
   return (
     <Card effect="frost">
-      <CardContent className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-4">
+      <CardContent className="gap-4 flex flex-col">
+        <div className="gap-4 flex items-center justify-between">
           <div>
             <p className="text-sm font-medium">In-app notifications</p>
             <p className="text-xs text-muted-foreground">Receive live notifications in your notification center.</p>
           </div>
-          <Switch
-            checked={pref.inAppEnabled}
-            disabled={saving}
-            onCheckedChange={(checked) => void updatePref({ inAppEnabled: checked })}
-          />
+          <Switch checked={pref.inAppEnabled} disabled={saving} onCheckedChange={(checked) => void updatePref({ inAppEnabled: checked })} />
         </div>
 
-        <div className="flex items-center justify-between gap-4">
+        <div className="gap-4 flex items-center justify-between">
           <div>
             <p className="text-sm font-medium">Live alert toasts</p>
             <p className="text-xs text-muted-foreground">Show top-right AlertBus toasts when notifications arrive.</p>
           </div>
-          <Switch
-            checked={pref.toastEnabled}
-            disabled={saving}
-            onCheckedChange={(checked) => void updatePref({ toastEnabled: checked })}
-          />
+          <Switch checked={pref.toastEnabled} disabled={saving} onCheckedChange={(checked) => void updatePref({ toastEnabled: checked })} />
         </div>
 
-        <div className="flex items-center justify-between gap-4">
+        <div className="gap-4 flex items-center justify-between">
           <div>
             <p className="text-sm font-medium">Browser Web Push</p>
             <p className="text-xs text-muted-foreground">Deliver OS push notifications from {appName} only.</p>
           </div>
-          <Switch
-            checked={pref.pushEnabled}
-            disabled={saving}
-            onCheckedChange={(checked) => void updatePref({ pushEnabled: checked })}
-          />
+          <Switch checked={pref.pushEnabled} disabled={saving} onCheckedChange={(checked) => void updatePref({ pushEnabled: checked })} />
         </div>
       </CardContent>
     </Card>

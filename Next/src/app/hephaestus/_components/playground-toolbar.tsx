@@ -1,21 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  Button,
-  CALENDAR_SYSTEMS,
-  HEPHAESTUS_THEMES,
-  Input,
-  LanguageSelector,
-  NUMBERING_SYSTEMS,
-  NUMBER_FORMAT_STYLES,
-  NativeSelect,
-  NativeSelectOptGroup,
-  NativeSelectOption,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-} from "@NamelessLiberty/hephaestus"
+import { Button, CALENDAR_SYSTEMS, HEPHAESTUS_THEMES, Input, LanguageSelector, NUMBERING_SYSTEMS, NUMBER_FORMAT_STYLES, NativeSelect, NativeSelectOptGroup, NativeSelectOption, Tabs, TabsList, TabsTrigger } from "@NamelessLiberty/hephaestus"
 import type { CalendarSystemId, NumberFormatStyle, NumberingSystemId } from "@NamelessLiberty/hephaestus"
 import { IconSearch } from "@NamelessLiberty/hephaestus/icons"
 
@@ -77,15 +63,11 @@ export function PlaygroundToolbar({
   onReset,
 }: PlaygroundToolbarProps) {
   return (
-    <header className="frost sticky top-3 z-40 mx-auto mb-6 flex w-full flex-wrap items-center justify-between gap-3 rounded-(--radius-md) px-4 py-3">
-      <div className="flex flex-wrap items-center gap-3">
+    <header className="frost top-3 mb-6 gap-3 px-4 py-3 sticky z-40 mx-auto flex w-full flex-wrap items-center justify-between rounded-(--radius-md)">
+      <div className="gap-3 flex flex-wrap items-center">
         <div className="flex flex-col">
-          <h1 className="font-heading text-base font-semibold tracking-[-0.015em] text-foreground">
-            Hephaestus
-          </h1>
-          <span className="text-vibrant-muted text-xs">
-            Component Playground · 10 Themes · 52 Locales · 13 Calendars
-          </span>
+          <h1 className="text-base font-semibold font-heading tracking-[-0.015em] text-foreground">Hephaestus</h1>
+          <span className="text-vibrant-muted text-xs">Component Playground · 10 Themes · 52 Locales · 13 Calendars</span>
         </div>
 
         <Tabs value={view} onValueChange={(v) => onViewChange(v as PlaygroundView)}>
@@ -96,30 +78,13 @@ export function PlaygroundToolbar({
         </Tabs>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="gap-2 flex flex-wrap items-center">
         <div className="relative flex items-center">
-          <IconSearch
-            aria-hidden="true"
-            className="pointer-events-none absolute start-2.5 size-3.5 text-muted-foreground"
-          />
-          <Input
-            type="search"
-            size="s"
-            aria-label="Filter components"
-            placeholder="Filter components..."
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-            className="w-40 ps-8 sm:w-48"
-          />
+          <IconSearch aria-hidden="true" className="start-2.5 size-3.5 pointer-events-none absolute text-muted-foreground" />
+          <Input type="search" size="s" aria-label="Filter components" placeholder="Filter components..." value={query} onChange={(e) => onQueryChange(e.target.value)} className="w-40 ps-8 sm:w-48" />
         </div>
 
-        <NativeSelect
-          aria-label="Theme"
-          size="sm"
-          value={theme}
-          onChange={(e) => onThemeChange(e.target.value)}
-          className="w-36"
-        >
+        <NativeSelect aria-label="Theme" size="sm" value={theme} onChange={(e) => onThemeChange(e.target.value)} className="w-36">
           {HEPHAESTUS_THEMES.map((t) => (
             <NativeSelectOption key={t} value={t}>
               {t}
@@ -127,13 +92,7 @@ export function PlaygroundToolbar({
           ))}
         </NativeSelect>
 
-        <NativeSelect
-          aria-label="Border radius"
-          size="sm"
-          value={radius}
-          onChange={(e) => onRadiusChange(e.target.value)}
-          className="w-28"
-        >
+        <NativeSelect aria-label="Border radius" size="sm" value={radius} onChange={(e) => onRadiusChange(e.target.value)} className="w-28">
           {RADIUS_PRESETS.map((r) => (
             <NativeSelectOption key={r.value} value={r.value}>
               {r.label}
@@ -141,13 +100,7 @@ export function PlaygroundToolbar({
           ))}
         </NativeSelect>
 
-        <NativeSelect
-          aria-label="Number format"
-          size="sm"
-          value={numberFormat}
-          onChange={(e) => onNumberFormatChange(e.target.value as NumberFormatStyle)}
-          className="w-28"
-        >
+        <NativeSelect aria-label="Number format" size="sm" value={numberFormat} onChange={(e) => onNumberFormatChange(e.target.value as NumberFormatStyle)} className="w-28">
           {NUMBER_FORMAT_STYLES.map((style) => (
             <NativeSelectOption key={style} value={style}>
               {style.charAt(0).toUpperCase() + style.slice(1)}
@@ -155,13 +108,7 @@ export function PlaygroundToolbar({
           ))}
         </NativeSelect>
 
-        <NativeSelect
-          aria-label="Numbering system"
-          size="sm"
-          value={numberingSystem}
-          onChange={(e) => onNumberingSystemChange(e.target.value as NumberingSystemId)}
-          className="w-36"
-        >
+        <NativeSelect aria-label="Numbering system" size="sm" value={numberingSystem} onChange={(e) => onNumberingSystemChange(e.target.value as NumberingSystemId)} className="w-36">
           {NUMBERING_SYSTEMS.map((ns) => (
             <NativeSelectOption key={ns.id} value={ns.id}>
               {ns.label}
@@ -169,13 +116,7 @@ export function PlaygroundToolbar({
           ))}
         </NativeSelect>
 
-        <NativeSelect
-          aria-label="Calendar system"
-          size="sm"
-          value={calendarSystem}
-          onChange={(e) => onCalendarSystemChange(e.target.value as CalendarSystemId)}
-          className="w-40"
-        >
+        <NativeSelect aria-label="Calendar system" size="sm" value={calendarSystem} onChange={(e) => onCalendarSystemChange(e.target.value as CalendarSystemId)} className="w-40">
           <NativeSelectOptGroup label="Preferred">
             {PREFERRED_CALENDARS.map((cal) => (
               <NativeSelectOption key={cal.id} value={cal.id}>
@@ -192,11 +133,7 @@ export function PlaygroundToolbar({
           </NativeSelectOptGroup>
         </NativeSelect>
 
-        <LanguageSelector
-          value={locale}
-          onValueChange={onLocaleChange}
-          size="sm"
-        />
+        <LanguageSelector value={locale} onValueChange={onLocaleChange} size="sm" />
 
         <Button size="s" variant="outline" onClick={onReset}>
           Reset

@@ -26,13 +26,13 @@ export function NotificationBlocksRenderer({ blocks, actionState, onAction }: No
   const submittedActionId = typeof actionState?.actionId === "string" ? actionState.actionId : null
 
   return (
-    <div className="mt-2 flex flex-col gap-2">
+    <div className="mt-2 gap-2 flex flex-col">
       {blocks.map((block) => {
         if (block.type === "progress") {
           const max = block.max && block.max > 0 ? block.max : 100
           const pct = Math.max(0, Math.min(100, Math.round((block.value / max) * 100)))
           return (
-            <div key={block.id} className="flex flex-col gap-1">
+            <div key={block.id} className="gap-1 flex flex-col">
               <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                 <span>{block.label ?? "Progress"}</span>
                 <span>{pct}%</span>
@@ -46,23 +46,12 @@ export function NotificationBlocksRenderer({ blocks, actionState, onAction }: No
 
         if (block.type === "actionConfirm") {
           return (
-            <div key={block.id} className="flex flex-wrap items-center gap-1.5">
-              <Button
-                type="button"
-                size="xs"
-                disabled={busyAction !== null}
-                onClick={() => void submitAction(block.confirmActionId, { confirmed: true })}
-              >
+            <div key={block.id} className="gap-1.5 flex flex-wrap items-center">
+              <Button type="button" size="xs" disabled={busyAction !== null} onClick={() => void submitAction(block.confirmActionId, { confirmed: true })}>
                 {block.confirmLabel ?? "Confirm"}
               </Button>
               {block.denyActionId ? (
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="outline"
-                  disabled={busyAction !== null}
-                  onClick={() => void submitAction(block.denyActionId!, { confirmed: false })}
-                >
+                <Button type="button" size="xs" variant="outline" disabled={busyAction !== null} onClick={() => void submitAction(block.denyActionId!, { confirmed: false })}>
                   {block.denyLabel ?? "Deny"}
                 </Button>
               ) : null}
@@ -72,14 +61,8 @@ export function NotificationBlocksRenderer({ blocks, actionState, onAction }: No
 
         if (block.type === "actionButton") {
           return (
-            <div key={block.id} className="flex items-center gap-1.5">
-              <Button
-                type="button"
-                size="xs"
-                variant={block.variant === "destructive" ? "destructive" : block.variant === "outline" ? "outline" : "default"}
-                disabled={busyAction !== null}
-                onClick={() => void submitAction(block.actionId)}
-              >
+            <div key={block.id} className="gap-1.5 flex items-center">
+              <Button type="button" size="xs" variant={block.variant === "destructive" ? "destructive" : block.variant === "outline" ? "outline" : "primary"} disabled={busyAction !== null} onClick={() => void submitAction(block.actionId)}>
                 {block.label}
               </Button>
             </div>
@@ -88,17 +71,10 @@ export function NotificationBlocksRenderer({ blocks, actionState, onAction }: No
 
         if (block.type === "actionSelect") {
           return (
-            <div key={block.id} className="flex flex-wrap items-center gap-1.5">
+            <div key={block.id} className="gap-1.5 flex flex-wrap items-center">
               {block.label ? <span className="text-[11px] text-muted-foreground">{block.label}:</span> : null}
               {block.options.map((opt) => (
-                <Button
-                  key={opt.value}
-                  type="button"
-                  size="xs"
-                  variant={submittedActionId === block.actionId ? "default" : "outline"}
-                  disabled={busyAction !== null}
-                  onClick={() => void submitAction(block.actionId, { value: opt.value })}
-                >
+                <Button key={opt.value} type="button" size="xs" variant={submittedActionId === block.actionId ? "primary" : "outline"} disabled={busyAction !== null} onClick={() => void submitAction(block.actionId, { value: opt.value })}>
                   {opt.label}
                 </Button>
               ))}
@@ -110,7 +86,7 @@ export function NotificationBlocksRenderer({ blocks, actionState, onAction }: No
           return (
             <form
               key={block.id}
-              className="flex flex-col gap-1.5"
+              className="gap-1.5 flex flex-col"
               onSubmit={(e) => {
                 e.preventDefault()
                 const payload: Record<string, string> = {}
@@ -140,9 +116,7 @@ export function NotificationBlocksRenderer({ blocks, actionState, onAction }: No
 
         return null
       })}
-      {submittedActionId ? (
-        <span className="text-[10px] text-muted-foreground">Action "{submittedActionId}" submitted</span>
-      ) : null}
+      {submittedActionId ? <span className="text-[10px] text-muted-foreground">Action "{submittedActionId}" submitted</span> : null}
     </div>
   )
 }

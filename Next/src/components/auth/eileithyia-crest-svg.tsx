@@ -31,8 +31,7 @@ export interface EileithyiaCrestSvgProps {
 }
 
 const EASE_STYLE: React.CSSProperties = {
-  transition:
-    "transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease, stroke-dashoffset 360ms cubic-bezier(0.22, 1, 0.36, 1), stroke 260ms ease, fill 260ms ease",
+  transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease, stroke-dashoffset 360ms cubic-bezier(0.22, 1, 0.36, 1), stroke 260ms ease, fill 260ms ease",
 }
 
 const STRENGTH_RING_RADIUS = 138
@@ -87,17 +86,7 @@ export function EileithyiaCrestSvg({
   const strengthRatio = passwordMaxScore > 0 ? Math.max(0, Math.min(1, passwordScore / passwordMaxScore)) : 0
 
   // Ear choreography (origin at ear base inside crest coords)
-  const leftEarRotate = hasError
-    ? -20
-    : isRegisterAccount
-      ? -6
-      : isLoginPassword && !passwordRevealed
-        ? -10
-        : isLoginMfa
-          ? -3
-          : isQuickConnect
-            ? -8
-            : 0
+  const leftEarRotate = hasError ? -20 : isRegisterAccount ? -6 : isLoginPassword && !passwordRevealed ? -10 : isLoginMfa ? -3 : isQuickConnect ? -8 : 0
   const rightEarRotate = -leftEarRotate
   const earLiftY = hasError ? 6 : isRegisterAccount || isPasskeyActive ? -5 : isLoginMfa ? -2 : 0
 
@@ -112,21 +101,7 @@ export function EileithyiaCrestSvg({
   const horizonOpacity = isRegister ? 0.65 : isLoginMfa ? 0.45 : isQuickConnect ? 0.2 : 0.3
 
   // Outer rotating framing arc angle
-  const outerRingRotate = hasError
-    ? -15
-    : isRegisterAccount
-      ? 35
-      : isRegisterSecurity
-        ? 90
-        : isLoginPassword
-          ? -90
-          : isLoginMfa
-            ? mfaMethod
-              ? 180
-              : 135
-            : isQuickConnect
-              ? 0
-              : 0
+  const outerRingRotate = hasError ? -15 : isRegisterAccount ? 35 : isRegisterSecurity ? 90 : isLoginPassword ? -90 : isLoginMfa ? (mfaMethod ? 180 : 135) : isQuickConnect ? 0 : 0
 
   // Primary ring accent stroke
   const rimStroke = hasError ? "var(--negative)" : isLoginMfa || isPasskeyActive ? `url(#${gradId}-gold)` : "var(--border-strong)"
@@ -135,14 +110,7 @@ export function EileithyiaCrestSvg({
 
   return (
     <div key={hasError ? `crest-err-${errorNonce}` : "crest-ok"} className={cn("eileithyia-crest relative flex h-full w-full items-center justify-center overflow-hidden select-none", hasError && "auth-shake", className)}>
-      <svg
-        viewBox="0 0 400 400"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        role="img"
-        aria-label="Eleuthia geometric crest"
-        className="h-full max-h-[380px] w-full max-w-[380px]"
-      >
+      <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eleuthia geometric crest" className="h-full max-h-[380px] w-full max-w-[380px]">
         <defs>
           {/* Eleuthia signature gold gradient (flat, zero bloom filters) */}
           <linearGradient id={`${gradId}-gold`} x1="120" y1="70" x2="280" y2="330" gradientUnits="userSpaceOnUse">
@@ -208,14 +176,7 @@ export function EileithyiaCrestSvg({
             transform: `scale(${archScaleX}, ${archScaleY})`,
           }}
         >
-          <path
-            d="M112 292 V186 A88 88 0 0 1 288 186 V292"
-            stroke={rimStroke}
-            strokeWidth={hasError ? 1.75 : 1.25}
-            strokeLinecap="round"
-            opacity={isQuickConnect ? 0.25 : 0.8}
-            style={EASE_STYLE}
-          />
+          <path d="M112 292 V186 A88 88 0 0 1 288 186 V292" stroke={rimStroke} strokeWidth={hasError ? 1.75 : 1.25} strokeLinecap="round" opacity={isQuickConnect ? 0.25 : 0.8} style={EASE_STYLE} />
           <path
             d="M124 292 V190 A76 76 0 0 1 276 190 V292"
             stroke={`url(#${gradId}-gold)`}
@@ -251,27 +212,8 @@ export function EileithyiaCrestSvg({
             opacity: isRegisterSecurity || (isLoginMfa && mfaMethod && mfaMethod !== "passkey") ? 0.25 : 0.9,
           }}
         >
-          <circle
-            cx="200"
-            cy="200"
-            r="152"
-            stroke={hasError ? "var(--negative)" : `url(#${gradId}-gold)`}
-            strokeWidth="1.5"
-            strokeDasharray="110 368"
-            strokeLinecap="round"
-            style={EASE_STYLE}
-          />
-          <circle
-            cx="200"
-            cy="200"
-            r="152"
-            stroke={hasError ? "var(--negative)" : "var(--border-strong)"}
-            strokeWidth="1.2"
-            strokeDasharray="60 418"
-            strokeDashoffset="-240"
-            strokeLinecap="round"
-            style={EASE_STYLE}
-          />
+          <circle cx="200" cy="200" r="152" stroke={hasError ? "var(--negative)" : `url(#${gradId}-gold)`} strokeWidth="1.5" strokeDasharray="110 368" strokeLinecap="round" style={EASE_STYLE} />
+          <circle cx="200" cy="200" r="152" stroke={hasError ? "var(--negative)" : "var(--border-strong)"} strokeWidth="1.2" strokeDasharray="60 418" strokeDashoffset="-240" strokeLinecap="round" style={EASE_STYLE} />
         </g>
 
         {/* Twin Horizontal 2FA Seal Arcs */}
@@ -409,13 +351,7 @@ export function EileithyiaCrestSvg({
               opacity: gemOpacity,
             }}
           >
-            <polygon
-              points="200,118 210,134 200,150 190,134"
-              fill={hasError ? "var(--negative)" : `url(#${gradId}-gold)`}
-              stroke="var(--background)"
-              strokeWidth="1.2"
-              strokeLinejoin="round"
-            />
+            <polygon points="200,118 210,134 200,150 190,134" fill={hasError ? "var(--negative)" : `url(#${gradId}-gold)`} stroke="var(--background)" strokeWidth="1.2" strokeLinejoin="round" />
           </g>
 
           {/* Outer Head / Cheek Mane Silhouette */}
@@ -451,17 +387,9 @@ export function EileithyiaCrestSvg({
               }}
             >
               {/* Left Eye */}
-              <polygon
-                points="160,196 186,204 174,212 158,205"
-                fill={hasError ? "var(--negative)" : `url(#${gradId}-gold)`}
-                style={EASE_STYLE}
-              />
+              <polygon points="160,196 186,204 174,212 158,205" fill={hasError ? "var(--negative)" : `url(#${gradId}-gold)`} style={EASE_STYLE} />
               {/* Right Eye */}
-              <polygon
-                points="240,196 214,204 226,212 242,205"
-                fill={hasError ? "var(--negative)" : `url(#${gradId}-gold)`}
-                style={EASE_STYLE}
-              />
+              <polygon points="240,196 214,204 226,212 242,205" fill={hasError ? "var(--negative)" : `url(#${gradId}-gold)`} style={EASE_STYLE} />
               {/* Crisp focus glint when peeking */}
               <circle cx="174" cy="204" r="1.8" fill="#FFFBE0" opacity={eyesPeeking ? 1 : 0} style={EASE_STYLE} />
               <circle cx="226" cy="204" r="1.8" fill="#FFFBE0" opacity={eyesPeeking ? 1 : 0} style={EASE_STYLE} />
@@ -485,11 +413,7 @@ export function EileithyiaCrestSvg({
           <line x1="200" y1="210" x2="200" y2="256" stroke="var(--background)" strokeWidth="1" opacity="0.22" />
 
           {/* Minimal Nose Diamond */}
-          <polygon
-            points="200,256 209,264 200,274 191,264"
-            fill={hasError ? "var(--negative)" : `url(#${gradId}-gold)`}
-            style={EASE_STYLE}
-          />
+          <polygon points="200,256 209,264 200,274 191,264" fill={hasError ? "var(--negative)" : `url(#${gradId}-gold)`} style={EASE_STYLE} />
         </g>
       </svg>
     </div>

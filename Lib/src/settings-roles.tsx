@@ -26,6 +26,7 @@ import {
 } from "@NamelessLiberty/hephaestus"
 import type { RoleInfo } from "./permissions"
 import { useApps } from "./react"
+import { createEleuthiaTreaty, extractTreatyErrorMessage } from "./treaty"
 
 interface MemberWithRoles {
   id: string
@@ -36,7 +37,6 @@ interface MemberWithRoles {
   roles: RoleInfo[]
 }
 
-const API_BASE = "/elysia/eleuthia/roles"
 const SCOPE_GLOBAL = "__global__"
 
 function parsePermissionList(raw: string): string[] {
@@ -47,6 +47,7 @@ function parsePermissionList(raw: string): string[] {
 }
 
 export function EleuthiaAdminRolesSettings() {
+  const api = React.useMemo(() => createEleuthiaTreaty("/elysia"), [])
   const { apps } = useApps()
   const [selectedScope, setSelectedScope] = React.useState<string>(SCOPE_GLOBAL)
   const [roles, setRoles] = React.useState<RoleInfo[]>([])
@@ -67,34 +68,44 @@ export function EleuthiaAdminRolesSettings() {
     setLoading(true)
     setForbidden(false)
     try {
-      const rolesQuery = scopeAppId ? `?appId=${encodeURIComponent(scopeAppId)}&includeGlobal=true` : "?appId=global"
-      const membersQuery = scopeAppId ? `?appId=${encodeURIComponent(scopeAppId)}` : ""
-      const [rolesRes, membersRes] = await Promise.all([
-        fetch(`${API_BASE}${rolesQuery}`, { credentials: "include" }),
-        fetch(`${API_BASE}/members${membersQuery}`, { credentials: "include" }),
+      const [rolesRes, usersRes] = await Promise.all([
+        api.roles.get({
+          query: scopeAppId
+            ? { appId: scopeAppId, includeGlobal: "true" }
+            : { appId: "global" },
+        }),
+        api.admin.users.get({ query: { limit: 200 } }),
       ])
 
-      if (rolesRes.status === 403 || membersRes.status === 403) {
+      if (rolesRes.error?.status === 403 || usersRes.error?.status === 403) {
         setForbidden(true)
         setRoles([])
         setMembers([])
         return
       }
 
-      if (rolesRes.ok) {
-        const data = (await rolesRes.json()) as { roles?: RoleInfo[] }
-        setRoles(data.roles ?? [])
+      if (!rolesRes.error && rolesRes.data?.roles) {
+        setRoles(rolesRes.data.roles)
       }
-      if (membersRes.ok) {
-        const data = (await membersRes.json()) as { members?: MemberWithRoles[] }
-        setMembers(data.members ?? [])
+      if (!usersRes.error && usersRes.data?.users) {
+        const mapped: MemberWithRoles[] = usersRes.data.users.map((u) => ({
+          id: u.id,
+          username: u.username,
+          email: u.email,
+          displayName: u.displayName,
+          avatarUrl: u.avatarUrl,
+          roles: scopeAppId
+            ? u.roles.filter((r) => r.appId === null || r.appId === scopeAppId)
+            : u.roles,
+        }))
+        setMembers(mapped)
       }
     } catch {
       toast.error("Failed to load roles and permissions")
     } finally {
       setLoading(false)
     }
-  }, [scopeAppId])
+  }, [api, scopeAppId])
 
   React.useEffect(() => {
     void loadData()
@@ -114,32 +125,21 @@ export function EleuthiaAdminRolesSettings() {
     const permissions = parsePermissionList(rolePerms)
     setBusy(true)
     try {
-      const res = editingRole
-        ? await fetch(`${API_BASE}/${encodeURIComponent(editingRole.id)}`, {
-            method: "PATCH",
-            credentials: "include",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({
-              name,
-              description: roleDesc.trim() || null,
-              permissions,
-            }),
+      const { error } = editingRole
+        ? await api.roles({ id: editingRole.id }).patch({
+            name,
+            description: roleDesc.trim() || null,
+            permissions,
           })
-        : await fetch(API_BASE, {
-            method: "POST",
-            credentials: "include",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({
-              appId: scopeAppId,
-              name,
-              description: roleDesc.trim() || null,
-              permissions,
-            }),
+        : await api.roles.post({
+            appId: scopeAppId,
+            name,
+            description: roleDesc.trim() || null,
+            permissions,
           })
 
-      if (!res.ok) {
-        const err = (await res.json().catch(() => ({}))) as { error?: string }
-        throw new Error(err.error ?? `HTTP ${res.status}`)
+      if (error) {
+        throw new Error(extractTreatyErrorMessage(error, `HTTP ${String(error.status)}`))
       }
       toast.success(editingRole ? `Updated role "${name}"` : `Created role "${name}"`)
       resetForm()
@@ -154,11 +154,8 @@ export function EleuthiaAdminRolesSettings() {
   const handleDeleteRole = async (role: RoleInfo) => {
     setBusy(true)
     try {
-      const res = await fetch(`${API_BASE}/${encodeURIComponent(role.id)}`, {
-        method: "DELETE",
-        credentials: "include",
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const { error } = await api.roles({ id: role.id }).delete()
+      if (error) throw new Error(extractTreatyErrorMessage(error, `HTTP ${String(error.status)}`))
       toast.success(`Deleted role "${role.name}"`)
       if (editingRole?.id === role.id) resetForm()
       await loadData()
@@ -174,13 +171,8 @@ export function EleuthiaAdminRolesSettings() {
     if (!roleId) return
     setBusy(true)
     try {
-      const res = await fetch(`${API_BASE}/users/${encodeURIComponent(userId)}`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ roleId }),
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const { error } = await api.roles.users({ userId }).post({ roleId })
+      if (error) throw new Error(extractTreatyErrorMessage(error, `HTTP ${String(error.status)}`))
       toast.success("Role assigned")
       setAssignRoleByUser((prev) => ({ ...prev, [userId]: "" }))
       await loadData()
@@ -194,11 +186,8 @@ export function EleuthiaAdminRolesSettings() {
   const handleRemoveRole = async (userId: string, roleId: string) => {
     setBusy(true)
     try {
-      const res = await fetch(`${API_BASE}/users/${encodeURIComponent(userId)}/${encodeURIComponent(roleId)}`, {
-        method: "DELETE",
-        credentials: "include",
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const { error } = await api.roles.users({ userId })({ roleId }).delete()
+      if (error) throw new Error(extractTreatyErrorMessage(error, `HTTP ${String(error.status)}`))
       toast.success("Role removed")
       await loadData()
     } catch {
@@ -209,18 +198,16 @@ export function EleuthiaAdminRolesSettings() {
   }
 
   return (
-    <div id="roles-permissions" data-settings-section="roles-permissions" className="flex flex-col gap-4 pb-8">
+    <div id="roles-permissions" data-settings-section="roles-permissions" className="gap-4 pb-8 flex flex-col">
       <Card effect="frost">
         <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="gap-3 flex flex-wrap items-center justify-between">
             <div>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="gap-2 flex items-center">
                 <IconShield className="size-4" />
                 <span>Roles & Permissions</span>
               </CardTitle>
-              <CardDescription>
-                Manage shared global roles across all apps and app-specific roles for individual services.
-              </CardDescription>
+              <CardDescription>Manage shared global roles across all apps and app-specific roles for individual services.</CardDescription>
             </div>
             <div className="w-48">
               <Select value={selectedScope} onValueChange={setSelectedScope}>
@@ -239,60 +226,39 @@ export function EleuthiaAdminRolesSettings() {
             </div>
           </div>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+        <CardContent className="gap-4 flex flex-col">
           {loading ? (
-            <div className="flex h-32 items-center justify-center">
+            <div className="h-32 flex items-center justify-center">
               <Spinner />
             </div>
           ) : forbidden ? (
             <p className="text-sm text-muted-foreground">
-              You need the <code className="rounded bg-surface px-1 py-0.5 text-xs">eleuthia.roles.manage</code>{" "}
-              permission to manage roles for this scope.
+              You need the <code className="rounded px-1 py-0.5 text-xs bg-surface">eleuthia.roles.manage</code> permission to manage roles for this scope.
             </p>
           ) : (
             <>
-              <form
-                onSubmit={(e) => void handleSaveRole(e)}
-                className="flex flex-col gap-3 rounded-xl border border-border bg-surface/50 p-3"
-              >
+              <form onSubmit={(e) => void handleSaveRole(e)} className="gap-3 rounded-xl p-3 flex flex-col border border-border bg-surface/50">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold">
-                    {editingRole
-                      ? `Edit "${editingRole.name}" (${editingRole.appId ?? "global"})`
-                      : `New ${scopeAppId ? `${scopeAppId} role` : "shared role"}`}
-                  </span>
+                  <span className="text-xs font-semibold">{editingRole ? `Edit "${editingRole.name}" (${editingRole.appId ?? "global"})` : `New ${scopeAppId ? `${scopeAppId} role` : "shared role"}`}</span>
                   {editingRole ? (
                     <Button type="button" size="xs" variant="ghost" onClick={resetForm}>
                       Cancel
                     </Button>
                   ) : null}
                 </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="gap-2 sm:grid-cols-2 grid grid-cols-1">
                   <div className="space-y-1">
                     <Label size="s">Role Name</Label>
-                    <Input
-                      value={roleName}
-                      onChange={(e) => setRoleName(e.target.value)}
-                      placeholder="admin, editor, viewer"
-                      required
-                    />
+                    <Input value={roleName} onChange={(e) => setRoleName(e.target.value)} placeholder="admin, editor, viewer" required />
                   </div>
                   <div className="space-y-1">
                     <Label size="s">Description</Label>
-                    <Input
-                      value={roleDesc}
-                      onChange={(e) => setRoleDesc(e.target.value)}
-                      placeholder="Optional description"
-                    />
+                    <Input value={roleDesc} onChange={(e) => setRoleDesc(e.target.value)} placeholder="Optional description" />
                   </div>
                 </div>
                 <div className="space-y-1">
                   <Label size="s">Permissions (comma-separated, supports * and namespace.*)</Label>
-                  <Input
-                    value={rolePerms}
-                    onChange={(e) => setRolePerms(e.target.value)}
-                    placeholder="posts.read, posts.write, media.*"
-                  />
+                  <Input value={rolePerms} onChange={(e) => setRolePerms(e.target.value)} placeholder="posts.read, posts.write, media.*" />
                 </div>
                 <Button type="submit" size="s" disabled={busy || !roleName.trim()} className="self-start">
                   <IconCheck className="size-3.5" />
@@ -300,17 +266,14 @@ export function EleuthiaAdminRolesSettings() {
                 </Button>
               </form>
 
-              <div className="flex flex-col gap-2">
+              <div className="gap-2 flex flex-col">
                 {roles.length === 0 ? (
                   <p className="text-xs text-muted-foreground">No roles defined for this scope yet.</p>
                 ) : (
                   roles.map((role) => (
-                    <div
-                      key={role.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface/40 p-2.5"
-                    >
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                    <div key={role.id} className="gap-2 rounded-xl p-2.5 flex flex-wrap items-center justify-between border border-border bg-surface/40">
+                      <div className="min-w-0 space-y-1 flex-1">
+                        <div className="gap-1.5 flex flex-wrap items-center">
                           <span className="text-xs font-semibold">{role.name}</span>
                           <Badge variant={role.appId ? "outline" : undefined} size="xs">
                             {role.appId ?? "global"}
@@ -321,11 +284,9 @@ export function EleuthiaAdminRolesSettings() {
                             </Badge>
                           ))}
                         </div>
-                        {role.description ? (
-                          <p className="text-[11px] text-muted-foreground">{role.description}</p>
-                        ) : null}
+                        {role.description ? <p className="text-[11px] text-muted-foreground">{role.description}</p> : null}
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="gap-1 flex items-center">
                         <Button
                           type="button"
                           size="xs"
@@ -340,13 +301,7 @@ export function EleuthiaAdminRolesSettings() {
                         >
                           <IconEdit className="size-3.5" />
                         </Button>
-                        <Button
-                          type="button"
-                          size="xs"
-                          variant="ghost"
-                          disabled={busy}
-                          onClick={() => void handleDeleteRole(role)}
-                        >
+                        <Button type="button" size="xs" variant="ghost" disabled={busy} onClick={() => void handleDeleteRole(role)}>
                           <IconTrash className="size-3.5" />
                         </Button>
                       </div>
@@ -355,7 +310,7 @@ export function EleuthiaAdminRolesSettings() {
                 )}
               </div>
 
-              <div className="space-y-2 border-t border-border pt-3">
+              <div className="space-y-2 pt-3 border-t border-border">
                 <div className="text-xs font-semibold">User Role Assignments</div>
                 {members.length === 0 ? (
                   <p className="text-xs text-muted-foreground">No users found.</p>
@@ -364,29 +319,19 @@ export function EleuthiaAdminRolesSettings() {
                     const assignedIds = new Set(member.roles.map((r) => r.id))
                     const availableRoles = roles.filter((r) => !assignedIds.has(r.id))
                     return (
-                      <div
-                        key={member.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface/40 p-2.5"
-                      >
-                        <div className="min-w-0 flex-1 space-y-1">
+                      <div key={member.id} className="gap-2 rounded-xl p-2.5 flex flex-wrap items-center justify-between border border-border bg-surface/40">
+                        <div className="min-w-0 space-y-1 flex-1">
                           <div className="text-xs font-semibold">
-                            {member.displayName ?? member.username}{" "}
-                            <span className="font-normal text-muted-foreground">@{member.username}</span>
+                            {member.displayName ?? member.username} <span className="font-normal text-muted-foreground">@{member.username}</span>
                           </div>
-                          <div className="flex flex-wrap gap-1">
+                          <div className="gap-1 flex flex-wrap">
                             {member.roles.length === 0 ? (
                               <span className="text-[11px] text-muted-foreground">No roles assigned</span>
                             ) : (
                               member.roles.map((role) => (
                                 <Badge key={role.id} variant={role.appId ? "outline" : undefined} size="xs">
                                   <span>{role.appId ? `${role.appId}:${role.name}` : role.name}</span>
-                                  <button
-                                    type="button"
-                                    aria-label={`Remove ${role.name}`}
-                                    disabled={busy}
-                                    onClick={() => void handleRemoveRole(member.id, role.id)}
-                                    className="opacity-70 hover:opacity-100"
-                                  >
+                                  <button type="button" aria-label={`Remove ${role.name}`} disabled={busy} onClick={() => void handleRemoveRole(member.id, role.id)} className="opacity-70 hover:opacity-100">
                                     <IconX className="size-2.5" />
                                   </button>
                                 </Badge>
@@ -395,14 +340,9 @@ export function EleuthiaAdminRolesSettings() {
                           </div>
                         </div>
                         {availableRoles.length > 0 ? (
-                          <div className="flex items-center gap-1.5">
+                          <div className="gap-1.5 flex items-center">
                             <div className="w-40">
-                              <Select
-                                value={assignRoleByUser[member.id] ?? ""}
-                                onValueChange={(val) =>
-                                  setAssignRoleByUser((prev) => ({ ...prev, [member.id]: val }))
-                                }
-                              >
+                              <Select value={assignRoleByUser[member.id] ?? ""} onValueChange={(val) => setAssignRoleByUser((prev) => ({ ...prev, [member.id]: val }))}>
                                 <SelectTrigger>
                                   <SelectValue placeholder="Add role..." />
                                 </SelectTrigger>
@@ -415,13 +355,7 @@ export function EleuthiaAdminRolesSettings() {
                                 </SelectContent>
                               </Select>
                             </div>
-                            <Button
-                              type="button"
-                              size="xs"
-                              variant="outline"
-                              disabled={busy || !assignRoleByUser[member.id]}
-                              onClick={() => void handleAssignRole(member.id)}
-                            >
+                            <Button type="button" size="xs" variant="outline" disabled={busy || !assignRoleByUser[member.id]} onClick={() => void handleAssignRole(member.id)}>
                               Assign
                             </Button>
                           </div>

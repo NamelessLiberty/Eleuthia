@@ -10,12 +10,7 @@ export interface AuthMediaPanelProps extends EileithyiaCharacterPanelProps {
 
 export function AuthMediaPanel({ panelClassName, ...panelProps }: AuthMediaPanelProps) {
   return (
-    <div
-      className={cn(
-        "relative hidden h-full w-full items-center justify-center overflow-hidden border-s border-border bg-surface-low p-0 md:flex",
-        panelClassName
-      )}
-    >
+    <div className={cn("p-0 md:flex relative hidden h-full w-full items-center justify-center overflow-hidden border-s border-border bg-surface-low", panelClassName)}>
       <EileithyiaCharacterPanel {...panelProps} />
     </div>
   )

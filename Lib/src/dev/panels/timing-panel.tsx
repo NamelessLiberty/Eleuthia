@@ -41,12 +41,7 @@ export function TimingPanel() {
         status: n.status,
         totalDurationMs: n.durationMs,
         timestamp: n.timestamp,
-        metrics:
-          n.serverTiming.length > 0
-            ? n.serverTiming
-            : n.durationMs !== null
-              ? [{ name: "total", durationMs: n.durationMs, description: "Client round-trip" }]
-              : [],
+        metrics: n.serverTiming.length > 0 ? n.serverTiming : n.durationMs !== null ? [{ name: "total", durationMs: n.durationMs, description: "Client round-trip" }] : [],
       }))
 
     const resItems: TimingItem[] = resourceTimings.map((r) => ({
@@ -58,9 +53,7 @@ export function TimingPanel() {
       metrics: r.serverTiming,
     }))
 
-    return [...fetchItems, ...resItems]
-      .filter((item) => sourceFilter === "all" || item.source === sourceFilter)
-      .sort((a, b) => b.timestamp - a.timestamp)
+    return [...fetchItems, ...resItems].filter((item) => sourceFilter === "all" || item.source === sourceFilter).sort((a, b) => b.timestamp - a.timestamp)
   }, [network, resourceTimings, sourceFilter])
 
   const handleClear = () => {

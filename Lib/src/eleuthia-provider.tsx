@@ -58,9 +58,26 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appI
   const [notifications, setNotifications] = React.useState<NotificationRecord[]>([])
   const [unreadCount, setUnreadCount] = React.useState<number>(0)
   const wsRef = React.useRef<WebSocket | null>(null)
+  const refreshInFlightRef = React.useRef<Promise<boolean> | null>(null)
   const addAlertRef = React.useRef(addAlert)
   const triggerActionRef = React.useRef<((id: string, actionId: string, payload?: Record<string, unknown>) => Promise<void>) | null>(null)
   addAlertRef.current = addAlert
+
+  const tryRefreshSession = React.useCallback(async (): Promise<boolean> => {
+    if (refreshInFlightRef.current) return refreshInFlightRef.current
+    const pending = (async () => {
+      try {
+        const { error } = await api.auth.refresh.post({})
+        return !error
+      } catch {
+        return false
+      } finally {
+        refreshInFlightRef.current = null
+      }
+    })()
+    refreshInFlightRef.current = pending
+    return pending
+  }, [api])
 
   const refresh = React.useCallback(async () => {
     if (parent) {
@@ -68,26 +85,34 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appI
       return
     }
     try {
-      const { data: sessionData } = await api.eleuthia.auth.session.get()
-      if (!sessionData?.authenticated || !sessionData.user) {
+      let { data: meData, error: meError } = await api.auth.me.get()
+      if (meError?.status === 401) {
+        const refreshed = await tryRefreshSession()
+        if (refreshed) {
+          const retry = await api.auth.me.get()
+          meData = retry.data
+          meError = retry.error
+        }
+      }
+      if (meError || !meData?.user) {
         setUser(null)
         setRoles([])
         setPermissions([])
         return
       }
-      const baseUser = sessionData.user as unknown as Record<string, unknown>
+      const baseUser = meData.user as unknown as Record<string, unknown>
       const [profileResult, accessResult] = await Promise.allSettled([
-        api.eleuthia.profile.get(),
-        api.eleuthia.roles.me.get({ query: appId ? { appId } : {} }),
+        api.profile.get(),
+        api.roles.me.get({ query: appId ? { appId } : {} }),
       ])
-      if (accessResult.status === "fulfilled" && accessResult.value.data) {
+      if (accessResult.status === "fulfilled" && !accessResult.value.error && accessResult.value.data) {
         setRoles(Array.isArray(accessResult.value.data.roles) ? accessResult.value.data.roles : [])
         setPermissions(Array.isArray(accessResult.value.data.permissions) ? accessResult.value.data.permissions : [])
       } else {
-        setRoles([])
-        setPermissions([])
+        setRoles(Array.isArray(meData.roles) ? meData.roles : [])
+        setPermissions(Array.isArray(meData.permissions) ? meData.permissions : [])
       }
-      if (profileResult.status === "fulfilled" && profileResult.value.data && "profile" in profileResult.value.data) {
+      if (profileResult.status === "fulfilled" && !profileResult.value.error && profileResult.value.data?.profile) {
         setUser(toSafeUser({ ...baseUser, ...(profileResult.value.data.profile as unknown as Record<string, unknown>) }))
         return
       }
@@ -99,7 +124,7 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appI
     } finally {
       setIsLoading(false)
     }
-  }, [api, appId, parent])
+  }, [api, appId, parent, tryRefreshSession])
 
   const sendWs = React.useCallback((payload: Record<string, unknown>): boolean => {
     const ws = wsRef.current
@@ -225,19 +250,18 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appI
     const resolveWsUrl = () => {
       const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:"
       if (window.location.protocol === "http:") {
-        return `${wsProtocol}//${window.location.hostname}:11005/eleuthia/notifications/ws`
+        return `${wsProtocol}//${window.location.hostname}:11000/notifications/ws`
       }
-      return `${wsProtocol}//${window.location.host}${base}/eleuthia/notifications/ws`
+      return `${wsProtocol}//${window.location.host}${base}/notifications/ws`
     }
 
     const connect = async () => {
       if (disposed) return
       let ticket: string | null = null
       try {
-        const res = await fetch(`${base}/eleuthia/notifications/ws-ticket`, { credentials: "include" })
-        if (res.ok) {
-          const data = (await res.json()) as { ticket?: string }
-          ticket = data.ticket ?? null
+        const { data, error } = await api.notifications["ws-ticket"].get()
+        if (!error && data?.ticket) {
+          ticket = data.ticket
         }
       } catch {
         // Retry below
@@ -269,9 +293,7 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appI
           const parsed = JSON.parse(String(event.data)) as NotificationStreamEvent
           if (parsed.type === "sync" && Array.isArray(parsed.notifications)) {
             setNotifications(parsed.notifications)
-            setUnreadCount(
-              typeof parsed.unreadCount === "number" ? parsed.unreadCount : parsed.notifications.filter((n) => !n.read).length
-            )
+            setUnreadCount(typeof parsed.unreadCount === "number" ? parsed.unreadCount : parsed.notifications.filter((n) => !n.read).length)
             return
           }
 
@@ -296,11 +318,7 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appI
                   <NotificationBlocksRenderer
                     blocks={resolved.blocks}
                     actionState={resolved.actionState}
-                    onAction={(actionId, payload) =>
-                      triggerActionRef.current
-                        ? triggerActionRef.current(resolved.id, actionId, payload)
-                        : Promise.resolve()
-                    }
+                    onAction={(actionId, payload) => (triggerActionRef.current ? triggerActionRef.current(resolved.id, actionId, payload) : Promise.resolve())}
                   />
                 ) : undefined,
             })
@@ -323,9 +341,7 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appI
               return next
             })
           } else if (parsed.type === "action_state" && parsed.notificationId && parsed.actionState) {
-            setNotifications((prev) =>
-              prev.map((n) => (n.id === parsed.notificationId ? { ...n, actionState: parsed.actionState ?? null, read: true } : n))
-            )
+            setNotifications((prev) => prev.map((n) => (n.id === parsed.notificationId ? { ...n, actionState: parsed.actionState ?? null, read: true } : n)))
           }
         } catch {
           // Ignore malformed WS payload
@@ -355,13 +371,10 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appI
       wsRef.current?.close()
       wsRef.current = null
     }
-  }, [base, parent, userId])
+  }, [api, base, parent, userId])
 
   const hasRole = React.useCallback((role: string) => checkHasRole(roles, role), [roles])
-  const hasPermission = React.useCallback(
-    (permission: string) => checkHasPermission(permissions, permission),
-    [permissions]
-  )
+  const hasPermission = React.useCallback((permission: string) => checkHasPermission(permissions, permission), [permissions])
 
   const value = React.useMemo<EleuthiaContextValue>(
     () => ({
@@ -382,22 +395,7 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appI
       deleteNotification,
       triggerNotificationAction,
     }),
-    [
-      user,
-      isLoading,
-      roles,
-      permissions,
-      hasRole,
-      hasPermission,
-      refresh,
-      notifications,
-      unreadCount,
-      refreshNotifications,
-      markNotificationRead,
-      markAllNotificationsRead,
-      deleteNotification,
-      triggerNotificationAction,
-    ]
+    [user, isLoading, roles, permissions, hasRole, hasPermission, refresh, notifications, unreadCount, refreshNotifications, markNotificationRead, markAllNotificationsRead, deleteNotification, triggerNotificationAction]
   )
 
   if (parent) {

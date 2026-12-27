@@ -6,6 +6,8 @@ export interface AdminUserRecord extends Record<string, unknown> {
   email: string | null
   displayName: string | null
   avatarUrl: string | null
+  disabled?: boolean
+  emailVerified?: boolean
   totpEnabled: boolean
   emailMfaEnabled: boolean
   sessionCount: number
@@ -34,9 +36,6 @@ export interface RoleMemberRecord {
   avatarUrl: string | null
   roles: RoleInfo[]
 }
-
-export const ADMIN_USERS_API = "/elysia/eleuthia/admin/users"
-export const ROLES_API = "/elysia/eleuthia/roles"
 
 export function groupRolesByScope(roles: readonly RoleInfo[]): Array<{ scope: string | null; label: string; roles: RoleInfo[] }> {
   const groups = new Map<string, { scope: string | null; label: string; roles: RoleInfo[] }>()

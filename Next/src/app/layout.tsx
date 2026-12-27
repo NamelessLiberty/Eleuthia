@@ -1,55 +1,55 @@
-import { readFileSync } from "node:fs"
 import { Suspense } from "react"
 import type { Metadata } from "next"
 import { AppMenu, AppProvider, UserMenu } from "@NamelessLiberty/eleuthia-lib/react"
 import { AppSidebar, LanguageProvider, SidebarInset, ThemeProvider } from "@NamelessLiberty/hephaestus"
 import { EleuthiaSidebarShell } from "../components/eleuthia-sidebar-shell"
+import { publicAppConfig } from "../config/app"
 import "./globals.css"
 
-const appConfig = JSON.parse(readFileSync("../eleuthia.json", "utf-8")) as {
-  next: { port: number }
-}
-
 export const metadata: Metadata = {
-  metadataBase: new URL("http://localhost:" + appConfig.next.port),
+  metadataBase: new URL(`http://localhost:${publicAppConfig.next.port}`),
   title: {
-    default: "Eleuthia",
-    template: "Eleuthia | %s",
+    default: publicAppConfig.name,
+    template: `${publicAppConfig.name} | %s`,
   },
-  description: "Self hosted user management",
-  applicationName: "Eleuthia",
-  manifest: "/site.webmanifest",
+  description: publicAppConfig.description,
+  applicationName: publicAppConfig.name,
   icons: {
     icon: "/favicon.ico",
     apple: "/apple-icon.png",
   },
   openGraph: {
-    title: "Eleuthia",
-    description: "Self hosted user management",
+    title: publicAppConfig.name,
+    description: publicAppConfig.description,
     type: "website",
-    images: [{ url: "/logo.png", width: 512, height: 512, alt: "Eleuthia" }],
+    images: [{ url: "/logo.png", width: 512, height: 512, alt: publicAppConfig.name }],
   },
   twitter: {
     card: "summary",
-    title: "Eleuthia",
-    description: "Self hosted user management",
+    title: publicAppConfig.name,
+    description: publicAppConfig.description,
     images: ["/logo.png"],
   },
 }
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="amoled" suppressHydrationWarning className="h-full font-sans antialiased">
+    <html
+      lang={publicAppConfig.ui.defaultLocale}
+      data-theme={publicAppConfig.ui.defaultTheme}
+      suppressHydrationWarning
+      className="h-full font-sans antialiased"
+    >
       <body className="flex min-h-full flex-col">
-        <ThemeProvider>
-          <LanguageProvider>
+        <ThemeProvider defaultTheme={publicAppConfig.ui.defaultTheme}>
+          <LanguageProvider defaultLocale={publicAppConfig.ui.defaultLocale}>
             <AppProvider isDev={Bun.env.BUN_ENV === "development"}>
               <EleuthiaSidebarShell>
                 <Suspense>
                   <AppSidebar
-                    header={<AppMenu currentAppId="eleuthia" />}
+                    header={<AppMenu currentAppId={publicAppConfig.id} />}
                     footer={<UserMenu />}
-                    hiddenRoutes={["/login", "/register", "/oauth"]}
+                    hiddenRoutes={publicAppConfig.ui.hiddenSidebarRoutes}
                   />
                 </Suspense>
                 <SidebarInset>{children}</SidebarInset>

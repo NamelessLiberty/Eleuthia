@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from "react"
 import type { PageMetadataInfo, RawMetaTag, DiagnosticItem } from "./types"
 
 export function usePageMetadata() {
-
   const [metadata, setMetadata] = useState<PageMetadataInfo>({
     url: "",
     pathname: "",

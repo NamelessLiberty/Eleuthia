@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useApps, useEleuthia } from "@NamelessLiberty/eleuthia-lib/react"
+import { createEleuthiaTreaty, extractTreatyErrorMessage, useApps, useEleuthia } from "@NamelessLiberty/eleuthia-lib/react"
 import type { RoleInfo } from "@NamelessLiberty/eleuthia-lib/react"
 import {
   Badge,
@@ -35,13 +35,13 @@ import type { DataTableColumn } from "@NamelessLiberty/hephaestus"
 import { AdminPageHeader } from "./admin-page-header"
 import { RoleFormDialog } from "./role-form-dialog"
 import { RoleMembersDialog } from "./role-members-dialog"
-import { ROLES_API } from "./types"
 import type { AdminRoleRecord, RoleMemberRecord } from "./types"
 
 const SCOPE_ALL = "all"
 const SCOPE_GLOBAL = "__global__"
 
 export function RolesManager() {
+  const api = React.useMemo(() => createEleuthiaTreaty("/elysia"), [])
   const { apps } = useApps()
   const { refresh: refreshSession } = useEleuthia()
   const [roles, setRoles] = React.useState<RoleInfo[]>([])
@@ -61,29 +61,35 @@ export function RolesManager() {
     setIsLoading(true)
     setError(null)
     try {
-      const [rolesRes, membersRes] = await Promise.all([
-        fetch(ROLES_API, { credentials: "include" }),
-        fetch(`${ROLES_API}/members`, { credentials: "include" }),
+      const [rolesRes, usersRes] = await Promise.all([
+        api.roles.get({ query: {} }),
+        api.admin.users.get({ query: { limit: 200 } }),
       ])
 
-      if (!rolesRes.ok) {
-        const body = (await rolesRes.json().catch(() => ({}))) as { error?: string }
-        throw new Error(body.error ?? `Failed to load roles (${rolesRes.status})`)
+      if (rolesRes.error) {
+        throw new Error(extractTreatyErrorMessage(rolesRes.error, `Failed to load roles (${String(rolesRes.error.status)})`))
       }
 
-      const rolesData = (await rolesRes.json()) as { roles?: RoleInfo[] }
-      setRoles(rolesData.roles ?? [])
+      setRoles(rolesRes.data?.roles ?? [])
 
-      if (membersRes.ok) {
-        const membersData = (await membersRes.json()) as { members?: RoleMemberRecord[] }
-        setMembers(membersData.members ?? [])
+      if (!usersRes.error && usersRes.data?.users) {
+        setMembers(
+          usersRes.data.users.map((u) => ({
+            id: u.id,
+            username: u.username,
+            email: u.email,
+            displayName: u.displayName,
+            avatarUrl: u.avatarUrl,
+            roles: u.roles,
+          }))
+        )
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load roles")
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [api])
 
   React.useEffect(() => {
     void loadData()
@@ -117,9 +123,7 @@ export function RolesManager() {
           return false
         }
         if (q) {
-          const hay = [r.name, r.description ?? "", r.appId ?? "global", ...r.permissions]
-            .join(" ")
-            .toLowerCase()
+          const hay = [r.name, r.description ?? "", r.appId ?? "global", ...r.permissions].join(" ").toLowerCase()
           if (!hay.includes(q)) return false
         }
         return true
@@ -127,22 +131,15 @@ export function RolesManager() {
       .map((r) => ({ ...r, memberCount: memberCountByRole.get(r.id) ?? 0 }))
   }, [roles, scopeFilter, search, memberCountByRole])
 
-  const activeMembersRole = React.useMemo(
-    () => (membersRoleId ? tableRows.find((r) => r.id === membersRoleId) ?? null : null),
-    [membersRoleId, tableRows]
-  )
+  const activeMembersRole = React.useMemo(() => (membersRoleId ? (tableRows.find((r) => r.id === membersRoleId) ?? null) : null), [membersRoleId, tableRows])
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return
     setBusyId(deleteTarget.id)
     try {
-      const res = await fetch(`${ROLES_API}/${encodeURIComponent(deleteTarget.id)}`, {
-        method: "DELETE",
-        credentials: "include",
-      })
-      if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string }
-        throw new Error(body.error ?? `HTTP ${res.status}`)
+      const { error: deleteError } = await api.roles({ id: deleteTarget.id }).delete()
+      if (deleteError) {
+        throw new Error(extractTreatyErrorMessage(deleteError, `HTTP ${String(deleteError.status)}`))
       }
       toast.success(`Deleted role "${deleteTarget.name}"`)
       setDeleteTarget(null)
@@ -174,10 +171,8 @@ export function RolesManager() {
         sortable: true,
         cell: (row) => (
           <div className="min-w-0">
-            <div className="truncate font-semibold text-foreground">{row.name}</div>
-            {row.description ? (
-              <div className="truncate text-xs text-muted-foreground">{row.description}</div>
-            ) : null}
+            <div className="font-semibold truncate text-foreground">{row.name}</div>
+            {row.description ? <div className="text-xs truncate text-muted-foreground">{row.description}</div> : null}
           </div>
         ),
       },
@@ -207,7 +202,7 @@ export function RolesManager() {
           const visible = row.permissions.slice(0, 4)
           const overflow = row.permissions.length - visible.length
           return (
-            <div className="flex flex-wrap gap-1">
+            <div className="gap-1 flex flex-wrap">
               {visible.map((perm) => (
                 <Badge key={perm} variant={perm === "*" ? "warning" : "dim"} size="xs">
                   {perm}
@@ -231,7 +226,7 @@ export function RolesManager() {
         sortable: true,
         numeric: true,
         align: "end",
-        cell: (row) => <span className="tabular-nums text-sm">{row.memberCount}</span>,
+        cell: (row) => <span className="text-sm tabular-nums">{row.memberCount}</span>,
       },
       {
         key: "id",
@@ -243,17 +238,10 @@ export function RolesManager() {
         cell: (row) => {
           const isBusy = busyId === row.id
           return (
-            <div className="flex items-center justify-end gap-1">
+            <div className="gap-1 flex items-center justify-end">
               <Tooltip>
                 <TooltipTrigger>
-                  <Button
-                    type="button"
-                    variant="icon"
-                    size="s"
-                    aria-label={`Manage members for ${row.name}`}
-                    disabled={isBusy}
-                    onClick={() => setMembersRoleId(row.id)}
-                  >
+                  <Button type="button" variant="icon" size="s" aria-label={`Manage members for ${row.name}`} disabled={isBusy} onClick={() => setMembersRoleId(row.id)}>
                     <IconUsers className="size-4" aria-hidden="true" />
                   </Button>
                 </TooltipTrigger>
@@ -281,15 +269,7 @@ export function RolesManager() {
 
               <Tooltip>
                 <TooltipTrigger>
-                  <Button
-                    type="button"
-                    variant="icon"
-                    size="s"
-                    aria-label={`Delete ${row.name}`}
-                    disabled={isBusy}
-                    onClick={() => setDeleteTarget(row)}
-                    className="text-destructive hover:text-destructive"
-                  >
+                  <Button type="button" variant="icon" size="s" aria-label={`Delete ${row.name}`} disabled={isBusy} onClick={() => setDeleteTarget(row)} className="text-destructive hover:text-destructive">
                     <IconTrash className="size-4" aria-hidden="true" />
                   </Button>
                 </TooltipTrigger>
@@ -304,7 +284,7 @@ export function RolesManager() {
   )
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+    <main className="max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:px-8 mx-auto flex w-full flex-1 flex-col">
       <AdminPageHeader
         title="Roles"
         description="Define shared roles across all apps and app-specific roles for individual services."
@@ -325,21 +305,21 @@ export function RolesManager() {
         }
       />
 
-      <section aria-label="Role summary" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <section aria-label="Role summary" className="gap-3 sm:grid-cols-3 grid grid-cols-1">
         <Card effect="frost">
-          <CardContent padding="m" className="flex flex-col gap-1">
+          <CardContent padding="m" className="gap-1 flex flex-col">
             <span className="text-xs text-muted-foreground">Total roles</span>
             <span className="text-2xl font-semibold tabular-nums">{roles.length}</span>
           </CardContent>
         </Card>
         <Card effect="frost">
-          <CardContent padding="m" className="flex flex-col gap-1">
+          <CardContent padding="m" className="gap-1 flex flex-col">
             <span className="text-xs text-muted-foreground">Shared (Global)</span>
             <span className="text-2xl font-semibold tabular-nums">{globalCount}</span>
           </CardContent>
         </Card>
         <Card effect="frost">
-          <CardContent padding="m" className="flex flex-col gap-1">
+          <CardContent padding="m" className="gap-1 flex flex-col">
             <span className="text-xs text-muted-foreground">App-specific</span>
             <span className="text-2xl font-semibold tabular-nums">{appScopedCount}</span>
           </CardContent>
@@ -347,24 +327,14 @@ export function RolesManager() {
       </section>
 
       <Card effect="frost">
-        <CardContent padding="m" className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1 sm:max-w-sm">
-              <IconSearch
-                className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                type="search"
-                aria-label="Search roles"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Filter by name, scope, or permission"
-                className="ps-9"
-              />
+        <CardContent padding="m" className="gap-4 flex flex-col">
+          <div className="gap-2.5 sm:flex-row sm:items-center sm:justify-between flex flex-col">
+            <div className="sm:max-w-sm relative flex-1">
+              <IconSearch className="start-3 size-4 pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Input type="search" aria-label="Search roles" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter by name, scope, or permission" className="ps-9" />
             </div>
 
-            <div className="w-full sm:w-52">
+            <div className="sm:w-52 w-full">
               <Select value={scopeFilter} onValueChange={setScopeFilter}>
                 <SelectTrigger aria-label="Filter by scope">
                   <SelectValue placeholder="Scope" />
@@ -382,60 +352,27 @@ export function RolesManager() {
             </div>
           </div>
 
-          <DataTable
-            data={tableRows}
-            columns={columns}
-            getRowId={(row) => row.id}
-            caption="Eleuthia roles"
-            isLoading={isLoading}
-            error={error}
-            emptyMessage="No roles match your current filter."
-          />
+          <DataTable data={tableRows} columns={columns} getRowId={(row) => row.id} caption="Eleuthia roles" isLoading={isLoading} error={error} emptyMessage="No roles match your current filter." />
         </CardContent>
       </Card>
 
-      <RoleFormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        role={editingRole}
-        defaultScope={scopeFilter}
-        knownAppIds={knownAppIds}
-        onSaved={handleChanged}
-      />
+      <RoleFormDialog open={formOpen} onOpenChange={setFormOpen} role={editingRole} defaultScope={scopeFilter} knownAppIds={knownAppIds} onSaved={handleChanged} />
 
-      <RoleMembersDialog
-        open={Boolean(activeMembersRole)}
-        onOpenChange={(open) => !open && setMembersRoleId(null)}
-        role={activeMembersRole}
-        members={members}
-        onChanged={handleChanged}
-      />
+      <RoleMembersDialog open={Boolean(activeMembersRole)} onOpenChange={(open) => !open && setMembersRoleId(null)} role={activeMembersRole} members={members} onChanged={handleChanged} />
 
       <Dialog open={Boolean(deleteTarget)} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent size="s">
           <DialogHeader>
             <DialogTitle>Delete role &ldquo;{deleteTarget?.name}&rdquo;?</DialogTitle>
             <DialogDescription>
-              {deleteTarget && deleteTarget.memberCount > 0
-                ? `This role is currently assigned to ${deleteTarget.memberCount} user(s) and will be revoked from them immediately.`
-                : "This permanently removes the role."}
+              {deleteTarget && deleteTarget.memberCount > 0 ? `This role is currently assigned to ${deleteTarget.memberCount} user(s) and will be revoked from them immediately.` : "This permanently removes the role."}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busyId === deleteTarget?.id}
-              onClick={() => setDeleteTarget(null)}
-            >
+            <Button type="button" variant="outline" disabled={busyId === deleteTarget?.id} onClick={() => setDeleteTarget(null)}>
               Cancel
             </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              loading={busyId === deleteTarget?.id}
-              onClick={() => void handleConfirmDelete()}
-            >
+            <Button type="button" variant="destructive" loading={busyId === deleteTarget?.id} onClick={() => void handleConfirmDelete()}>
               Delete role
             </Button>
           </DialogFooter>

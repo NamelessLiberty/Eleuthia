@@ -1,7 +1,10 @@
 {
+  "id": "eleuthia",
   "name": "Eleuthia",
+  "shortName": "lth",
   "version": "0.1.0",
   "description": "Self hosted user management",
+  "gradient": "linear-gradient(135deg, #FFFBE0 0%, #FFE14D 18%, #E8B100 48%, #8A6A00 80%, #2E2200 100%)",
   "infisical": {
     "env": "dev",
     "path": "/eleuthia",
@@ -9,11 +12,11 @@
   },
   "next": {
     "enabled": true,
-    "port": 10005
+    "port": 10000
   },
   "elysia": {
     "enabled": true,
-    "port": 11005
+    "port": 11000
   },
   "lib": {
     "publish": false
@@ -21,5 +24,18 @@
   "database": {
     "enabled": true
   },
-  "gradient": "linear-gradient(135deg, #FFFBE0 0%, #FFE14D 18%, #E8B100 48%, #8A6A00 80%, #2E2200 100%)"
+  "rateLimit": {
+    "window": "1m",
+    "limit": 100
+  },
+  "ui": {
+    "defaultTheme": "amoled",
+    "defaultLocale": "en",
+    "hiddenSidebarRoutes": ["/login", "/register", "/oauth"],
+    "manifest": {
+      "display": "standalone",
+      "themeColor": "#000000",
+      "backgroundColor": "#000000"
+    }
+  }
 }

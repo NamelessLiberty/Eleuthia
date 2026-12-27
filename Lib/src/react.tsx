@@ -117,8 +117,10 @@ export function AppProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appId, ca
           setApps(cached)
           setIsLoading(false)
           if (!isDev) {
-            void createEleuthiaTreaty(base)
-              .eleuthia.apps.get()
+            void (createEleuthiaTreaty(base).apps as unknown as {
+              get: () => Promise<{ data: { apps: RegisteredAppInfo[]; mode?: string; isDev?: boolean } | null }>
+            })
+              .get()
               .then(({ data }) => {
                 if (data && "isDev" in data && Boolean((data as { isDev?: boolean }).isDev)) {
                   setRuntimeIsDev(true)
@@ -134,7 +136,10 @@ export function AppProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appId, ca
       setError(null)
       try {
         const api = createEleuthiaTreaty(base)
-        const { data, error: treatyError } = await api.eleuthia.apps.get()
+        const appsEndpoint = api.apps as unknown as {
+          get: () => Promise<{ data: { apps: RegisteredAppInfo[]; mode?: string; isDev?: boolean } | null; error: { status?: unknown } | null }>
+        }
+        const { data, error: treatyError } = await appsEndpoint.get()
         if (treatyError) {
           throw new Error(`Failed to fetch apps (${treatyError.status})`)
         }
@@ -212,32 +217,21 @@ export function resolveBrowserUrl(rawUrl?: string): string | undefined {
 }
 
 export { AppMenu, type AppMenuProps } from "./app-menu"
-export {
-  EleuthiaProvider,
-  useEleuthia,
-  useUser,
-  type EleuthiaContextValue,
-  type EleuthiaProviderProps,
-} from "./eleuthia-provider"
+export { EleuthiaProvider, useEleuthia, useUser, type EleuthiaContextValue, type EleuthiaProviderProps } from "./eleuthia-provider"
 export { toSafeUser, type SafeUser, type SafeUserExternalLink } from "./safe-user"
 export { hasPermission, hasRole, type RoleInfo, type RoleInput, type UserAccessInfo } from "./permissions"
 export { AppNotificationsSettings, type AppNotificationsSettingsProps } from "./settings-notifications"
-export {
-  deleteDevicePinRecord,
-  getDevicePinRecord,
-  saveDevicePinRecord,
-  unlockWithDevicePin,
-  unwrapPqePrivateKey,
-  type DevicePinRecord,
-} from "./pin-crypto"
-export type {
-  NotificationBlock,
-  NotificationPreferenceRecord,
-  NotificationPriority,
-  NotificationRecord,
-} from "./notifications-types"
+export { deleteDevicePinRecord, getDevicePinRecord, saveDevicePinRecord, unlockWithDevicePin, unwrapPqePrivateKey, type DevicePinRecord } from "./pin-crypto"
+export type { NotificationBlock, NotificationPreferenceRecord, NotificationPriority, NotificationRecord } from "./notifications-types"
 export { SettingsSheet, type SettingsSheetProps } from "./settings-sheet"
 export { eleuthiaI18n, useEleuthiaI18n } from "./i18n"
 export type { AppSettingsLoader, AppSettingsModule, AppSettingsTab } from "./settings-types"
 export { UserMenu, type UserMenuProps, type UserMenuUser } from "./user-menu"
-export { createEleuthiaTreaty, type EleuthiaTreatyClient } from "./treaty"
+export {
+  ELEUTHIA_APP_ID,
+  ELEUTHIA_TARGET_APP_HEADER,
+  createEleuthiaTreaty,
+  extractTreatyErrorMessage,
+  type CreateEleuthiaTreatyOptions,
+  type EleuthiaTreatyClient,
+} from "./treaty"

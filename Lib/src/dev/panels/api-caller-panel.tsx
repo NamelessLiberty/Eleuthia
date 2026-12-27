@@ -5,6 +5,7 @@ import { IconPlayerPlay, IconPlus, IconServer, IconTrash } from "@NamelessLibert
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea, cn } from "@NamelessLiberty/hephaestus"
 import { parseServerTimingHeader } from "../dev-interceptors"
 import type { ServerTimingMetric } from "../types"
+import { ELEUTHIA_APP_ID, ELEUTHIA_TARGET_APP_HEADER, createEleuthiaTreaty } from "../../treaty"
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
 
@@ -24,9 +25,9 @@ interface ApiResponse {
 }
 
 const PRESETS: Array<{ label: string; method: HttpMethod; path: string }> = [
-  { label: "Session", method: "GET", path: "/elysia/eleuthia/auth/session" },
-  { label: "Apps", method: "GET", path: "/elysia/eleuthia/apps" },
-  { label: "Profile", method: "GET", path: "/elysia/eleuthia/profile" },
+  { label: "Me", method: "GET", path: "/elysia/auth/me" },
+  { label: "Apps", method: "GET", path: "/elysia/apps" },
+  { label: "Roles", method: "GET", path: "/elysia/roles/me" },
   { label: "Health", method: "GET", path: "/elysia/health" },
 ]
 
@@ -40,25 +41,17 @@ function makePair(key = "", value = ""): KeyValuePair {
 
 export function ApiCallerPanel() {
   const [method, setMethod] = useState<HttpMethod>("GET")
-  const [path, setPath] = useState("/elysia/eleuthia/auth/session")
+  const [path, setPath] = useState("/elysia/auth/me")
   const [queryParams, setQueryParams] = useState<KeyValuePair[]>([])
-  const [headers, setHeaders] = useState<KeyValuePair[]>([makePair("content-type", "application/json")])
+  const [headers, setHeaders] = useState<KeyValuePair[]>([
+    makePair("content-type", "application/json"),
+    makePair(ELEUTHIA_TARGET_APP_HEADER, ELEUTHIA_APP_ID),
+  ])
   const [bodyText, setBodyText] = useState("{\n  \n}")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [response, setResponse] = useState<ApiResponse | null>(null)
   const [resTab, setResTab] = useState<"body" | "headers" | "timing">("body")
-
-  const buildUrl = (): string => {
-    const normalizedPath = path.startsWith("/") ? path : `/${path}`
-    const url = new URL(normalizedPath, window.location.origin)
-    for (const pair of queryParams) {
-      if (pair.key.trim()) {
-        url.searchParams.append(pair.key.trim(), pair.value)
-      }
-    }
-    return `${url.pathname}${url.search}`
-  }
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -66,18 +59,26 @@ export function ApiCallerPanel() {
     setError(null)
     setResponse(null)
 
-    const targetUrl = buildUrl()
-    const reqHeaders = new Headers()
+    const normalizedPath = path.startsWith("/") ? path : `/${path}`
+    const queryObj: Record<string, string> = {}
+    for (const pair of queryParams) {
+      if (pair.key.trim()) {
+        queryObj[pair.key.trim()] = pair.value
+      }
+    }
+
+    const reqHeaders: Record<string, string> = {}
     for (const h of headers) {
       if (h.key.trim()) {
-        reqHeaders.set(h.key.trim(), h.value)
+        reqHeaders[h.key.trim()] = h.value
       }
     }
 
     const hasBody = method !== "GET" && bodyText.trim().length > 0
+    let parsedBody: unknown = undefined
     if (hasBody) {
       try {
-        JSON.parse(bodyText)
+        parsedBody = JSON.parse(bodyText)
       } catch (err) {
         setError(`Invalid JSON body: ${err instanceof Error ? err.message : String(err)}`)
         setLoading(false)
@@ -85,33 +86,54 @@ export function ApiCallerPanel() {
       }
     }
 
+    const basePrefix = normalizedPath.startsWith("/elysia") ? "/elysia" : ""
+    const relativePath = normalizedPath.slice(basePrefix.length).replace(/^\/+/, "").replace(/\/+$/, "")
+    const segments = relativePath ? relativePath.split("/") : []
+    const client = createEleuthiaTreaty(basePrefix || "/")
+
+    let node: Record<string, unknown> = client as unknown as Record<string, unknown>
+    for (const seg of segments) {
+      node = node[seg] as Record<string, unknown>
+    }
+
+    const methodFn = node[method.toLowerCase()] as (
+      ...args: unknown[]
+    ) => Promise<{
+      data: unknown
+      error: { status: number; value: unknown } | null
+      status: number
+      headers: HeadersInit
+      response: Response
+    }>
+
+    const reqOptions = {
+      query: queryObj,
+      headers: reqHeaders,
+    }
+
     const startedAt = performance.now()
     try {
-      const res = await fetch(targetUrl, {
-        method,
-        headers: reqHeaders,
-        credentials: "include",
-        body: hasBody ? bodyText : undefined,
-      })
+      const res =
+        method === "GET" || method === "DELETE"
+          ? await methodFn(reqOptions)
+          : await methodFn(parsedBody, reqOptions)
       const durationMs = Math.round(performance.now() - startedAt)
       const resHeaders: Record<string, string> = {}
-      res.headers.forEach((v, k) => {
+      res.response.headers.forEach((v, k) => {
         resHeaders[k] = v
       })
-      const serverTiming = parseServerTimingHeader(res.headers.get("server-timing"))
-      const rawText = await res.text()
-      let formattedBody = rawText
-      if (rawText) {
-        try {
-          formattedBody = JSON.stringify(JSON.parse(rawText), null, 2)
-        } catch {
-          // keep raw
-        }
+      const serverTiming = parseServerTimingHeader(res.response.headers.get("server-timing"))
+      const payload = res.error ? res.error.value : res.data
+      let formattedBody = ""
+      if (typeof payload === "string") {
+        formattedBody = payload
+      } else if (payload !== undefined && payload !== null) {
+        formattedBody = JSON.stringify(payload, null, 2)
       }
 
       setResponse({
-        status: res.status,
-        statusText: res.statusText,
+        status: res.response.status || res.status,
+        statusText: res.response.statusText,
         durationMs,
         headers: resHeaders,
         serverTiming,
@@ -185,20 +207,8 @@ export function ApiCallerPanel() {
               ) : (
                 queryParams.map((pair) => (
                   <div key={pair.id} className="gap-1.5 flex items-center">
-                    <Input
-                      size="s"
-                      value={pair.key}
-                      onChange={(e) => setQueryParams((prev) => prev.map((p) => (p.id === pair.id ? { ...p, key: e.target.value } : p)))}
-                      placeholder="key"
-                      className="font-mono"
-                    />
-                    <Input
-                      size="s"
-                      value={pair.value}
-                      onChange={(e) => setQueryParams((prev) => prev.map((p) => (p.id === pair.id ? { ...p, value: e.target.value } : p)))}
-                      placeholder="value"
-                      className="font-mono"
-                    />
+                    <Input size="s" value={pair.key} onChange={(e) => setQueryParams((prev) => prev.map((p) => (p.id === pair.id ? { ...p, key: e.target.value } : p)))} placeholder="key" className="font-mono" />
+                    <Input size="s" value={pair.value} onChange={(e) => setQueryParams((prev) => prev.map((p) => (p.id === pair.id ? { ...p, value: e.target.value } : p)))} placeholder="value" className="font-mono" />
                     <Button type="button" variant="ghost" size="xs" onClick={() => setQueryParams((prev) => prev.filter((p) => p.id !== pair.id))}>
                       <IconTrash className="size-3" />
                     </Button>
@@ -224,20 +234,8 @@ export function ApiCallerPanel() {
               ) : (
                 headers.map((pair) => (
                   <div key={pair.id} className="gap-1.5 flex items-center">
-                    <Input
-                      size="s"
-                      value={pair.key}
-                      onChange={(e) => setHeaders((prev) => prev.map((p) => (p.id === pair.id ? { ...p, key: e.target.value } : p)))}
-                      placeholder="header"
-                      className="font-mono"
-                    />
-                    <Input
-                      size="s"
-                      value={pair.value}
-                      onChange={(e) => setHeaders((prev) => prev.map((p) => (p.id === pair.id ? { ...p, value: e.target.value } : p)))}
-                      placeholder="value"
-                      className="font-mono"
-                    />
+                    <Input size="s" value={pair.key} onChange={(e) => setHeaders((prev) => prev.map((p) => (p.id === pair.id ? { ...p, key: e.target.value } : p)))} placeholder="header" className="font-mono" />
+                    <Input size="s" value={pair.value} onChange={(e) => setHeaders((prev) => prev.map((p) => (p.id === pair.id ? { ...p, value: e.target.value } : p)))} placeholder="value" className="font-mono" />
                     <Button type="button" variant="ghost" size="xs" onClick={() => setHeaders((prev) => prev.filter((p) => p.id !== pair.id))}>
                       <IconTrash className="size-3" />
                     </Button>
@@ -256,7 +254,7 @@ export function ApiCallerPanel() {
         )}
       </form>
 
-      {error && <div className="rounded-lg border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-400 border font-mono">{error}</div>}
+      {error && <div className="border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-400 rounded-lg border font-mono">{error}</div>}
 
       {response && (
         <Card>

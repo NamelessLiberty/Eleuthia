@@ -17,17 +17,7 @@ export interface LoginFormProps {
   className?: string
 }
 
-export function LoginForm({
-  apiBaseUrl,
-  redirectTo,
-  registerHref,
-  showRegisterLink = true,
-  title,
-  description,
-  onSuccess,
-  onContinue,
-  className,
-}: LoginFormProps) {
+export function LoginForm({ apiBaseUrl, redirectTo, registerHref, showRegisterLink = true, title, description, onSuccess, onContinue, className }: LoginFormProps) {
   return (
     <AuthShell
       initialTab="login"

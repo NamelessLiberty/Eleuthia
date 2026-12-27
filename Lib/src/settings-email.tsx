@@ -1,40 +1,11 @@
 "use client"
 
 import * as React from "react"
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  IconCheck,
-  IconMail,
-  IconSend,
-  Input,
-  Label,
-  PasswordInput,
-  Spinner,
-  Switch,
-  toast,
-} from "@NamelessLiberty/hephaestus"
-
-interface EmailConfigPublic {
-  sendEmails: boolean
-  logEmailContent: boolean
-  smtpHost: string
-  smtpPort: number
-  smtpSecure: boolean
-  smtpUser: string
-  hasSmtpPassword: boolean
-  fromEmail: string
-  fromName: string
-}
-
-const API_BASE = "/elysia/eleuthia/admin/email"
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, IconCheck, IconMail, IconSend, Input, Label, PasswordInput, Spinner, Switch, toast } from "@NamelessLiberty/hephaestus"
+import { createEleuthiaTreaty, extractTreatyErrorMessage } from "./treaty"
 
 export function EleuthiaAdminEmailSettings() {
+  const api = React.useMemo(() => createEleuthiaTreaty("/elysia"), [])
   const [loading, setLoading] = React.useState(true)
   const [saving, setSaving] = React.useState(false)
   const [testing, setTesting] = React.useState(false)
@@ -54,9 +25,8 @@ export function EleuthiaAdminEmailSettings() {
   const loadConfig = React.useCallback(async () => {
     setLoading(true)
     try {
-      const res = await fetch(API_BASE, { credentials: "include" })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const data = (await res.json()) as EmailConfigPublic
+      const { data, error } = await api.admin.email.get()
+      if (error || !data) throw new Error(extractTreatyErrorMessage(error, "Failed to load email settings"))
       setSendEmails(data.sendEmails)
       setLogEmailContent(data.logEmailContent)
       setSmtpHost(data.smtpHost)
@@ -71,7 +41,7 @@ export function EleuthiaAdminEmailSettings() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [api])
 
   React.useEffect(() => {
     void loadConfig()
@@ -86,24 +56,21 @@ export function EleuthiaAdminEmailSettings() {
     }
     setSaving(true)
     try {
-      const res = await fetch(API_BASE, {
-        method: "PUT",
-        credentials: "include",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          sendEmails,
-          logEmailContent,
-          smtpHost: smtpHost.trim(),
-          smtpPort: portNum,
-          smtpSecure,
-          smtpUser: smtpUser.trim(),
-          smtpPassword: smtpPassword || undefined,
-          fromEmail: fromEmail.trim(),
-          fromName: fromName.trim() || "Eleuthia",
-        }),
+      const { data: updated, error } = await api.admin.email.put({
+        sendEmails,
+        logEmailContent,
+        smtpHost: smtpHost.trim(),
+        smtpPort: portNum,
+        smtpSecure,
+        smtpUser: smtpUser.trim(),
+        smtpPassword: smtpPassword || undefined,
+        fromEmail: fromEmail.trim(),
+        fromName: fromName.trim() || "Eleuthia",
       })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const updated = (await res.json()) as EmailConfigPublic
+      if (error || !updated) {
+        toast.error(extractTreatyErrorMessage(error, "Failed to save email settings"))
+        return
+      }
       setHasSmtpPassword(updated.hasSmtpPassword)
       setSmtpPassword("")
       toast.success("Email settings saved (encrypted)")
@@ -117,14 +84,13 @@ export function EleuthiaAdminEmailSettings() {
   const handleTest = async () => {
     setTesting(true)
     try {
-      const res = await fetch(`${API_BASE}/test`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ to: testTo.trim() || undefined }),
+      const { data, error } = await api.admin.email.test.post({
+        to: testTo.trim() || undefined,
       })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const data = (await res.json()) as { sent: boolean; logged: boolean; error?: string }
+      if (error || !data) {
+        toast.error(extractTreatyErrorMessage(error, "Failed to send test email"))
+        return
+      }
       if (data.error) {
         toast.error(data.error)
       } else if (data.sent) {
@@ -143,7 +109,7 @@ export function EleuthiaAdminEmailSettings() {
 
   if (loading) {
     return (
-      <div className="flex h-40 items-center justify-center">
+      <div className="h-40 flex items-center justify-center">
         <Spinner />
       </div>
     )
@@ -152,8 +118,8 @@ export function EleuthiaAdminEmailSettings() {
   return (
     <Card effect="frost">
       <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2">
+        <div className="gap-2 flex flex-wrap items-center justify-between">
+          <CardTitle className="gap-2 flex items-center">
             <IconMail className="size-4" />
             <span>Emails</span>
           </CardTitle>
@@ -161,16 +127,14 @@ export function EleuthiaAdminEmailSettings() {
             Encrypted (ENCRYPTION_KEY)
           </Badge>
         </div>
-        <CardDescription>
-          Configure SMTP delivery and console logging. Stored encrypted in the config database under id &quot;email&quot;.
-        </CardDescription>
+        <CardDescription>Configure SMTP delivery and console logging. Stored encrypted in the config database under id &quot;email&quot;.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={(e) => void handleSave(e)} className="flex flex-col gap-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface/40 p-3">
+        <form onSubmit={(e) => void handleSave(e)} className="gap-4 flex flex-col">
+          <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
+            <div className="gap-3 rounded-xl p-3 flex items-center justify-between border border-border bg-surface/40">
               <div className="min-w-0">
-                <Label size="s" className="block font-semibold">
+                <Label size="s" className="font-semibold block">
                   Send Emails
                 </Label>
                 <p className="text-xs text-muted-foreground">Deliver emails via the SMTP server below.</p>
@@ -178,9 +142,9 @@ export function EleuthiaAdminEmailSettings() {
               <Switch checked={sendEmails} onCheckedChange={setSendEmails} aria-label="Send Emails" />
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface/40 p-3">
+            <div className="gap-3 rounded-xl p-3 flex items-center justify-between border border-border bg-surface/40">
               <div className="min-w-0">
-                <Label size="s" className="block font-semibold">
+                <Label size="s" className="font-semibold block">
                   Log Email Content
                 </Label>
                 <p className="text-xs text-muted-foreground">Write recipient, subject, and body to console.</p>
@@ -189,39 +153,25 @@ export function EleuthiaAdminEmailSettings() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="gap-3 sm:grid-cols-3 grid grid-cols-1">
             <div className="space-y-1 sm:col-span-2">
               <Label size="s" htmlFor="admin-smtp-host">
                 SMTP Host
               </Label>
-              <Input
-                id="admin-smtp-host"
-                value={smtpHost}
-                onChange={(e) => setSmtpHost(e.target.value)}
-                placeholder="smtp.example.com"
-              />
+              <Input id="admin-smtp-host" value={smtpHost} onChange={(e) => setSmtpHost(e.target.value)} placeholder="smtp.example.com" />
             </div>
 
             <div className="space-y-1">
               <Label size="s" htmlFor="admin-smtp-port">
                 Port
               </Label>
-              <Input
-                id="admin-smtp-port"
-                type="number"
-                min={1}
-                max={65535}
-                value={smtpPort}
-                onChange={(e) => setSmtpPort(e.target.value)}
-                placeholder="587"
-                className="tabular-nums"
-              />
+              <Input id="admin-smtp-port" type="number" min={1} max={65535} value={smtpPort} onChange={(e) => setSmtpPort(e.target.value)} placeholder="587" className="tabular-nums" />
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface/40 p-3">
+          <div className="gap-3 rounded-xl p-3 flex items-center justify-between border border-border bg-surface/40">
             <div className="min-w-0">
-              <Label size="s" className="block font-semibold">
+              <Label size="s" className="font-semibold block">
                 Implicit TLS / SSL
               </Label>
               <p className="text-xs text-muted-foreground">Enable for port 465. Leave off for STARTTLS on port 587.</p>
@@ -229,72 +179,45 @@ export function EleuthiaAdminEmailSettings() {
             <Switch checked={smtpSecure} onCheckedChange={setSmtpSecure} aria-label="Implicit TLS / SSL" />
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
             <div className="space-y-1">
               <Label size="s" htmlFor="admin-smtp-user">
                 SMTP Username
               </Label>
-              <Input
-                id="admin-smtp-user"
-                value={smtpUser}
-                onChange={(e) => setSmtpUser(e.target.value)}
-                placeholder="noreply@example.com"
-              />
+              <Input id="admin-smtp-user" value={smtpUser} onChange={(e) => setSmtpUser(e.target.value)} placeholder="noreply@example.com" />
             </div>
 
             <div className="space-y-1">
               <Label size="s" htmlFor="admin-smtp-pass">
                 SMTP Password {hasSmtpPassword ? "(saved)" : ""}
               </Label>
-              <PasswordInput
-                id="admin-smtp-pass"
-                value={smtpPassword}
-                onChange={(e) => setSmtpPassword(e.target.value)}
-                placeholder={hasSmtpPassword ? "Leave blank to keep current" : "Enter SMTP password"}
-              />
+              <PasswordInput id="admin-smtp-pass" value={smtpPassword} onChange={(e) => setSmtpPassword(e.target.value)} placeholder={hasSmtpPassword ? "Leave blank to keep current" : "Enter SMTP password"} />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
             <div className="space-y-1">
               <Label size="s" htmlFor="admin-email-from-name">
                 From Name
               </Label>
-              <Input
-                id="admin-email-from-name"
-                value={fromName}
-                onChange={(e) => setFromName(e.target.value)}
-                placeholder="Eleuthia"
-              />
+              <Input id="admin-email-from-name" value={fromName} onChange={(e) => setFromName(e.target.value)} placeholder="Eleuthia" />
             </div>
 
             <div className="space-y-1">
               <Label size="s" htmlFor="admin-email-from">
                 From Address
               </Label>
-              <Input
-                id="admin-email-from"
-                type="email"
-                value={fromEmail}
-                onChange={(e) => setFromEmail(e.target.value)}
-                placeholder="no-reply@example.com"
-              />
+              <Input id="admin-email-from" type="email" value={fromEmail} onChange={(e) => setFromEmail(e.target.value)} placeholder="no-reply@example.com" />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border pt-3">
-            <div className="flex min-w-56 flex-1 items-end gap-2">
-              <div className="min-w-0 flex-1 space-y-1">
+          <div className="gap-3 pt-3 flex flex-wrap items-end justify-between border-t border-border">
+            <div className="min-w-56 gap-2 flex flex-1 items-end">
+              <div className="min-w-0 space-y-1 flex-1">
                 <Label size="s" htmlFor="admin-email-test-to">
                   Test Recipient
                 </Label>
-                <Input
-                  id="admin-email-test-to"
-                  type="email"
-                  value={testTo}
-                  onChange={(e) => setTestTo(e.target.value)}
-                  placeholder="Defaults to your email"
-                />
+                <Input id="admin-email-test-to" type="email" value={testTo} onChange={(e) => setTestTo(e.target.value)} placeholder="Defaults to your email" />
               </div>
               <Button type="button" variant="outline" size="s" disabled={testing} onClick={() => void handleTest()}>
                 {testing ? <Spinner /> : <IconSend className="size-3.5" />}

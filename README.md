@@ -4,15 +4,15 @@ Self hosted user management
 
 ## Structure
 
-- `Next/` — Next.js frontend (port `10005`)
-- `Elysia/` — Elysia v2 API backend (port `11005`)
+- `Next/` — Next.js frontend (port `10000`)
+- `Elysia/` — Elysia v2 API backend (port `11000`)
 - `Lib/` — Shared client types and components (`@NamelessLiberty/eleuthia-lib`)
 - `eleuthia.json` — App configuration (ports, enabled targets, version, Infisical settings)
 
 ## Configuration
 
 1. **App config (`eleuthia.json`):**
-   - Enable/disable `next` and `elysia` targets and adjust ports (`10005` / `11005`).
+   - Enable/disable `next` and `elysia` targets and adjust ports (`10000` / `11000`).
    - Configure `infisical.env`, `infisical.path` (`/eleuthia`), and `infisical.projectId`.
 2. **Environment variables (`.env.eleuthia`):**
    - Pull from Infisical (also regenerates `Elysia/src/env/env.ts` and `env.d.ts`):

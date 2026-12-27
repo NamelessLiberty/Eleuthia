@@ -64,22 +64,18 @@ export function SwatchesCard() {
         <CardTitle>Design Tokens</CardTitle>
         <CardDescription>Live semantic palette & optical typography.</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <div className="grid grid-cols-4 gap-2">
+      <CardContent className="gap-3 flex flex-col">
+        <div className="gap-2 grid grid-cols-4">
           {swatches.map((s) => (
-            <div key={s.name} className="flex flex-col items-center gap-1">
+            <div key={s.name} className="gap-1 flex flex-col items-center">
               <div className={`h-8 w-full rounded-(--radius-sm) border border-border-subtle ${s.cls}`} />
               <span className="text-[10px] text-muted-foreground">{s.name}</span>
             </div>
           ))}
         </div>
-        <div className="rounded-(--radius-sm) border border-border-subtle bg-muted p-3">
-          <p className="font-heading text-lg font-semibold leading-tight tracking-[-0.02em]">
-            Designing with rhythm & hierarchy.
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            Optical sizing, size-specific tracking, tabular numerals, and Dynamic Type via rem.
-          </p>
+        <div className="p-3 rounded-(--radius-sm) border border-border-subtle bg-muted">
+          <p className="text-lg font-semibold leading-tight font-heading tracking-[-0.02em]">Designing with rhythm & hierarchy.</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Optical sizing, size-specific tracking, tabular numerals, and Dynamic Type via rem.</p>
         </div>
       </CardContent>
     </Card>
@@ -93,25 +89,45 @@ export function ControlsMatrixCard() {
         <CardTitle>Buttons, Badges & Avatars</CardTitle>
         <CardDescription>Pre-styled semantic variants with pointer-down feedback.</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <div className="flex flex-wrap gap-2">
-          <Button size="s" variant="primary">Primary</Button>
-          <Button size="s" variant="secondary">Secondary</Button>
-          <Button size="s" variant="outline">Outline</Button>
-          <Button size="s" variant="ghost">Ghost</Button>
-          <Button size="s" variant="destructive">Delete</Button>
-          <Button size="s" variant="outline" effect="frost">Frost</Button>
+      <CardContent className="gap-3 flex flex-col">
+        <div className="gap-2 flex flex-wrap">
+          <Button size="s" variant="primary">
+            Primary
+          </Button>
+          <Button size="s" variant="secondary">
+            Secondary
+          </Button>
+          <Button size="s" variant="outline">
+            Outline
+          </Button>
+          <Button size="s" variant="ghost">
+            Ghost
+          </Button>
+          <Button size="s" variant="destructive">
+            Delete
+          </Button>
+          <Button size="s" variant="outline" effect="frost">
+            Frost
+          </Button>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="gap-2 flex flex-wrap items-center">
           <ButtonGroup>
-            <Button size="xs" variant="outline">Day</Button>
-            <Button size="xs" variant="outline">Week</Button>
-            <Button size="xs" variant="outline">Month</Button>
+            <Button size="xs" variant="outline">
+              Day
+            </Button>
+            <Button size="xs" variant="outline">
+              Week
+            </Button>
+            <Button size="xs" variant="outline">
+              Month
+            </Button>
           </ButtonGroup>
-          <Toggle size="s" variant="outline" defaultPressed>Bold</Toggle>
+          <Toggle size="s" variant="outline" defaultPressed>
+            Bold
+          </Toggle>
           <CopyButton value="bun add @NamelessLiberty/hephaestus" />
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="gap-1.5 flex flex-wrap">
           <Badge variant="primary">Primary</Badge>
           <Badge variant="secondary">Secondary</Badge>
           <Badge variant="positive">Success</Badge>
@@ -120,7 +136,7 @@ export function ControlsMatrixCard() {
           <Badge variant="info">Info</Badge>
           <Badge variant="outline">Outline</Badge>
         </div>
-        <div className="flex items-center justify-between pt-1">
+        <div className="pt-1 flex items-center justify-between">
           <AvatarGroup>
             <Avatar size="m">
               <AvatarFallback>AL</AvatarFallback>
@@ -167,13 +183,7 @@ export function AccountAccessCard() {
           </Field>
           <Field>
             <FieldLabel htmlFor="pg-pw">Current Password</FieldLabel>
-            <PasswordInput
-              id="pg-pw"
-              name="password"
-              value={pw}
-              onChange={(e) => setPw(e.target.value)}
-              placeholder="Enter password"
-            />
+            <PasswordInput id="pg-pw" name="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Enter password" />
             <PasswordStrength
               score={Math.min(5, pw.length === 0 ? 0 : Math.ceil(pw.length / 2))}
               strengthLabel={pw.length === 0 ? "Empty" : pw.length < 6 ? "Weak" : pw.length < 10 ? "Good" : "Strong"}
@@ -187,7 +197,11 @@ export function AccountAccessCard() {
           <Button type="submit" variant="primary" fullWidth>
             Update Security
           </Button>
-          {saved ? <p role="status" className="text-xs font-medium text-positive">Security settings verified.</p> : null}
+          {saved ? (
+            <p role="status" className="text-xs font-medium text-positive">
+              Security settings verified.
+            </p>
+          ) : null}
         </Form>
       </CardContent>
     </Card>
@@ -205,7 +219,7 @@ export function PayoutThresholdCard() {
           <Badge variant="positive">Active</Badge>
         </CardAction>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+      <CardContent className="gap-3 flex flex-col">
         <Field>
           <FieldLabel htmlFor="pg-currency">Preferred Currency</FieldLabel>
           <NativeSelect id="pg-currency" defaultValue="usd" className="w-full">
@@ -214,22 +228,17 @@ export function PayoutThresholdCard() {
             <NativeSelectOption value="jpy">JPY — Japanese Yen</NativeSelectOption>
           </NativeSelect>
         </Field>
-        <div className="flex items-center justify-between text-xs">
+        <div className="text-xs flex items-center justify-between">
           <span className="text-muted-foreground">Minimum Payout</span>
           <span className="font-semibold tabular-nums">${threshold.toLocaleString()}</span>
         </div>
-        <Slider
-          aria-label="Minimum payout amount"
-          min={50}
-          max={10000}
-          step={50}
-          value={threshold}
-          onValueChange={(v) => setThreshold(Array.isArray(v) ? (v[0] ?? 2500) : v)}
-        />
+        <Slider aria-label="Minimum payout amount" min={50} max={10000} step={50} value={threshold} onValueChange={(v) => setThreshold(Array.isArray(v) ? (v[0] ?? 2500) : v)} />
         <Textarea aria-label="Payout notes" placeholder="Add notes for this payout configuration..." rows={2} />
       </CardContent>
       <CardFooter>
-        <Button size="s" fullWidth>Save Threshold</Button>
+        <Button size="s" fullWidth>
+          Save Threshold
+        </Button>
       </CardFooter>
     </Card>
   )
@@ -245,22 +254,22 @@ export function SavingsProgressCard() {
           <Badge variant="outline">On Track</Badge>
         </CardAction>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <div className="flex items-center gap-4">
+      <CardContent className="gap-4 flex flex-col">
+        <div className="gap-4 flex items-center">
           <ProgressRing value={80} size="l" label="80%" />
           <div className="min-w-0 flex-1">
-            <p className="text-2xl font-semibold tabular-nums tracking-[-0.02em]">$24,000</p>
+            <p className="text-2xl font-semibold tracking-[-0.02em] tabular-nums">$24,000</p>
             <p className="text-xs text-muted-foreground">80% of $30,000 goal</p>
           </div>
         </div>
         <Progress value={65}>
-          <div className="flex w-full items-center justify-between text-xs">
+          <div className="text-xs flex w-full items-center justify-between">
             <ProgressLabel>Retirement</ProgressLabel>
             <ProgressValue />
           </div>
         </Progress>
         <Progress value={32}>
-          <div className="flex w-full items-center justify-between text-xs">
+          <div className="text-xs flex w-full items-center justify-between">
             <ProgressLabel>Real Estate</ProgressLabel>
             <ProgressValue />
           </div>
@@ -277,20 +286,20 @@ export function PreferencesCard() {
         <CardTitle>Notifications & Preferences</CardTitle>
         <CardDescription>Control delivery channels and privacy options.</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <label className="flex items-center justify-between gap-3 text-sm">
+      <CardContent className="gap-3 flex flex-col">
+        <label className="gap-3 text-sm flex items-center justify-between">
           <span>Public Statistics</span>
           <Switch defaultChecked aria-label="Public statistics" />
         </label>
-        <label className="flex items-center justify-between gap-3 text-sm">
+        <label className="gap-3 text-sm flex items-center justify-between">
           <span>Email Reports</span>
           <Switch aria-label="Email reports" />
         </label>
-        <div className="flex flex-col gap-2 border-t border-border-subtle pt-2">
-          <label className="flex items-center gap-2 text-xs">
+        <div className="gap-2 pt-2 flex flex-col border-t border-border-subtle">
+          <label className="gap-2 text-xs flex items-center">
             <Checkbox defaultChecked aria-label="Transaction alerts" /> Transaction alerts
           </label>
-          <label className="flex items-center gap-2 text-xs">
+          <label className="gap-2 text-xs flex items-center">
             <Checkbox indeterminate aria-label="Security digests" /> Security digests (partial)
           </label>
         </div>

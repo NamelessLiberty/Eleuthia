@@ -34,22 +34,7 @@ import {
   Toggle,
 } from "@NamelessLiberty/hephaestus"
 
-const COMPONENTS = [
-  "button",
-  "badge",
-  "input",
-  "textarea",
-  "checkbox",
-  "switch",
-  "toggle",
-  "slider",
-  "progress",
-  "alert",
-  "avatar",
-  "skeleton",
-  "spinner",
-  "kbd",
-] as const
+const COMPONENTS = ["button", "badge", "input", "textarea", "checkbox", "switch", "toggle", "slider", "progress", "alert", "avatar", "skeleton", "spinner", "kbd"] as const
 
 type ExplorerId = (typeof COMPONENTS)[number]
 
@@ -106,12 +91,12 @@ export function ComponentExplorer({ query }: { query: string }) {
   })()
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_1fr_280px]">
+    <div className="gap-4 lg:grid-cols-[220px_1fr_280px] grid grid-cols-1">
       <Card>
         <CardHeader>
           <CardTitle>Components ({filtered.length})</CardTitle>
         </CardHeader>
-        <CardContent className="scrollbar scrollbar-thin flex max-h-[60vh] flex-col gap-1 overflow-y-auto">
+        <CardContent className="scrollbar gap-1 flex max-h-[60vh] scrollbar-thin flex-col overflow-y-auto">
           {filtered.map((item) => (
             <Button
               key={item}
@@ -134,8 +119,8 @@ export function ComponentExplorer({ query }: { query: string }) {
           <CardTitle className="capitalize">{selected} Preview</CardTitle>
           <CardDescription>Live interactive stage synced to theme, locale & radius.</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-6">
-          <div className="flex min-h-56 items-center justify-center rounded-(--radius-md) border border-border-subtle bg-muted p-8">
+        <CardContent className="gap-6 flex flex-col">
+          <div className="min-h-56 p-8 flex items-center justify-center rounded-(--radius-md) border border-border-subtle bg-muted">
             {selected === "button" ? (
               <Button variant={variant as (typeof BUTTON_VARIANTS)[number]} size={size} effect={effect} disabled={disabled} loading={loading}>
                 Live Action
@@ -149,11 +134,11 @@ export function ComponentExplorer({ query }: { query: string }) {
             ) : selected === "textarea" ? (
               <Textarea className="max-w-sm" placeholder="Write notes..." disabled={disabled} aria-invalid={invalid || undefined} />
             ) : selected === "checkbox" ? (
-              <label className="flex items-center gap-2 text-sm">
+              <label className="gap-2 text-sm flex items-center">
                 <Checkbox defaultChecked disabled={disabled} invalid={invalid} aria-label="Demo checkbox" /> Accept terms
               </label>
             ) : selected === "switch" ? (
-              <label className="flex items-center gap-2 text-sm">
+              <label className="gap-2 text-sm flex items-center">
                 <Switch defaultChecked disabled={disabled} invalid={invalid} aria-label="Demo switch" /> Enabled
               </label>
             ) : selected === "toggle" ? (
@@ -161,11 +146,11 @@ export function ComponentExplorer({ query }: { query: string }) {
                 Bold
               </Toggle>
             ) : selected === "slider" ? (
-              <div className="w-full max-w-xs">
+              <div className="max-w-xs w-full">
                 <Slider aria-label="Demo slider" value={numericValue} onValueChange={(v) => setNumericValue(Array.isArray(v) ? (v[0] ?? 0) : v)} disabled={disabled} />
               </div>
             ) : selected === "progress" ? (
-              <div className="flex w-full max-w-sm items-center gap-4">
+              <div className="max-w-sm gap-4 flex w-full items-center">
                 <ProgressRing value={numericValue} size="l" label={`${numericValue}%`} />
                 <Progress value={numericValue} className="flex-1" />
               </div>
@@ -183,7 +168,7 @@ export function ComponentExplorer({ query }: { query: string }) {
                 <AvatarBadge status={AVATAR_STATUSES.includes(variant as (typeof AVATAR_STATUSES)[number]) ? (variant as (typeof AVATAR_STATUSES)[number]) : "online"} aria-label={variant} />
               </Avatar>
             ) : selected === "skeleton" ? (
-              <div className="flex w-full max-w-xs flex-col gap-2">
+              <div className="max-w-xs gap-2 flex w-full flex-col">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-4 w-1/2" />
                 <Skeleton className="h-12 w-full" />
@@ -195,7 +180,7 @@ export function ComponentExplorer({ query }: { query: string }) {
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 rounded-(--radius-sm) border border-border-subtle bg-surface px-3 py-2 font-mono text-xs">
+          <div className="gap-2 px-3 py-2 text-xs flex items-center justify-between rounded-(--radius-sm) border border-border-subtle bg-surface font-mono">
             <code className="overflow-x-auto">{snippet}</code>
             <CopyButton value={snippet} />
           </div>
@@ -207,61 +192,67 @@ export function ComponentExplorer({ query }: { query: string }) {
           <CardTitle>Props</CardTitle>
           <CardDescription>Configure component variants live.</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3">
+        <CardContent className="gap-3 flex flex-col">
           {selected === "button" || selected === "badge" || selected === "alert" || selected === "avatar" ? (
-            <label className="flex flex-col gap-1 text-xs">
+            <label className="gap-1 text-xs flex flex-col">
               <span className="text-muted-foreground">{selected === "alert" ? "Priority" : selected === "avatar" ? "Status" : "Variant"}</span>
               <NativeSelect value={variant} onChange={(e) => setVariant(e.target.value)} className="w-full">
                 {(selected === "button" ? BUTTON_VARIANTS : selected === "badge" ? BADGE_VARIANTS : selected === "alert" ? ALERT_PRIORITIES : AVATAR_STATUSES).map((v) => (
-                  <NativeSelectOption key={v} value={v}>{v}</NativeSelectOption>
+                  <NativeSelectOption key={v} value={v}>
+                    {v}
+                  </NativeSelectOption>
                 ))}
               </NativeSelect>
             </label>
           ) : null}
 
           {selected === "button" || selected === "badge" || selected === "avatar" || selected === "spinner" ? (
-            <label className="flex flex-col gap-1 text-xs">
+            <label className="gap-1 text-xs flex flex-col">
               <span className="text-muted-foreground">Size</span>
               <NativeSelect value={size} onChange={(e) => setSize(e.target.value as (typeof SIZES)[number])} className="w-full">
                 {SIZES.map((s) => (
-                  <NativeSelectOption key={s} value={s}>{s}</NativeSelectOption>
+                  <NativeSelectOption key={s} value={s}>
+                    {s}
+                  </NativeSelectOption>
                 ))}
               </NativeSelect>
             </label>
           ) : null}
 
           {selected === "button" || selected === "badge" || selected === "toggle" ? (
-            <label className="flex flex-col gap-1 text-xs">
+            <label className="gap-1 text-xs flex flex-col">
               <span className="text-muted-foreground">Effect</span>
               <NativeSelect value={effect} onChange={(e) => setEffect(e.target.value as (typeof EFFECTS)[number])} className="w-full">
                 {EFFECTS.map((ef) => (
-                  <NativeSelectOption key={ef} value={ef}>{ef}</NativeSelectOption>
+                  <NativeSelectOption key={ef} value={ef}>
+                    {ef}
+                  </NativeSelectOption>
                 ))}
               </NativeSelect>
             </label>
           ) : null}
 
           {selected === "slider" || selected === "progress" ? (
-            <label className="flex flex-col gap-1 text-xs">
+            <label className="gap-1 text-xs flex flex-col">
               <span className="text-muted-foreground">Value ({numericValue})</span>
               <Slider aria-label="Numeric value" value={numericValue} onValueChange={(v) => setNumericValue(Array.isArray(v) ? (v[0] ?? 0) : v)} />
             </label>
           ) : null}
 
           {selected === "input" || selected === "textarea" || selected === "checkbox" || selected === "switch" ? (
-            <label className="flex items-center justify-between text-xs">
+            <label className="text-xs flex items-center justify-between">
               <span>Invalid state</span>
               <Switch checked={invalid} onCheckedChange={setInvalid} aria-label="Invalid state" />
             </label>
           ) : null}
 
-          <label className="flex items-center justify-between text-xs">
+          <label className="text-xs flex items-center justify-between">
             <span>Disabled</span>
             <Switch checked={disabled} onCheckedChange={setDisabled} aria-label="Disabled" />
           </label>
 
           {selected === "button" ? (
-            <label className="flex items-center justify-between text-xs">
+            <label className="text-xs flex items-center justify-between">
               <span>Loading</span>
               <Switch checked={loading} onCheckedChange={setLoading} aria-label="Loading" />
             </label>

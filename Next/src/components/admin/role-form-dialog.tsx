@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { createEleuthiaTreaty, extractTreatyErrorMessage } from "@NamelessLiberty/eleuthia-lib/react"
 import type { RoleInfo } from "@NamelessLiberty/eleuthia-lib/react"
 import {
   Badge,
@@ -22,7 +23,6 @@ import {
   SelectValue,
   toast,
 } from "@NamelessLiberty/hephaestus"
-import { ROLES_API } from "./types"
 
 export interface RoleFormDialogProps {
   open: boolean
@@ -37,15 +37,10 @@ const SCOPE_GLOBAL = "__global__"
 const SCOPE_CUSTOM = "__custom__"
 const QUICK_PERMISSIONS = ["*", "eleuthia.roles.manage", "users.read", "users.write"]
 
-export function RoleFormDialog({
-  open,
-  onOpenChange,
-  role,
-  defaultScope,
-  knownAppIds,
-  onSaved,
-}: RoleFormDialogProps) {
+export function RoleFormDialog({ open, onOpenChange, role, defaultScope, knownAppIds, onSaved }: RoleFormDialogProps) {
+  const api = React.useMemo(() => createEleuthiaTreaty("/elysia"), [])
   const isEditing = Boolean(role)
+  const [availablePermissions, setAvailablePermissions] = React.useState<string[]>(QUICK_PERMISSIONS)
   const [scopeChoice, setScopeChoice] = React.useState(SCOPE_GLOBAL)
   const [customAppId, setCustomAppId] = React.useState("")
   const [name, setName] = React.useState("")
@@ -59,6 +54,15 @@ export function RoleFormDialog({
     if (!open) return
     setError(null)
     setPermInput("")
+    let active = true
+    void api.roles.permissions
+      .get()
+      .then(({ data, error: permError }) => {
+        if (!active || permError || !data?.permissions) return
+        const ids = data.permissions.map((p) => p.id)
+        setAvailablePermissions([...new Set([...QUICK_PERMISSIONS, ...ids])])
+      })
+      .catch(() => {})
     if (role) {
       setScopeChoice(role.appId ?? SCOPE_GLOBAL)
       setCustomAppId("")
@@ -66,15 +70,17 @@ export function RoleFormDialog({
       setDescription(role.description ?? "")
       setPermissions([...role.permissions])
     } else {
-      const initialScope =
-        defaultScope && defaultScope !== "all" ? defaultScope : SCOPE_GLOBAL
+      const initialScope = defaultScope && defaultScope !== "all" ? defaultScope : SCOPE_GLOBAL
       setScopeChoice(initialScope)
       setCustomAppId("")
       setName("")
       setDescription("")
       setPermissions([])
     }
-  }, [open, role, defaultScope])
+    return () => {
+      active = false
+    }
+  }, [api, open, role, defaultScope])
 
   const addPermissions = (raw: string) => {
     const tokens = raw
@@ -115,17 +121,15 @@ export function RoleFormDialog({
 
     const finalPermissions = [...permissions]
     if (permInput.trim()) {
-      for (const token of permInput.split(/[,\n\s]+/).map((t) => t.trim()).filter(Boolean)) {
+      for (const token of permInput
+        .split(/[,\n\s]+/)
+        .map((t) => t.trim())
+        .filter(Boolean)) {
         if (!finalPermissions.includes(token)) finalPermissions.push(token)
       }
     }
 
-    const resolvedAppId =
-      scopeChoice === SCOPE_GLOBAL
-        ? null
-        : scopeChoice === SCOPE_CUSTOM
-          ? customAppId.trim().toLowerCase()
-          : scopeChoice.trim().toLowerCase()
+    const resolvedAppId = scopeChoice === SCOPE_GLOBAL ? null : scopeChoice === SCOPE_CUSTOM ? customAppId.trim().toLowerCase() : scopeChoice.trim().toLowerCase()
 
     if (scopeChoice === SCOPE_CUSTOM && !resolvedAppId) {
       setError("Enter an app ID for this app-specific role.")
@@ -134,32 +138,21 @@ export function RoleFormDialog({
 
     setSubmitting(true)
     try {
-      const res = await fetch(
-        isEditing && role ? `${ROLES_API}/${encodeURIComponent(role.id)}` : ROLES_API,
-        {
-          method: isEditing ? "PATCH" : "POST",
-          credentials: "include",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(
-            isEditing
-              ? {
-                  name: name.trim().toLowerCase(),
-                  description: description.trim() || null,
-                  permissions: finalPermissions,
-                }
-              : {
-                  appId: resolvedAppId,
-                  name: name.trim().toLowerCase(),
-                  description: description.trim() || null,
-                  permissions: finalPermissions,
-                }
-          ),
-        }
-      )
+      const { error: treatyError } = isEditing && role
+        ? await api.roles({ id: role.id }).patch({
+            name: name.trim().toLowerCase(),
+            description: description.trim() || null,
+            permissions: finalPermissions,
+          })
+        : await api.roles.post({
+            appId: resolvedAppId,
+            name: name.trim().toLowerCase(),
+            description: description.trim() || null,
+            permissions: finalPermissions,
+          })
 
-      if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string }
-        setError(body.error ?? `Request failed (${res.status})`)
+      if (treatyError) {
+        setError(extractTreatyErrorMessage(treatyError, `Request failed (${String(treatyError.status)})`))
         return
       }
 
@@ -179,18 +172,13 @@ export function RoleFormDialog({
         <DialogHeader>
           <DialogTitle>{isEditing ? `Edit role "${role?.name}"` : "Create role"}</DialogTitle>
           <DialogDescription>
-            {isEditing
-              ? `Update name, description, or permissions for this ${role?.appId ? `${role.appId}` : "shared global"} role.`
-              : "Create a shared global role across all apps or scope it to a single app."}
+            {isEditing ? `Update name, description, or permissions for this ${role?.appId ? `${role.appId}` : "shared global"} role.` : "Create a shared global role across all apps or scope it to a single app."}
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-4">
+        <form onSubmit={(e) => void handleSubmit(e)} className="gap-4 flex flex-col">
           {error ? (
-            <div
-              role="alert"
-              className="rounded-(--radius-sm) border border-destructive/40 bg-[color-mix(in_srgb,var(--destructive)_12%,transparent)] px-3 py-2 text-xs text-destructive"
-            >
+            <div role="alert" className="px-3 py-2 text-xs rounded-(--radius-sm) border border-destructive/40 bg-[color-mix(in_srgb,var(--destructive)_12%,transparent)] text-destructive">
               {error}
             </div>
           ) : null}
@@ -212,52 +200,26 @@ export function RoleFormDialog({
                   <SelectItem value={SCOPE_CUSTOM}>Custom app ID…</SelectItem>
                 </SelectContent>
               </Select>
-              {scopeChoice === SCOPE_CUSTOM ? (
-                <Input
-                  aria-label="Custom app ID"
-                  value={customAppId}
-                  onChange={(e) => setCustomAppId(e.target.value)}
-                  placeholder="e.g. amadeus, borealis, akaromi"
-                />
-              ) : null}
+              {scopeChoice === SCOPE_CUSTOM ? <Input aria-label="Custom app ID" value={customAppId} onChange={(e) => setCustomAppId(e.target.value)} placeholder="e.g. amadeus, borealis, akaromi" /> : null}
             </div>
           ) : null}
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
             <div className="space-y-1.5">
               <Label htmlFor="admin-role-name">Role name</Label>
-              <Input
-                id="admin-role-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="admin, editor, moderator"
-                maxLength={64}
-                required
-              />
+              <Input id="admin-role-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="admin, editor, moderator" maxLength={64} required />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="admin-role-desc">Description</Label>
-              <Input
-                id="admin-role-desc"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Optional summary"
-                maxLength={240}
-              />
+              <Input id="admin-role-desc" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Optional summary" maxLength={240} />
             </div>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="admin-role-perm-input">Permissions</Label>
-            <div className="flex items-center gap-2">
-              <Input
-                id="admin-role-perm-input"
-                value={permInput}
-                onChange={(e) => setPermInput(e.target.value)}
-                onKeyDown={handlePermKeyDown}
-                placeholder="posts.write, media.*, *"
-              />
+            <div className="gap-2 flex items-center">
+              <Input id="admin-role-perm-input" value={permInput} onChange={(e) => setPermInput(e.target.value)} onKeyDown={handlePermKeyDown} placeholder="posts.write, media.*, *" />
               <Button
                 type="button"
                 variant="outline"
@@ -272,24 +234,17 @@ export function RoleFormDialog({
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Press Enter or comma to add. Supports exact keys,{" "}
-              <code className="rounded-(--radius-xs) bg-(--surface-well) px-1 py-0.5 text-[11px]">
-                namespace.*
-              </code>
-              , and{" "}
-              <code className="rounded-(--radius-xs) bg-(--surface-well) px-1 py-0.5 text-[11px]">
-                *
-              </code>
-              .
+              Press Enter or comma to add. Supports exact keys, <code className="px-1 py-0.5 rounded-(--radius-xs) bg-(--surface-well) text-[11px]">namespace.*</code>, and{" "}
+              <code className="px-1 py-0.5 rounded-(--radius-xs) bg-(--surface-well) text-[11px]">*</code>.
             </p>
 
-            <div className="flex flex-wrap gap-1.5">
-              {QUICK_PERMISSIONS.filter((p) => !permissions.includes(p)).map((perm) => (
+            <div className="gap-1.5 flex flex-wrap">
+              {availablePermissions.filter((p) => !permissions.includes(p)).map((perm) => (
                 <button
                   key={perm}
                   type="button"
                   onClick={() => addPermissions(perm)}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-(--radius-sm) border border-dashed border-border-strong px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+                  className="gap-1 px-2 py-0.5 inline-flex cursor-pointer items-center rounded-(--radius-sm) border border-dashed border-border-strong text-[11px] text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
                 >
                   <IconPlus className="size-2.5" aria-hidden="true" />
                   <span>{perm}</span>
@@ -298,20 +253,11 @@ export function RoleFormDialog({
             </div>
 
             {permissions.length > 0 ? (
-              <div className="flex flex-wrap gap-1.5 rounded-(--radius-sm) border border-border bg-(--surface-well)/50 p-2.5">
+              <div className="gap-1.5 p-2.5 flex flex-wrap rounded-(--radius-sm) border border-border bg-(--surface-well)/50">
                 {permissions.map((perm) => (
-                  <Badge
-                    key={perm}
-                    variant={perm === "*" ? "warning" : "dim"}
-                    size="s"
-                  >
+                  <Badge key={perm} variant={perm === "*" ? "warning" : "dim"} size="s">
                     <span>{perm}</span>
-                    <button
-                      type="button"
-                      aria-label={`Remove permission ${perm}`}
-                      onClick={() => removePermission(perm)}
-                      className="cursor-pointer opacity-70 hover:opacity-100"
-                    >
+                    <button type="button" aria-label={`Remove permission ${perm}`} onClick={() => removePermission(perm)} className="cursor-pointer opacity-70 hover:opacity-100">
                       <IconX className="size-3" aria-hidden="true" />
                     </button>
                   </Badge>

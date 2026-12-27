@@ -112,9 +112,7 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 const COUNTRY_CODE_START = 65
 const COUNTRY_CODE_END = 90
 const REGIONAL_INDICATOR_OFFSET = 127397
-const DEPRECATED_REGION_CODES = new Set([
-  "AN", "BU", "CS", "DD", "FX", "NH", "NT", "SU", "TP", "VD", "YD", "YU", "ZR", "ZZ", "XA", "XB", "XK",
-])
+const DEPRECATED_REGION_CODES = new Set(["AN", "BU", "CS", "DD", "FX", "NH", "NT", "SU", "TP", "VD", "YD", "YU", "ZR", "ZZ", "XA", "XB", "XK"])
 
 function getAllCountries(): Array<{ code: string; label: string }> {
   try {
@@ -141,13 +139,7 @@ function getAllCountries(): Array<{ code: string; label: string }> {
 
 function getAllTimezones(): Array<{ id: string; label: string }> {
   try {
-    const raw = Array.from(
-      new Set(
-        typeof Intl.supportedValuesOf === "function"
-          ? Intl.supportedValuesOf("timeZone")
-          : ["UTC", "America/New_York", "Europe/London", "Europe/Paris", "Asia/Tokyo"]
-      )
-    )
+    const raw = Array.from(new Set(typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : ["UTC", "America/New_York", "Europe/London", "Europe/Paris", "Asia/Tokyo"]))
     const now = new Date()
     return raw.map((tz) => {
       try {
@@ -182,7 +174,7 @@ function renderEffectLabel(effectId: string, label: string) {
     case "gradient":
       return (
         <span
-          className="inline-block font-bold"
+          className="font-bold inline-block"
           style={{
             backgroundImage: "linear-gradient(135deg, #2dd4bf 0%, #fde68a 50%, #fda4af 100%)",
             WebkitBackgroundClip: "text",
@@ -214,7 +206,7 @@ function renderEffectLabel(effectId: string, label: string) {
     case "gummy":
       return (
         <span
-          className="inline-block font-black"
+          className="font-black inline-block"
           style={{
             backgroundImage: "linear-gradient(180deg, #fff 0%, #f472b6 100%)",
             WebkitBackgroundClip: "text",
@@ -228,7 +220,7 @@ function renderEffectLabel(effectId: string, label: string) {
     case "prism":
       return (
         <span
-          className="inline-block font-black"
+          className="font-black inline-block"
           style={{
             backgroundImage: "linear-gradient(90deg, #a855f7, #3b82f6, #10b981, #f59e0b, #ef4444)",
             WebkitBackgroundClip: "text",
@@ -248,7 +240,7 @@ function renderEffectLabel(effectId: string, label: string) {
     case "chrome":
       return (
         <span
-          className="inline-block font-black"
+          className="font-black inline-block"
           style={{
             backgroundImage: "linear-gradient(180deg, #f8fafc 0%, #94a3b8 50%, #475569 100%)",
             WebkitBackgroundClip: "text",
@@ -281,19 +273,7 @@ interface SearchableOption {
   label: string
 }
 
-function SearchableSelect({
-  value,
-  options,
-  placeholder,
-  searchPlaceholder,
-  onValueChange,
-}: {
-  value: string
-  options: readonly SearchableOption[]
-  placeholder: string
-  searchPlaceholder: string
-  onValueChange: (val: string) => void
-}) {
+function SearchableSelect({ value, options, placeholder, searchPlaceholder, onValueChange }: { value: string; options: readonly SearchableOption[]; placeholder: string; searchPlaceholder: string; onValueChange: (val: string) => void }) {
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")
   const selected = options.find((o) => o.value === value)
@@ -311,15 +291,15 @@ function SearchableSelect({
         if (!next) setQuery("")
       }}
     >
-      <PopoverTrigger variant="outline" className="w-full justify-between font-normal">
+      <PopoverTrigger variant="outline" className="font-normal w-full justify-between">
         <span className={cn("truncate", !selected && "text-muted-foreground")}>{selected ? selected.label : placeholder}</span>
       </PopoverTrigger>
       <PopoverContent side="bottom" align="start" offset={6} className="z-[90]!">
-        <div className="flex flex-col gap-2">
+        <div className="gap-2 flex flex-col">
           <Input size="s" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={searchPlaceholder} autoFocus />
-          <div className="no-scrollbar flex max-h-56 flex-col gap-0.5 overflow-y-auto">
+          <div className="no-scrollbar max-h-56 gap-0.5 flex flex-col overflow-y-auto">
             {filtered.length === 0 ? (
-              <p className="py-3 text-center text-xs text-muted-foreground">No matches found</p>
+              <p className="py-3 text-xs text-center text-muted-foreground">No matches found</p>
             ) : (
               filtered.map((opt) => (
                 <button
@@ -331,8 +311,8 @@ function SearchableSelect({
                     setQuery("")
                   }}
                   className={cn(
-                    "flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-start text-xs transition-colors hover:bg-primary/16 hover:text-primary",
-                    opt.value === value && "bg-primary/16 font-semibold text-primary"
+                    "rounded-xl px-2.5 py-1.5 text-xs flex w-full cursor-pointer items-center justify-between text-start transition-colors hover:bg-primary/16 hover:text-primary",
+                    opt.value === value && "font-semibold bg-primary/16 text-primary"
                   )}
                 >
                   <span className="truncate">{opt.label}</span>
@@ -379,7 +359,7 @@ function AssetUploadBox({ label, url, underlayUrl, aspectRatio, fit = "cover", s
   }
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="gap-1.5 flex flex-col">
       <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" className="hidden" onChange={handleFile} />
       <Label>{label}</Label>
       <div
@@ -389,26 +369,19 @@ function AssetUploadBox({ label, url, underlayUrl, aspectRatio, fit = "cover", s
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") inputRef.current?.click()
         }}
-        className="group relative flex h-24 w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-accent/20 transition-colors hover:border-primary/50 hover:bg-accent/35"
+        className="group h-24 rounded-xl relative flex w-full cursor-pointer items-center justify-center overflow-hidden border border-dashed border-border bg-accent/20 transition-colors hover:border-primary/50 hover:bg-accent/35"
       >
         {url ? (
           <>
             {squircle ? (
-              <div className="relative flex size-16 items-center justify-center">
+              <div className="size-16 relative flex items-center justify-center">
                 {underlayUrl ? <img src={underlayUrl} alt="" className="size-14 rounded-xl object-cover" /> : null}
-                <img
-                  src={url}
-                  alt={label}
-                  className={cn(
-                    underlayUrl ? "pointer-events-none absolute inset-0 size-full scale-[1.15]" : "size-16 rounded-xl",
-                    fit === "cover" ? "object-cover" : "object-contain"
-                  )}
-                />
+                <img src={url} alt={label} className={cn(underlayUrl ? "inset-0 pointer-events-none absolute size-full scale-[1.15]" : "size-16 rounded-xl", fit === "cover" ? "object-cover" : "object-contain")} />
               </div>
             ) : (
-              <img src={url} alt={label} className={cn("h-full w-full", fit === "cover" ? "object-cover" : "object-contain p-1")} />
+              <img src={url} alt={label} className={cn("h-full w-full", fit === "cover" ? "object-cover" : "p-1 object-contain")} />
             )}
-            <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/55 opacity-0 transition-opacity group-hover:opacity-100">
+            <div className="inset-0 gap-2 absolute flex items-center justify-center bg-black/55 opacity-0 transition-opacity group-hover:opacity-100">
               <Button
                 type="button"
                 size="xs"
@@ -451,7 +424,7 @@ function AssetUploadBox({ label, url, underlayUrl, aspectRatio, fit = "cover", s
             </div>
           </>
         ) : (
-          <div className="flex flex-col items-center gap-1 text-xs text-muted-foreground">
+          <div className="gap-1 text-xs flex flex-col items-center text-muted-foreground">
             <IconUpload className="size-4" />
             <span>Upload Image</span>
           </div>
@@ -509,10 +482,10 @@ export function EleuthiaProfileSettings() {
       return
     }
     let active = true
-    api.eleuthia.profile
+    api.profile
       .get()
-      .then(({ data }) => {
-        if (!active || !data || !("profile" in data)) return
+      .then(({ data, error }) => {
+        if (!active || error || !data?.profile) return
         const p = data.profile
         setForm({
           displayName: p.displayName ?? "",
@@ -550,7 +523,7 @@ export function EleuthiaProfileSettings() {
   const patchSection = async (section: string, payload: Record<string, unknown>) => {
     setSavingSection(section)
     try {
-      const { error } = await api.eleuthia.profile.patch(payload)
+      const { error } = await api.profile.patch(payload)
       if (error) {
         addAlert({ priority: "high", header: `Failed to save ${section}`, body: "Please try again.", duration: 4000 })
         return
@@ -576,8 +549,9 @@ export function EleuthiaProfileSettings() {
       }
       for (const [assetType, file] of Object.entries(pendingFiles) as Array<[AssetType, File | null]>) {
         if (file instanceof File) {
-          const { data, error } = await api.eleuthia.profile.assets.post({ file, assetType })
-          if (error || !data || !("url" in data)) {
+          const prefix = `${user?.id ?? "user"}-${assetType}`.slice(0, 64)
+          const { data, error } = await api.eleuthia.assets.post({ file, prefix })
+          if (error || !data?.url) {
             const msg = error && typeof error === "object" && "value" in error ? String((error.value as { error?: string })?.error ?? "Upload failed") : "Upload failed"
             addAlert({ priority: "high", header: `Failed to upload ${assetType}`, body: msg, duration: 5000 })
             return
@@ -587,7 +561,7 @@ export function EleuthiaProfileSettings() {
           nextUrls[assetType] = null
         }
       }
-      const { error } = await api.eleuthia.profile.patch({
+      const { error } = await api.profile.patch({
         avatarUrl: nextUrls.avatar,
         avatarFrame: nextUrls.avatarFrame,
         bannerUrl: nextUrls.banner,
@@ -635,7 +609,7 @@ export function EleuthiaProfileSettings() {
 
   if (loading) {
     return (
-      <div className="flex h-40 items-center justify-center">
+      <div className="h-40 flex items-center justify-center">
         <Spinner />
       </div>
     )
@@ -646,45 +620,37 @@ export function EleuthiaProfileSettings() {
   const birthdayDate = parseBirthdayDate(form.birthday)
 
   return (
-    <div className="flex flex-col gap-4 pb-8">
+    <div className="gap-4 pb-8 flex flex-col">
       <Card effect="frost" data-settings-section="identity">
         <CardHeader>
           <CardTitle>Identity</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="grid gap-1.5">
+        <CardContent className="gap-3 grid">
+          <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
+            <div className="gap-1.5 grid">
               <Label htmlFor="profile-display-name">Display name</Label>
               <Input id="profile-display-name" value={form.displayName} onChange={(e) => setField("displayName", e.target.value)} placeholder="Display name" />
             </div>
-            <div className="grid gap-1.5">
+            <div className="gap-1.5 grid">
               <Label htmlFor="profile-pronouns">Pronouns</Label>
               <Input id="profile-pronouns" value={form.pronouns} onChange={(e) => setField("pronouns", e.target.value)} placeholder="they/them" />
             </div>
           </div>
-          <div className="grid gap-1.5">
+          <div className="gap-1.5 grid">
             <Label htmlFor="profile-status">Status</Label>
             <Input id="profile-status" value={form.status} onChange={(e) => setField("status", e.target.value)} placeholder="What are you up to?" />
           </div>
-          <div className="grid gap-1.5">
+          <div className="gap-1.5 grid">
             <Label htmlFor="profile-about">About me</Label>
             {isEditingAbout ? (
-              <Textarea
-                id="profile-about"
-                value={form.aboutMe}
-                onChange={(e) => setField("aboutMe", e.target.value)}
-                onBlur={() => setIsEditingAbout(false)}
-                placeholder="Markdown supported..."
-                rows={4}
-                autoFocus
-              />
+              <Textarea id="profile-about" value={form.aboutMe} onChange={(e) => setField("aboutMe", e.target.value)} onBlur={() => setIsEditingAbout(false)} placeholder="Markdown supported..." rows={4} autoFocus />
             ) : (
               <div
                 role="button"
                 tabIndex={0}
                 onClick={() => setIsEditingAbout(true)}
                 onFocus={() => setIsEditingAbout(true)}
-                className="min-h-24 cursor-text rounded-xl border border-border bg-surface/40 p-3 transition-colors hover:border-primary/40"
+                className="min-h-24 rounded-xl p-3 cursor-text border border-border bg-surface/40 transition-colors hover:border-primary/40"
               >
                 {form.aboutMe.trim() ? (
                   <Markdown size="s" className="[&_p]:whitespace-pre-wrap">
@@ -696,7 +662,7 @@ export function EleuthiaProfileSettings() {
               </div>
             )}
           </div>
-          <div className="flex justify-end pt-1">
+          <div className="pt-1 flex justify-end">
             <Button
               type="button"
               size="s"
@@ -720,9 +686,9 @@ export function EleuthiaProfileSettings() {
         <CardHeader>
           <CardTitle>Name styling</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="grid gap-1.5">
+        <CardContent className="gap-3 grid">
+          <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
+            <div className="gap-1.5 grid">
               <Label>Font</Label>
               <Select value={form.nameFont || "default"} onValueChange={(v) => setField("nameFont", v)}>
                 <SelectTrigger style={selectedFont ? { fontFamily: selectedFont.fontFamily } : undefined}>
@@ -737,7 +703,7 @@ export function EleuthiaProfileSettings() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid gap-1.5">
+            <div className="gap-1.5 grid">
               <Label>Effect</Label>
               <Select value={form.nameEffect || "solid"} onValueChange={(v) => setField("nameEffect", v)}>
                 <SelectTrigger>
@@ -753,19 +719,19 @@ export function EleuthiaProfileSettings() {
               </Select>
             </div>
           </div>
-          <div className="grid gap-1.5">
+          <div className="gap-1.5 grid">
             <Label>Profile accent color</Label>
             <Popover>
-              <PopoverTrigger variant="outline" className="w-full justify-start gap-2 font-normal">
+              <PopoverTrigger variant="outline" className="gap-2 font-normal w-full justify-start">
                 <span className="size-3.5 shrink-0 rounded-full border border-border" style={{ backgroundColor: accentPreview }} />
                 <span className="truncate">{formatAccentColorLabel(form.accentColor)}</span>
               </PopoverTrigger>
-              <PopoverContent side="bottom" align="start" offset={6} className="z-[90]! w-64">
+              <PopoverContent side="bottom" align="start" offset={6} className="w-64 z-[90]!">
                 <ColorSelector value={form.accentColor} onValueChange={(c) => setField("accentColor", c)} allowCustom />
               </PopoverContent>
             </Popover>
           </div>
-          <div className="flex justify-end pt-1">
+          <div className="pt-1 flex justify-end">
             <Button
               type="button"
               size="s"
@@ -788,8 +754,8 @@ export function EleuthiaProfileSettings() {
         <CardHeader>
           <CardTitle>Profile Picture &amp; Banners</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <CardContent className="gap-4 grid">
+          <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
             <AssetUploadBox
               label="Profile Picture"
               url={form.avatarUrl}
@@ -812,7 +778,7 @@ export function EleuthiaProfileSettings() {
               onOpenCropper={(file, aspectRatio, title, onComplete) => setCropState({ file, aspectRatio, title, onComplete })}
             />
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="gap-3 sm:grid-cols-3 grid grid-cols-1">
             <AssetUploadBox
               label="Banner"
               url={form.bannerUrl}
@@ -841,7 +807,7 @@ export function EleuthiaProfileSettings() {
               onOpenCropper={(file, aspectRatio, title, onComplete) => setCropState({ file, aspectRatio, title, onComplete })}
             />
           </div>
-          <div className="flex justify-end pt-1">
+          <div className="pt-1 flex justify-end">
             <Button type="button" size="s" disabled={savingSection === "Images"} onClick={() => void handleSaveImages()}>
               {savingSection === "Images" ? "Saving..." : "Save Images"}
             </Button>
@@ -853,12 +819,12 @@ export function EleuthiaProfileSettings() {
         <CardHeader>
           <CardTitle>Personal &amp; Links</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="grid gap-1.5">
+        <CardContent className="gap-3 grid">
+          <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
+            <div className="gap-1.5 grid">
               <Label>Birthday</Label>
               <Popover open={birthdayOpen} onOpenChange={setBirthdayOpen}>
-                <PopoverTrigger variant="outline" className="w-full justify-start gap-2 font-normal">
+                <PopoverTrigger variant="outline" className="gap-2 font-normal w-full justify-start">
                   <IconCalendar className="size-3.5 text-muted-foreground" />
                   <span>{form.birthday || "Select birthday"}</span>
                 </PopoverTrigger>
@@ -879,7 +845,7 @@ export function EleuthiaProfileSettings() {
                 </PopoverContent>
               </Popover>
             </div>
-            <div className="grid gap-1.5">
+            <div className="gap-1.5 grid">
               <Label>Timezone</Label>
               <SearchableSelect
                 value={form.timezone}
@@ -890,43 +856,42 @@ export function EleuthiaProfileSettings() {
               />
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="grid gap-1.5">
+          <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
+            <div className="gap-1.5 grid">
               <Label>Country</Label>
-              <SearchableSelect
-                value={form.country}
-                options={countries.map((c) => ({ value: c.code, label: c.label }))}
-                placeholder="Select country"
-                searchPlaceholder="Search country..."
-                onValueChange={(v) => setField("country", v)}
-              />
+              <SearchableSelect value={form.country} options={countries.map((c) => ({ value: c.code, label: c.label }))} placeholder="Select country" searchPlaceholder="Search country..." onValueChange={(v) => setField("country", v)} />
             </div>
-            <div className="grid gap-1.5">
+            <div className="gap-1.5 grid">
               <Label htmlFor="profile-region">Region / City / State</Label>
               <Input id="profile-region" value={form.region} onChange={(e) => setField("region", e.target.value)} placeholder="City, State" />
             </div>
           </div>
-          <div className="grid gap-1.5">
+          <div className="gap-1.5 grid">
             <Label htmlFor="profile-website">Website</Label>
             <Input id="profile-website" value={form.website} onChange={(e) => setField("website", e.target.value)} placeholder="https://example.com" />
           </div>
-          <div className="grid gap-2">
+          <div className="gap-2 grid">
             <Label>External links</Label>
             {form.externalLinks.map((link, idx) => (
-              <div key={`${link.label}-${idx}`} className="flex items-center justify-between gap-2 rounded-xl border border-border px-3 py-1.5 text-xs">
-                <span className="truncate font-medium">{link.label}</span>
+              <div key={`${link.label}-${idx}`} className="gap-2 rounded-xl px-3 py-1.5 text-xs flex items-center justify-between border border-border">
+                <span className="font-medium truncate">{link.label}</span>
                 <span className="truncate text-muted-foreground">{link.url}</span>
                 <Button
                   type="button"
                   size="xs"
                   variant="ghost"
-                  onClick={() => setField("externalLinks", form.externalLinks.filter((_, i) => i !== idx))}
+                  onClick={() =>
+                    setField(
+                      "externalLinks",
+                      form.externalLinks.filter((_, i) => i !== idx)
+                    )
+                  }
                 >
                   Remove
                 </Button>
               </div>
             ))}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_2fr_auto]">
+            <div className="gap-2 sm:grid-cols-[1fr_2fr_auto] grid grid-cols-1">
               <Input size="s" value={newLinkLabel} onChange={(e) => setNewLinkLabel(e.target.value)} placeholder="Label (e.g. GitHub)" />
               <Input size="s" value={newLinkUrl} onChange={(e) => setNewLinkUrl(e.target.value)} placeholder="https://..." />
               <Button type="button" size="s" variant="outline" onClick={addExternalLink}>
@@ -934,7 +899,7 @@ export function EleuthiaProfileSettings() {
               </Button>
             </div>
           </div>
-          <div className="flex justify-end pt-1">
+          <div className="pt-1 flex justify-end">
             <Button
               type="button"
               size="s"

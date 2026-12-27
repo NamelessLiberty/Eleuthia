@@ -35,7 +35,10 @@ import { createEleuthiaTreaty } from "./treaty"
 interface ApiKeyRow {
   id: string
   name: string
-  prefix: string
+  publicId: string
+  prefixPreview: string
+  scopes: string[]
+  allowedApps: string[]
   disabled: boolean
   expiresAt: string | null
   lastUsedAt: string | null
@@ -44,7 +47,7 @@ interface ApiKeyRow {
 
 const MS_PER_DAY = 86_400_000
 const TOOLTIP_DELAY_MS = 150
-const MASKED_KEY_DISPLAY = "eleuthia_key_••••••••••••••••••••••••••••••••"
+const MASKED_KEY_DISPLAY = "eleuthia_k_••••••••••••••••••••••••••••••••"
 
 const EXPIRY_OPTIONS = [
   { id: "never", label: "Never expires", days: null },
@@ -87,7 +90,7 @@ export function EleuthiaApiKeysSettings() {
   const load = React.useCallback(async () => {
     setLoading(true)
     try {
-      const { data } = await api.eleuthia.auth.apikeys.get()
+      const { data } = await api["api-keys"].get()
       if (data?.apiKeys) setKeys(data.apiKeys)
     } finally {
       setLoading(false)
@@ -105,7 +108,7 @@ export function EleuthiaApiKeysSettings() {
     try {
       const option = EXPIRY_OPTIONS.find((o) => o.id === expiryPreset)
       const expiresAt = option?.days ? new Date(Date.now() + option.days * MS_PER_DAY).toISOString() : undefined
-      const { data, error } = await api.eleuthia.auth.apikeys.post({ name: name.trim(), expiresAt })
+      const { data, error } = await api["api-keys"].post({ name: name.trim(), expiresAt })
       if (error || !data) {
         toast.error("Failed to create API key")
         return
@@ -113,7 +116,7 @@ export function EleuthiaApiKeysSettings() {
       setName("")
       setExpiryPreset("never")
       setRevealSecret(false)
-      setCreatedSecret(data.key)
+      setCreatedSecret(data.secretKey)
       toast.success("API key created")
       await load()
     } finally {
@@ -123,7 +126,7 @@ export function EleuthiaApiKeysSettings() {
 
   const handleRename = async (keyId: string) => {
     if (!editingName.trim()) return
-    const { error } = await api.eleuthia.auth.apikeys({ keyId }).patch({ name: editingName.trim() })
+    const { error } = await api["api-keys"]({ id: keyId }).patch({ name: editingName.trim() })
     if (error) {
       toast.error("Failed to rename API key")
       return
@@ -135,7 +138,7 @@ export function EleuthiaApiKeysSettings() {
   }
 
   const handleToggleDisabled = async (key: ApiKeyRow) => {
-    const { error } = await api.eleuthia.auth.apikeys({ keyId: key.id }).patch({ disabled: !key.disabled })
+    const { error } = await api["api-keys"]({ id: key.id }).patch({ disabled: !key.disabled })
     if (error) {
       toast.error("Failed to update API key")
       return
@@ -144,28 +147,16 @@ export function EleuthiaApiKeysSettings() {
     await load()
   }
 
-  const handleRotate = async (keyId: string) => {
-    const { data, error } = await api.eleuthia.auth.apikeys({ keyId }).rotate.post()
-    if (error || !data) {
-      toast.error("Failed to rotate API key")
-      return
-    }
-    setRevealSecret(false)
-    setCreatedSecret(data.key)
-    toast.success("API key rotated")
-    await load()
-  }
-
   const filtered = React.useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return keys
-    return keys.filter((k) => k.name.toLowerCase().includes(q) || k.prefix.toLowerCase().includes(q))
+    return keys.filter((k) => k.name.toLowerCase().includes(q) || k.prefixPreview.toLowerCase().includes(q))
   }, [keys, search])
 
   return (
-    <div className="flex flex-col gap-4 pb-8">
+    <div className="gap-4 pb-8 flex flex-col">
       <Card effect="frost">
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
+        <CardHeader className="gap-2 flex flex-row items-center justify-between">
           <CardTitle>API Keys</CardTitle>
           <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
             <TooltipTrigger>
@@ -176,8 +167,8 @@ export function EleuthiaApiKeysSettings() {
             <TooltipContent>Refresh</TooltipContent>
           </Tooltip>
         </CardHeader>
-        <CardContent className="grid gap-3">
-          <form onSubmit={handleCreate} className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_140px_auto]">
+        <CardContent className="gap-3 grid">
+          <form onSubmit={handleCreate} className="gap-2 sm:grid-cols-[1fr_140px_auto] grid grid-cols-1">
             <Input size="s" value={name} onChange={(e) => setName(e.target.value)} placeholder="Key name (e.g. CLI token)" required />
             <Select value={expiryPreset} onValueChange={setExpiryPreset}>
               <SelectTrigger size="s">
@@ -196,27 +187,18 @@ export function EleuthiaApiKeysSettings() {
             </Button>
           </form>
 
-          {keys.length > 0 ? (
-            <Input size="s" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search API keys..." />
-          ) : null}
+          {keys.length > 0 ? <Input size="s" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search API keys..." /> : null}
 
           {createdSecret ? (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/40 bg-primary/10 p-3 text-xs">
+            <div className="gap-2 rounded-xl p-3 text-xs flex items-center justify-between border border-primary/40 bg-primary/10">
               <div className="min-w-0">
                 <div className="mb-1 font-medium">Copy your new API key now (shown once):</div>
                 <code className="block font-mono text-[11px] break-all">{revealSecret ? createdSecret : MASKED_KEY_DISPLAY}</code>
               </div>
-              <div className="flex shrink-0 items-center gap-1">
+              <div className="gap-1 flex shrink-0 items-center">
                 <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
                   <TooltipTrigger>
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="outline"
-                      iconOnly
-                      aria-label={revealSecret ? "Hide key" : "Reveal key"}
-                      onClick={() => setRevealSecret((r) => !r)}
-                    >
+                    <Button type="button" size="xs" variant="outline" iconOnly aria-label={revealSecret ? "Hide key" : "Reveal key"} onClick={() => setRevealSecret((r) => !r)}>
                       {revealSecret ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
                     </Button>
                   </TooltipTrigger>
@@ -251,13 +233,13 @@ export function EleuthiaApiKeysSettings() {
           ) : filtered.length === 0 ? (
             <p className="text-xs text-muted-foreground">{keys.length === 0 ? "No API keys created yet." : "No matching API keys."}</p>
           ) : (
-            <div className="grid gap-2">
+            <div className="gap-2 grid">
               {filtered.map((k) => {
                 const status = getKeyStatus(k)
                 return (
-                  <div key={k.id} className="flex items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 text-xs">
+                  <div key={k.id} className="gap-2 rounded-xl px-3 py-2 text-xs flex items-center justify-between border border-border">
                     {editingId === k.id ? (
-                      <div className="flex flex-1 items-center gap-1.5">
+                      <div className="gap-1.5 flex flex-1 items-center">
                         <Input size="s" value={editingName} onChange={(e) => setEditingName(e.target.value)} />
                         <Button type="button" size="xs" iconOnly aria-label="Save name" onClick={() => void handleRename(k.id)}>
                           <IconCheck className="size-3.5" />
@@ -269,42 +251,27 @@ export function EleuthiaApiKeysSettings() {
                     ) : (
                       <>
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="truncate font-medium">{k.name}</span>
+                          <div className="gap-2 flex items-center">
+                            <span className="font-medium truncate">{k.name}</span>
                             <Badge variant={status.variant} size="xs">
                               {status.label}
                             </Badge>
                           </div>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
-                            <span className="font-mono">{k.prefix}...</span>
+                          <div className="mt-0.5 gap-x-3 gap-y-0.5 flex flex-wrap items-center text-[11px] text-muted-foreground">
+                            <span className="font-mono">{k.prefixPreview}...</span>
                             <span>Created: {formatDate(k.createdAt)}</span>
                             <span>Last used: {formatDate(k.lastUsedAt)}</span>
                             {k.expiresAt ? <span>Expires: {formatDate(k.expiresAt)}</span> : null}
                           </div>
                         </div>
-                        <div className="flex shrink-0 items-center gap-1">
+                        <div className="gap-1 flex shrink-0 items-center">
                           <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
                             <TooltipTrigger>
-                              <Button
-                                type="button"
-                                size="xs"
-                                variant="outline"
-                                iconOnly
-                                aria-label={k.disabled ? "Enable key" : "Disable key"}
-                                onClick={() => void handleToggleDisabled(k)}
-                              >
+                              <Button type="button" size="xs" variant="outline" iconOnly aria-label={k.disabled ? "Enable key" : "Disable key"} onClick={() => void handleToggleDisabled(k)}>
                                 {k.disabled ? <IconPlayerPlay className="size-3.5" /> : <IconPlayerPause className="size-3.5" />}
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>{k.disabled ? "Enable" : "Disable"}</TooltipContent>
-                          </Tooltip>
-                          <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
-                            <TooltipTrigger>
-                              <Button type="button" size="xs" variant="outline" iconOnly aria-label="Rotate key" onClick={() => void handleRotate(k.id)}>
-                                <IconRefresh className="size-3.5" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>Rotate</TooltipContent>
                           </Tooltip>
                           <Tooltip delayDuration={TOOLTIP_DELAY_MS}>
                             <TooltipTrigger>
@@ -333,7 +300,7 @@ export function EleuthiaApiKeysSettings() {
                                 iconOnly
                                 aria-label="Revoke key"
                                 onClick={async () => {
-                                  const { error } = await api.eleuthia.auth.apikeys({ keyId: k.id }).delete()
+                                  const { error } = await api["api-keys"]({ id: k.id }).delete()
                                   if (!error) {
                                     toast.success("API key revoked")
                                     await load()

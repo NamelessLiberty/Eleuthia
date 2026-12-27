@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 
 const rootDir = resolve(import.meta.dir, "..")
-const envFilePath = resolve(rootDir, ".env.eleuthia")
+const envFilePath = resolve(rootDir, "Elysia", ".env")
 const configPath = resolve(rootDir, "eleuthia.json")
 
 function loadDotEnv(filePath: string): Record<string, string> {
@@ -32,12 +32,12 @@ if (!identifier) {
 const envVars = { ...loadDotEnv(envFilePath), ...Bun.env }
 const secret = envVars.INTERNAL_SERVICE_SECRET
 if (!secret) {
-  console.error("Missing INTERNAL_SERVICE_SECRET in .env.eleuthia or environment")
+  console.error("Missing INTERNAL_SERVICE_SECRET in Elysia/.env or environment")
   process.exit(1)
 }
 
 const config = JSON.parse(readFileSync(configPath, "utf-8")) as { elysia?: { port?: number } }
-const baseUrl = (envVars.ELEUTHIA_URL || `http://localhost:${config.elysia?.port ?? 11005}`).replace(/\/$/, "")
+const baseUrl = (envVars.ELYSIA_URL || `http://localhost:${config.elysia?.port ?? 11000}`).replace(/\/$/, "")
 
 const headers = {
   "x-service-secret": secret,
@@ -88,13 +88,9 @@ if (!adminRole) {
 }
 
 // 2. Find user by exact username or email (case-insensitive)
-const { users } = await api<{ users: AdminUser[] }>(
-  `/eleuthia/admin/users?search=${encodeURIComponent(identifier)}`
-)
+const { users } = await api<{ users: AdminUser[] }>(`/eleuthia/admin/users?search=${encodeURIComponent(identifier)}`)
 const needle = identifier.toLowerCase()
-const user = users.find(
-  (u) => u.username.toLowerCase() === needle || (u.email?.toLowerCase() ?? "") === needle
-)
+const user = users.find((u) => u.username.toLowerCase() === needle || (u.email?.toLowerCase() ?? "") === needle)
 
 if (!user) {
   console.error(`User "${identifier}" not found`)

@@ -36,10 +36,7 @@ export const sidebarConfig: EleuthiaSidebarSection[] = [
   },
 ]
 
-export function filterSidebarConfig(
-  config: readonly EleuthiaSidebarSection[],
-  roles: readonly string[]
-): AppSidebarConfig {
+export function filterSidebarConfig(config: readonly EleuthiaSidebarSection[], roles: readonly string[]): AppSidebarConfig {
   const isAdmin = hasRole(roles, "admin")
   return config
     .filter((section) => !section.adminOnly || isAdmin)

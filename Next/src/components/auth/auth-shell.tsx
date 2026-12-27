@@ -49,9 +49,9 @@ import {
   useHephaestusI18n,
   useTheme,
 } from "@NamelessLiberty/hephaestus"
-import { createEleuthiaTreaty } from "@NamelessLiberty/eleuthia-lib/react"
+import { createEleuthiaTreaty, extractTreatyErrorMessage } from "@NamelessLiberty/eleuthia-lib/react"
 import { DEFAULT_API_BASE_URL, DEFAULT_HOME_HREF, DEFAULT_LOGIN_HREF, DEFAULT_REGISTER_HREF, PASSWORD_RULE_COUNT } from "../../constants"
-import { base64UrlToUint8Array } from "./auth-helpers"
+import { arrayBufferToBase64Url, base64UrlToUint8Array } from "./auth-helpers"
 import { AuthMediaPanel } from "./auth-media-panel"
 import { evaluatePassword } from "./password-rules"
 
@@ -65,14 +65,9 @@ export interface AuthSessionUser {
 
 export interface AuthTokenResult {
   accessToken: string
-  refreshToken: string
+  refreshToken?: string
   expiresAt: string
   user: AuthSessionUser
-}
-
-interface ExternalProviderItem {
-  id: string
-  name: string
 }
 
 interface QuickConnectSession {
@@ -159,32 +154,31 @@ function formatRemainingTime(seconds: number): string {
   return `${mins}:${String(secs).padStart(TIME_PAD_LEN, "0")}`
 }
 
-function extractTreatyErrorMessage(
-  err: { status?: unknown; value?: unknown } | null | undefined,
-  fallback: string
-): string {
-  if (!err) return fallback
-  if (err.status === 429) {
-    if (err.value && typeof err.value === "object" && "error" in err.value && typeof err.value.error === "string") {
-      return err.value.error
-    }
-    return "Too many requests. Please wait a moment and try again."
+function serializeAssertionCredential(credential: PublicKeyCredential): Record<string, unknown> {
+  const maybeToJSON = (credential as unknown as { toJSON?: () => Record<string, unknown> }).toJSON
+  if (typeof maybeToJSON === "function") {
+    return maybeToJSON.call(credential)
   }
-  if (typeof err.value === "string" && err.value.trim()) {
-    return err.value
+  const resp = credential.response as AuthenticatorAssertionResponse
+  return {
+    id: credential.id,
+    rawId: arrayBufferToBase64Url(credential.rawId),
+    type: credential.type,
+    authenticatorAttachment: credential.authenticatorAttachment ?? undefined,
+    response: {
+      clientDataJSON: arrayBufferToBase64Url(resp.clientDataJSON),
+      authenticatorData: arrayBufferToBase64Url(resp.authenticatorData),
+      signature: arrayBufferToBase64Url(resp.signature),
+      userHandle: resp.userHandle ? arrayBufferToBase64Url(resp.userHandle) : undefined,
+    },
+    clientExtensionResults: credential.getClientExtensionResults(),
   }
-  if (err.value && typeof err.value === "object") {
-    const obj = err.value as { error?: unknown; message?: unknown }
-    if (typeof obj.error === "string" && obj.error.trim()) return obj.error
-    if (typeof obj.message === "string" && obj.message.trim()) return obj.message
-  }
-  return fallback
 }
 
 function InlineFieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null
   return (
-    <p id={id} role="alert" className="flex items-center gap-1.5 text-xs font-medium text-destructive">
+    <p id={id} role="alert" className="gap-1.5 text-xs font-medium flex items-center text-destructive">
       <IconAlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
       <span>{message}</span>
     </p>
@@ -206,21 +200,21 @@ function AuthFooterControls() {
   const currentTheme = theme ?? "amoled"
 
   return (
-    <div className="flex w-full max-w-[880px] flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
+    <div className="gap-2 px-1 text-xs flex w-full max-w-[880px] flex-wrap items-center justify-between text-muted-foreground">
       <Dropdown>
         <DropdownTrigger variant="ghost" size="s" className="gap-2 text-xs font-medium text-muted-foreground hover:text-foreground">
           <Flag code={currentFlagCode} type="rectangle" size="xs" decorative />
           <span>{currentGroup?.nativeLabel ?? currentLocale}</span>
           <IconChevronDown className="size-3.5 opacity-70" />
         </DropdownTrigger>
-        <DropdownContent side="top" align="start" offset={6} className="scrollbar scrollbar-thin max-h-72 min-w-48 overflow-y-auto">
+        <DropdownContent side="top" align="start" offset={6} className="scrollbar max-h-72 min-w-48 scrollbar-thin overflow-y-auto">
           {LOCALE_GROUPS.map((group) => {
             const isGroupActive = group.variants.some((v) => v.code === currentLocale)
             if (group.variants.length > 1) {
               return (
                 <DropdownSub key={group.id}>
-                  <DropdownSubTrigger className={cn("justify-between text-xs", isGroupActive && "font-semibold text-primary")}>
-                    <span className="flex min-w-0 items-center gap-2">
+                  <DropdownSubTrigger className={cn("text-xs justify-between", isGroupActive && "font-semibold text-primary")}>
+                    <span className="min-w-0 gap-2 flex items-center">
                       <Flag code={group.flagCode} type="rectangle" size="xs" decorative />
                       <span className="truncate">{group.nativeLabel}</span>
                     </span>
@@ -229,12 +223,8 @@ function AuthFooterControls() {
                     {group.variants.map((variant) => {
                       const isCurrent = variant.code === currentLocale
                       return (
-                        <DropdownItem
-                          key={variant.code}
-                          onClick={() => setLocale(variant.code)}
-                          className={cn("justify-between text-xs", isCurrent && "font-semibold text-primary")}
-                        >
-                          <span className="flex min-w-0 items-center gap-2">
+                        <DropdownItem key={variant.code} onClick={() => setLocale(variant.code)} className={cn("text-xs justify-between", isCurrent && "font-semibold text-primary")}>
+                          <span className="min-w-0 gap-2 flex items-center">
                             <Flag code={variant.flagCode} type="rectangle" size="xs" decorative />
                             <span className="truncate">{variant.label}</span>
                           </span>
@@ -249,12 +239,8 @@ function AuthFooterControls() {
             const singleCode = group.defaultLocale
             const isCurrent = currentLocale === singleCode
             return (
-              <DropdownItem
-                key={group.id}
-                onClick={() => setLocale(singleCode)}
-                className={cn("justify-between text-xs", isCurrent && "font-semibold text-primary")}
-              >
-                <span className="flex min-w-0 items-center gap-2">
+              <DropdownItem key={group.id} onClick={() => setLocale(singleCode)} className={cn("text-xs justify-between", isCurrent && "font-semibold text-primary")}>
+                <span className="min-w-0 gap-2 flex items-center">
                   <Flag code={group.flagCode} type="rectangle" size="xs" decorative />
                   <span className="truncate">{group.nativeLabel}</span>
                 </span>
@@ -275,12 +261,8 @@ function AuthFooterControls() {
           {HEPHAESTUS_THEMES.map((tName: (typeof HEPHAESTUS_THEMES)[number]) => {
             const isCurrent = currentTheme === tName
             return (
-              <DropdownItem
-                key={tName}
-                onClick={() => setTheme(tName)}
-                className={cn("justify-between text-xs", isCurrent && "font-semibold text-primary")}
-              >
-                <span className="flex items-center gap-2">
+              <DropdownItem key={tName} onClick={() => setTheme(tName)} className={cn("text-xs justify-between", isCurrent && "font-semibold text-primary")}>
+                <span className="gap-2 flex items-center">
                   <ThemeIcon theme={tName} />
                   <span className="capitalize">{tName}</span>
                 </span>
@@ -301,10 +283,10 @@ function AccountChip({ label, onClick, disabled }: { label: string; onClick: () 
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="pressable inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-surface-high py-1 ps-1 pe-3 text-xs font-medium text-foreground transition-colors hover:bg-surface-highest disabled:pointer-events-none disabled:opacity-50"
+      className="pressable gap-2 py-1 ps-1 pe-3 text-xs font-medium inline-flex max-w-full items-center rounded-full border border-border bg-surface-high text-foreground transition-colors hover:bg-surface-highest disabled:pointer-events-none disabled:opacity-50"
     >
       <Avatar size="xs" className="size-5 rounded-full">
-        <AvatarFallback className="text-[10px] font-bold">{initial}</AvatarFallback>
+        <AvatarFallback className="font-bold text-[10px]">{initial}</AvatarFallback>
       </Avatar>
       <span className="max-w-52 truncate">{label}</span>
       <IconChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
@@ -312,20 +294,8 @@ function AccountChip({ label, onClick, disabled }: { label: string; onClick: () 
   )
 }
 
-function QuickConnectStep({
-  code,
-  expiresAt,
-  onBack,
-  onRegenerate,
-}: {
-  code: string
-  expiresAt: string
-  onBack: () => void
-  onRegenerate: () => void
-}) {
-  const [remainingSeconds, setRemainingSeconds] = React.useState(() =>
-    Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / MS_PER_SECOND))
-  )
+function QuickConnectStep({ code, expiresAt, onBack, onRegenerate }: { code: string; expiresAt: string; onBack: () => void; onRegenerate: () => void }) {
+  const [remainingSeconds, setRemainingSeconds] = React.useState(() => Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / MS_PER_SECOND)))
 
   React.useEffect(() => {
     const update = () => {
@@ -339,16 +309,14 @@ function QuickConnectStep({
   const isExpired = remainingSeconds <= 0
 
   return (
-    <div className="flex h-full flex-col justify-between gap-4">
+    <div className="gap-4 flex h-full flex-col justify-between">
       <div className="space-y-4">
         <p className="text-sm text-muted-foreground">On a signed-in device, open Security Settings and approve this link code:</p>
 
-        <div className="rounded-(--radius-md) border border-border bg-surface-high py-5 text-center font-mono text-2xl font-bold tracking-[0.25em] tabular-nums">
-          {formatQcCode(code)}
-        </div>
+        <div className="py-5 text-2xl font-bold rounded-(--radius-md) border border-border bg-surface-high text-center font-mono tracking-[0.25em] tabular-nums">{formatQcCode(code)}</div>
 
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <div className="flex items-center gap-2">
+        <div className="text-xs flex items-center justify-between text-muted-foreground">
+          <div className="gap-2 flex items-center">
             <span className={cn("size-2 rounded-full", isExpired ? "bg-destructive" : "bg-positive")} />
             <span>{isExpired ? "Code expired" : "Waiting for device approval..."}</span>
           </div>
@@ -356,7 +324,7 @@ function QuickConnectStep({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-2">
+      <div className="gap-2 pt-2 flex items-center justify-between">
         <Button type="button" variant="ghost" onClick={onBack}>
           <IconArrowLeft className="rtl:rotate-180" />
           Back
@@ -371,11 +339,7 @@ function QuickConnectStep({
   )
 }
 
-async function requestPasskeyAssertion(opts: {
-  challenge: string
-  rpId: string
-  allowCredentials?: Array<{ id: string; type: PublicKeyCredentialType }>
-}): Promise<PublicKeyCredential | null> {
+async function requestPasskeyAssertion(opts: { challenge: string; rpId: string; allowCredentials?: Array<{ id: string; type: PublicKeyCredentialType }> }): Promise<PublicKeyCredential | null> {
   const challengeBytes = base64UrlToUint8Array(opts.challenge) as BufferSource
   const mappedAllow = opts.allowCredentials?.map((c) => ({
     id: base64UrlToUint8Array(c.id) as BufferSource,
@@ -420,7 +384,6 @@ export function AuthShell({
   className,
 }: AuthShellProps) {
   const api = React.useMemo(() => createEleuthiaTreaty(apiBaseUrl), [apiBaseUrl])
-  const base = apiBaseUrl.replace(/\/$/, "")
   const hiddenPasswordRef = React.useRef<HTMLInputElement | null>(null)
 
   const [tab, setTab] = React.useState<AuthTab>(initialTab)
@@ -432,6 +395,7 @@ export function AuthShell({
   const [loginUsername, setLoginUsername] = React.useState("")
   const [loginPassword, setLoginPassword] = React.useState("")
   const [mfaCode, setMfaCode] = React.useState("")
+  const [mfaTicket, setMfaTicket] = React.useState<string | null>(null)
   const [availableMfaMethods, setAvailableMfaMethods] = React.useState<MfaMethod[]>([])
   const [selectedMfaMethod, setSelectedMfaMethod] = React.useState<MfaMethod | null>(null)
   const [emailMfaSent, setEmailMfaSent] = React.useState(false)
@@ -447,7 +411,6 @@ export function AuthShell({
 
   const [fieldError, setFieldError] = React.useState<FieldErrorState | null>(null)
   const [isSubmitting, setIsSubmitting] = React.useState(false)
-  const [providers, setProviders] = React.useState<ExternalProviderItem[]>([])
   const [existingUser, setExistingUser] = React.useState<AuthSessionUser | null>(null)
   const [qcSession, setQcSession] = React.useState<QuickConnectSession | null>(null)
 
@@ -485,6 +448,7 @@ export function AuthShell({
       setQcSession(null)
       setAvailableMfaMethods([])
       setSelectedMfaMethod(null)
+      setMfaTicket(null)
       setEmailMfaSent(false)
       setMfaCode("")
       transition(nextTab === "register" ? "forward" : "back")
@@ -525,22 +489,23 @@ export function AuthShell({
 
   React.useEffect(() => {
     let active = true
-    api.eleuthia.auth.session
-      .get()
-      .then(({ data }) => {
-        if (active && data?.authenticated && data.user) setExistingUser(data.user)
-      })
-      .catch(() => {
+    const loadSession = async () => {
+      try {
+        let { data, error } = await api.auth.me.get()
+        if (error?.status === 401) {
+          const refreshed = await api.auth.refresh.post({})
+          if (!refreshed.error) {
+            const retry = await api.auth.me.get()
+            data = retry.data
+            error = retry.error
+          }
+        }
+        if (active && !error && data?.user) setExistingUser(data.user)
+      } catch {
         // Ignore offline errors
-      })
-    api.eleuthia.auth.external.providers
-      .get()
-      .then(({ data }) => {
-        if (active && data?.providers) setProviders(data.providers)
-      })
-      .catch(() => {
-        // Ignore offline errors
-      })
+      }
+    }
+    void loadSession()
     return () => {
       active = false
     }
@@ -551,10 +516,15 @@ export function AuthShell({
     const timer = setInterval(async () => {
       if (new Date(qcSession.expiresAt).getTime() <= Date.now()) return
       try {
-        const { data } = await api.eleuthia.qc.status.get({ query: { secret: qcSession.secret } })
-        if (data?.approved && data.auth) {
+        const { data, error } = await api.auth["quick-connect"].poll.post({ secret: qcSession.secret })
+        if (!error && data?.status === "approved") {
           setQcSession(null)
-          completeAuth(data.auth)
+          completeAuth({
+            accessToken: data.accessToken,
+            refreshToken: data.refreshToken,
+            expiresAt: data.expiresAt,
+            user: data.user,
+          })
         }
       } catch {
         // Retry on next poll
@@ -569,32 +539,42 @@ export function AuthShell({
     setIsSubmitting(true)
     setIsPasskeyActive(true)
     try {
-      const payload: { username: string; password: string; mfaCode?: string; mfaMethod?: MfaMethod } = {
-        username: loginUsername.trim(),
+      if (loginStep === "mfa") {
+        if (!mfaTicket) {
+          triggerError("mfaCode", "Verification session expired. Please sign in again.")
+          goLoginStep("password", "back", false)
+          return
+        }
+        const trimmedCode = mfaCode.trim()
+        const mfaRes =
+          selectedMfaMethod === "backup"
+            ? await api.auth.mfa.backup.post({ mfaTicket, code: trimmedCode })
+            : selectedMfaMethod === "email"
+              ? await api.auth.mfa.email.verify.post({ mfaTicket, code: trimmedCode })
+              : await api.auth.mfa.totp.post({ mfaTicket, code: trimmedCode })
+
+        if (mfaRes.error) {
+          triggerError("mfaCode", extractTreatyErrorMessage(mfaRes.error, "Invalid verification code"))
+          return
+        }
+        if (mfaRes.data && "accessToken" in mfaRes.data) {
+          setMfaTicket(null)
+          completeAuth({
+            accessToken: mfaRes.data.accessToken,
+            refreshToken: mfaRes.data.refreshToken,
+            expiresAt: mfaRes.data.expiresAt,
+            user: mfaRes.data.user,
+          })
+        }
+        return
+      }
+
+      const { data, error: treatyError } = await api.auth.login.post({
+        identifier: loginUsername.trim(),
         password: pwd,
-      }
-      if (mfaCode.trim()) {
-        payload.mfaCode = mfaCode.trim()
-        if (selectedMfaMethod) payload.mfaMethod = selectedMfaMethod
-      }
-      const { data, error: treatyError } = await api.eleuthia.auth.login.post(payload)
+      })
       if (treatyError) {
-        const errBody = treatyError.value as { error?: string; mfaRequired?: boolean; mfaMethods?: MfaMethod[] } | null
-        if (errBody?.mfaRequired) {
-          const methods = errBody.mfaMethods && errBody.mfaMethods.length > 0 ? errBody.mfaMethods : (["totp"] as MfaMethod[])
-          setAvailableMfaMethods(methods)
-          setSelectedMfaMethod(methods.length === 1 ? methods[0]! : null)
-          setEmailMfaSent(false)
-          setMfaCode("")
-          setLoginPassword(pwd)
-          goLoginStep("mfa", "forward")
-          return
-        }
         const message = extractTreatyErrorMessage(treatyError, "Login failed")
-        if (loginStep === "mfa") {
-          triggerError("mfaCode", message)
-          return
-        }
         if (opts?.fromAutofill) {
           setLoginPassword(pwd)
           triggerError("loginPassword", message)
@@ -604,8 +584,24 @@ export function AuthShell({
         triggerError("loginPassword", message)
         return
       }
-      if (data?.accessToken && data.refreshToken && data.expiresAt && data.user) {
-        completeAuth({ accessToken: data.accessToken, refreshToken: data.refreshToken, expiresAt: data.expiresAt, user: data.user })
+      if (data && "status" in data && data.status === "mfa_required") {
+        const methods: MfaMethod[] = data.methods && data.methods.length > 0 ? data.methods : ["totp"]
+        setMfaTicket(data.mfaTicket)
+        setAvailableMfaMethods(methods)
+        setSelectedMfaMethod(methods.length === 1 ? methods[0]! : null)
+        setEmailMfaSent(false)
+        setMfaCode("")
+        setLoginPassword(pwd)
+        goLoginStep("mfa", "forward")
+        return
+      }
+      if (data && "accessToken" in data && data.accessToken && data.expiresAt && data.user) {
+        completeAuth({
+          accessToken: data.accessToken,
+          refreshToken: data.refreshToken,
+          expiresAt: data.expiresAt,
+          user: data.user,
+        })
       }
     } catch {
       triggerError(loginStep === "mfa" ? "mfaCode" : "loginPassword", "Network error while signing in")
@@ -615,17 +611,16 @@ export function AuthShell({
   }
 
   async function handleSendEmailMfa() {
+    if (!mfaTicket) {
+      triggerError("general", "Verification session expired. Please sign in again.")
+      return
+    }
     setFieldError(null)
     setIsSendingEmailMfa(true)
     try {
-      const res = await fetch(`${base}/eleuthia/auth/login/email-2fa`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: loginUsername.trim(), password: loginPassword }),
-      })
-      if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { error?: string } | null
-        triggerError("general", body?.error ?? "Failed to send email code")
+      const { error } = await api.auth.mfa.email.send.post({ mfaTicket })
+      if (error) {
+        triggerError("general", extractTreatyErrorMessage(error, "Failed to send email code"))
         return
       }
       setEmailMfaSent(true)
@@ -648,25 +643,25 @@ export function AuthShell({
     }
     setIsSubmitting(true)
     try {
-      const res = await fetch(`${base}/eleuthia/auth/check-availability`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: regUsername.trim(), email: regEmail.trim() }),
+      const { data, error } = await api.auth["check-availability"].post({
+        username: regUsername.trim(),
+        email: regEmail.trim(),
       })
-      if (res.status === 429) {
-        triggerError("regUsername", "Too many requests. Please wait a moment and try again.")
+      if (error) {
+        if (Number(error.status) === 429) {
+          triggerError("regUsername", "Too many requests. Please wait a moment and try again.")
+          return
+        }
+        goRegisterStep("security", "forward")
         return
       }
-      if (res.ok) {
-        const data = (await res.json()) as { usernameTaken?: boolean; emailTaken?: boolean }
-        if (data.usernameTaken) {
-          triggerError("regUsername", "Username already taken")
-          return
-        }
-        if (data.emailTaken) {
-          triggerError("regEmail", "Email already registered")
-          return
-        }
+      if (data?.usernameTaken) {
+        triggerError("regUsername", "Username already taken")
+        return
+      }
+      if (data?.emailTaken) {
+        triggerError("regEmail", "Email already registered")
+        return
       }
       goRegisterStep("security", "forward")
     } catch {
@@ -684,7 +679,7 @@ export function AuthShell({
     }
     setIsSubmitting(true)
     try {
-      const { data, error: treatyError } = await api.eleuthia.auth.register.post({
+      const { data, error: treatyError } = await api.auth.register.post({
         username: regUsername.trim(),
         email: regEmail.trim(),
         password: regPassword,
@@ -705,8 +700,13 @@ export function AuthShell({
         triggerError("regPassword", message)
         return
       }
-      if (data?.accessToken && data.refreshToken && data.expiresAt && data.user) {
-        completeAuth({ accessToken: data.accessToken, refreshToken: data.refreshToken, expiresAt: data.expiresAt, user: data.user })
+      if (data?.accessToken && data.expiresAt && data.user) {
+        completeAuth({
+          accessToken: data.accessToken,
+          refreshToken: data.refreshToken,
+          expiresAt: data.expiresAt,
+          user: data.user,
+        })
       }
     } catch {
       triggerError("regPassword", "Network error while creating account")
@@ -721,40 +721,63 @@ export function AuthShell({
       triggerError(errorField, "Passkeys are not supported in this browser")
       return
     }
+    if (opts?.fromMfa && !mfaTicket) {
+      triggerError(errorField, "Verification session expired. Please sign in again.")
+      return
+    }
     setFieldError(null)
     setIsSubmitting(true)
     setIsPasskeyActive(true)
     try {
-      const { data: payload, error: optError } = await api.eleuthia.auth.passkeys.login.options.post(
-        loginUsername.trim() ? { username: loginUsername.trim() } : {}
-      )
-      if (optError || !payload) {
-        triggerError(errorField, "Failed to start passkey authentication")
+      const optRes = opts?.fromMfa
+        ? await api.auth.mfa.passkey.options.post({ mfaTicket: mfaTicket! })
+        : await api.auth.passkey.options.post(loginUsername.trim() ? { identifier: loginUsername.trim() } : {})
+
+      if (optRes.error || !optRes.data) {
+        triggerError(errorField, extractTreatyErrorMessage(optRes.error, "Failed to start passkey authentication"))
         return
       }
+      const rawOptions = optRes.data.options as {
+        challenge: string
+        rpId?: string
+        allowCredentials?: Array<{ id: string; type?: string }>
+      }
       const credential = await requestPasskeyAssertion({
-        challenge: payload.options.challenge,
-        rpId: payload.options.rpId || window.location.hostname,
-        allowCredentials: payload.options.allowCredentials.map((c) => ({
+        challenge: rawOptions.challenge,
+        rpId: rawOptions.rpId || window.location.hostname,
+        allowCredentials: rawOptions.allowCredentials?.map((c) => ({
           id: c.id,
-          type: c.type as PublicKeyCredentialType,
+          type: (c.type ?? "public-key") as PublicKeyCredentialType,
         })),
       })
       if (!credential) {
         triggerError(errorField, "Passkey authentication was cancelled")
         return
       }
-      const { data: body, error: verifyError } = await api.eleuthia.auth.passkeys.login.verify.post({
-        challengeId: payload.challengeId,
-        credentialId: credential.id,
-      })
-      if (verifyError || !body) {
-        const errVal = verifyError?.value as { error?: string } | null
-        triggerError(errorField, errVal?.error ?? "Passkey verification failed")
+      const serialized = serializeAssertionCredential(credential)
+      const verifyRes = opts?.fromMfa
+        ? await api.auth.mfa.passkey.verify.post({
+            mfaTicket: mfaTicket!,
+            challengeId: optRes.data.challengeId,
+            response: serialized,
+          })
+        : await api.auth.passkey.verify.post({
+            challengeId: optRes.data.challengeId,
+            response: serialized,
+          })
+
+      if (verifyRes.error || !verifyRes.data) {
+        triggerError(errorField, extractTreatyErrorMessage(verifyRes.error, "Passkey verification failed"))
         return
       }
-      if (body.accessToken && body.refreshToken && body.expiresAt && body.user) {
-        completeAuth({ accessToken: body.accessToken, refreshToken: body.refreshToken, expiresAt: body.expiresAt, user: body.user })
+      if (verifyRes.data.accessToken && verifyRes.data.expiresAt && verifyRes.data.user) {
+        setMfaTicket(null)
+        completeAuth({
+          accessToken: verifyRes.data.accessToken,
+          refreshToken: verifyRes.data.refreshToken,
+          expiresAt: verifyRes.data.expiresAt,
+          user: verifyRes.data.user,
+        })
       }
     } catch {
       triggerError(errorField, "Passkey authentication failed or was cancelled")
@@ -767,12 +790,12 @@ export function AuthShell({
   async function handleQuickConnect() {
     setFieldError(null)
     try {
-      const { data, error: qcError } = await api.eleuthia.qc.init.post()
+      const { data, error: qcError } = await api.auth["quick-connect"].init.post()
       if (qcError || !data) {
-        triggerError("general", "Failed to initialize Quick Connect")
+        triggerError("general", extractTreatyErrorMessage(qcError, "Failed to initialize Quick Connect"))
         return
       }
-      setQcSession(data)
+      setQcSession({ code: data.code, secret: data.secret, expiresAt: data.expiresAt })
       goLoginStep("quick-connect", "forward")
     } catch {
       triggerError("general", "Network error starting Quick Connect")
@@ -815,25 +838,16 @@ export function AuthShell({
 
   const stepClass = direction === "forward" ? "auth-step-forward" : "auth-step-back"
   const activeStepCount = tab === "login" ? (loginStep === "mfa" ? 3 : 2) : 2
-  const activeStepIndex =
-    tab === "login"
-      ? loginStep === "identifier"
-        ? 0
-        : loginStep === "password"
-          ? 1
-          : 2
-      : registerStep === "account"
-        ? 0
-        : 1
+  const activeStepIndex = tab === "login" ? (loginStep === "identifier" ? 0 : loginStep === "password" ? 1 : 2) : registerStep === "account" ? 0 : 1
 
   const generalError = errorFor("general")
 
   return (
-    <div className={cn("flex w-full max-w-[880px] flex-col items-center gap-3", className)}>
-      <Card className="grid h-[580px] w-full max-w-[880px] overflow-hidden p-0 md:h-[552px] md:grid-cols-2">
-        <div className="relative flex h-full min-h-0 flex-col p-7 sm:p-8">
+    <div className={cn("gap-3 flex w-full max-w-[880px] flex-col items-center", className)}>
+      <Card className="p-0 md:h-[552px] md:grid-cols-2 grid h-[580px] w-full max-w-[880px] overflow-hidden">
+        <div className="min-h-0 p-7 sm:p-8 relative flex h-full flex-col">
           {/* Pinned Header + Pill Tabs */}
-          <div className="shrink-0 space-y-4">
+          <div className="space-y-4 shrink-0">
             {showTabSwitch ? (
               <Tabs value={tab} onValueChange={switchTab}>
                 <TabsList variant="pill" className="grid w-full grid-cols-2">
@@ -844,41 +858,30 @@ export function AuthShell({
             ) : null}
 
             <div className="space-y-1">
-              <div className="flex items-center justify-between gap-3">
-                <h1 className="truncate text-2xl font-semibold tracking-tight">{activeHeading}</h1>
+              <div className="gap-3 flex items-center justify-between">
+                <h1 className="text-2xl font-semibold tracking-tight truncate">{activeHeading}</h1>
                 {tab === "login" && loginStep === "quick-connect" ? null : (
-                  <div className="flex shrink-0 items-center gap-1.5" aria-label={`Step ${activeStepIndex + 1} of ${activeStepCount}`}>
+                  <div className="gap-1.5 flex shrink-0 items-center" aria-label={`Step ${activeStepIndex + 1} of ${activeStepCount}`}>
                     {Array.from({ length: activeStepCount }, (_, i) => (
-                      <span
-                        key={i}
-                        className={cn(
-                          "h-1.5 rounded-full transition-all duration-200",
-                          i === activeStepIndex ? "w-5 bg-primary" : "w-1.5 bg-border-strong"
-                        )}
-                      />
+                      <span key={i} className={cn("h-1.5 rounded-full transition-all duration-200", i === activeStepIndex ? "w-5 bg-primary" : "w-1.5 bg-border-strong")} />
                     ))}
                   </div>
                 )}
               </div>
-              <p className="truncate text-sm text-muted-foreground">{activeSubtitle}</p>
+              <p className="text-sm truncate text-muted-foreground">{activeSubtitle}</p>
             </div>
           </div>
 
           {/* Fixed-Height Animated Step Viewport */}
-          <div className="relative mt-5 flex-1 min-h-0 overflow-hidden">
+          <div className="mt-5 min-h-0 relative flex-1 overflow-hidden">
             <div key={`${tab}-${loginStep}-${registerStep}-${selectedMfaMethod ?? "pick"}-${animKey}`} className={cn("h-full", stepClass)}>
               {tab === "login" ? (
                 loginStep === "quick-connect" && qcSession ? (
-                  <QuickConnectStep
-                    code={qcSession.code}
-                    expiresAt={qcSession.expiresAt}
-                    onBack={() => goLoginStep("identifier", "back")}
-                    onRegenerate={() => void handleQuickConnect()}
-                  />
+                  <QuickConnectStep code={qcSession.code} expiresAt={qcSession.expiresAt} onBack={() => goLoginStep("identifier", "back")} onRegenerate={() => void handleQuickConnect()} />
                 ) : loginStep === "identifier" ? (
                   <form
                     noValidate
-                    className="flex h-full flex-col gap-4"
+                    className="gap-4 flex h-full flex-col"
                     onSubmit={(e) => {
                       e.preventDefault()
                       if (existingUser && !loginUsername.trim()) {
@@ -943,7 +946,7 @@ export function AuthShell({
 
                     <div className="space-y-2 pt-2">
                       <p className="text-xs font-medium text-muted-foreground">Or continue with</p>
-                      <div className="grid grid-cols-2 gap-2.5">
+                      <div className="gap-2.5 grid grid-cols-2">
                         <Button type="button" variant="outline" disabled={isSubmitting} onClick={() => void handlePasskeyLogin()}>
                           <IconFingerprint />
                           Passkey
@@ -954,27 +957,12 @@ export function AuthShell({
                         </Button>
                       </div>
                       <InlineFieldError id="eleuthia-login-general-error" message={generalError} />
-                      {providers.length > 0 ? (
-                        <div className="flex flex-wrap gap-2 pt-1">
-                          {providers.map((provider) => (
-                            <Button
-                              key={provider.id}
-                              type="button"
-                              variant="outline"
-                              size="s"
-                              onClick={() => window.location.assign(`${base}/auth/external/${provider.id}/start`)}
-                            >
-                              {provider.name}
-                            </Button>
-                          ))}
-                        </div>
-                      ) : null}
                     </div>
                   </form>
                 ) : loginStep === "password" ? (
                   <form
                     noValidate
-                    className="flex h-full flex-col justify-between gap-4"
+                    className="gap-4 flex h-full flex-col justify-between"
                     onSubmit={(e) => {
                       e.preventDefault()
                       if (!loginPassword) {
@@ -986,11 +974,7 @@ export function AuthShell({
                   >
                     <div className="space-y-4">
                       <div>
-                        <AccountChip
-                          label={loginUsername}
-                          onClick={() => goLoginStep("identifier", "back")}
-                          disabled={isSubmitting}
-                        />
+                        <AccountChip label={loginUsername} onClick={() => goLoginStep("identifier", "back")} disabled={isSubmitting} />
                       </div>
 
                       <FieldGroup className="gap-3.5">
@@ -1022,7 +1006,7 @@ export function AuthShell({
                       </FieldGroup>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-2">
+                    <div className="gap-2 pt-2 flex items-center justify-between">
                       <Button type="button" variant="ghost" onClick={() => goLoginStep("identifier", "back")} disabled={isSubmitting}>
                         <IconArrowLeft className="rtl:rotate-180" />
                         Back
@@ -1035,17 +1019,13 @@ export function AuthShell({
                     </div>
                   </form>
                 ) : !selectedMfaMethod ? (
-                  <div className="flex h-full flex-col justify-between gap-4">
+                  <div className="gap-4 flex h-full flex-col justify-between">
                     <div className="space-y-3">
                       <div>
-                        <AccountChip
-                          label={loginUsername}
-                          onClick={() => goLoginStep("password", "back")}
-                          disabled={isSubmitting}
-                        />
+                        <AccountChip label={loginUsername} onClick={() => goLoginStep("password", "back")} disabled={isSubmitting} />
                       </div>
 
-                      <div className="flex flex-col gap-2">
+                      <div className="gap-2 flex flex-col">
                         {availableMfaMethods.map((method) => {
                           const meta = MFA_METHOD_META[method]
                           const Icon = meta.icon
@@ -1064,14 +1044,14 @@ export function AuthShell({
                                 setEmailMfaSent(false)
                                 transition("forward")
                               }}
-                              className="pressable flex w-full items-center gap-3 rounded-(--radius-md) border border-border bg-surface-high px-3.5 py-2.5 text-start transition-colors hover:border-primary/50 hover:bg-surface-highest disabled:pointer-events-none disabled:opacity-50"
+                              className="pressable gap-3 px-3.5 py-2.5 flex w-full items-center rounded-(--radius-md) border border-border bg-surface-high text-start transition-colors hover:border-primary/50 hover:bg-surface-highest disabled:pointer-events-none disabled:opacity-50"
                             >
-                              <span className="flex size-9 shrink-0 items-center justify-center rounded-(--radius-sm) bg-primary-container text-primary">
+                              <span className="size-9 flex shrink-0 items-center justify-center rounded-(--radius-sm) bg-primary-container text-primary">
                                 <Icon className="size-4" />
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-medium text-foreground">{meta.label}</span>
-                                <span className="block truncate text-xs text-muted-foreground">{meta.description}</span>
+                                <span className="text-sm font-medium block truncate text-foreground">{meta.label}</span>
+                                <span className="text-xs block truncate text-muted-foreground">{meta.description}</span>
                               </span>
                               <IconArrowRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
                             </button>
@@ -1081,7 +1061,7 @@ export function AuthShell({
                       <InlineFieldError id="eleuthia-mfa-picker-error" message={errorFor("mfaCode")} />
                     </div>
 
-                    <div className="flex items-center justify-start pt-2">
+                    <div className="pt-2 flex items-center justify-start">
                       <Button type="button" variant="ghost" onClick={() => goLoginStep("password", "back")}>
                         <IconArrowLeft className="rtl:rotate-180" />
                         Back
@@ -1091,7 +1071,7 @@ export function AuthShell({
                 ) : (
                   <form
                     noValidate
-                    className="flex h-full flex-col justify-between gap-4"
+                    className="gap-4 flex h-full flex-col justify-between"
                     onSubmit={(e) => {
                       e.preventDefault()
                       if (!mfaCode.trim()) {
@@ -1102,12 +1082,8 @@ export function AuthShell({
                     }}
                   >
                     <div className="space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <AccountChip
-                          label={loginUsername}
-                          onClick={() => goLoginStep("password", "back")}
-                          disabled={isSubmitting}
-                        />
+                      <div className="gap-2 flex flex-wrap items-center justify-between">
+                        <AccountChip label={loginUsername} onClick={() => goLoginStep("password", "back")} disabled={isSubmitting} />
                         {availableMfaMethods.length > 1 ? (
                           <button
                             type="button"
@@ -1116,7 +1092,7 @@ export function AuthShell({
                               setMfaCode("")
                               transition("back")
                             }}
-                            className="cursor-pointer text-xs font-medium text-primary hover:underline"
+                            className="text-xs font-medium cursor-pointer text-primary hover:underline"
                           >
                             Use another method
                           </button>
@@ -1124,7 +1100,7 @@ export function AuthShell({
                       </div>
 
                       {selectedMfaMethod === "email" && !emailMfaSent ? (
-                        <div className="space-y-3 rounded-(--radius-md) border border-border bg-surface-high p-4">
+                        <div className="space-y-3 p-4 rounded-(--radius-md) border border-border bg-surface-high">
                           <p className="text-sm text-muted-foreground">We&apos;ll send a 6-digit verification code to your registered email address.</p>
                           <InlineFieldError id="eleuthia-mfa-send-error" message={generalError} />
                           <Button type="button" className="w-full" disabled={isSendingEmailMfa} onClick={() => void handleSendEmailMfa()}>
@@ -1135,9 +1111,7 @@ export function AuthShell({
                       ) : (
                         <FieldGroup className="gap-3">
                           <Field>
-                            <FieldLabel htmlFor="eleuthia-login-mfa">
-                              {selectedMfaMethod === "backup" ? "Recovery code" : "Verification code"}
-                            </FieldLabel>
+                            <FieldLabel htmlFor="eleuthia-login-mfa">{selectedMfaMethod === "backup" ? "Recovery code" : "Verification code"}</FieldLabel>
                             <InlineFieldError id="eleuthia-login-mfa-error" message={errorFor("mfaCode")} />
                             <div key={shakeKeyFor("mfaCode")} className={shakeClassFor("mfaCode")}>
                               {selectedMfaMethod === "backup" ? (
@@ -1208,14 +1182,9 @@ export function AuthShell({
                             </div>
                           </Field>
                           {selectedMfaMethod === "email" ? (
-                            <div className="flex items-center justify-between text-xs text-muted-foreground">
+                            <div className="text-xs flex items-center justify-between text-muted-foreground">
                               <span>Code sent to your email.</span>
-                              <button
-                                type="button"
-                                disabled={isSendingEmailMfa}
-                                onClick={() => void handleSendEmailMfa()}
-                                className="cursor-pointer font-medium text-primary hover:underline disabled:opacity-50"
-                              >
+                              <button type="button" disabled={isSendingEmailMfa} onClick={() => void handleSendEmailMfa()} className="font-medium cursor-pointer text-primary hover:underline disabled:opacity-50">
                                 {isSendingEmailMfa ? "Sending..." : "Resend"}
                               </button>
                             </div>
@@ -1224,7 +1193,7 @@ export function AuthShell({
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-2">
+                    <div className="gap-2 pt-2 flex items-center justify-between">
                       <Button
                         type="button"
                         variant="ghost"
@@ -1242,10 +1211,7 @@ export function AuthShell({
                         <IconArrowLeft className="rtl:rotate-180" />
                         Back
                       </Button>
-                      <Button
-                        type="submit"
-                        disabled={isSubmitting || (selectedMfaMethod === "email" && !emailMfaSent)}
-                      >
+                      <Button type="submit" disabled={isSubmitting || (selectedMfaMethod === "email" && !emailMfaSent)}>
                         {isSubmitting ? <Spinner /> : null}
                         {isSubmitting ? "Verifying..." : "Verify"}
                         {isSubmitting ? null : <IconArrowRight className="rtl:rotate-180" />}
@@ -1256,7 +1222,7 @@ export function AuthShell({
               ) : registerStep === "account" ? (
                 <form
                   noValidate
-                  className="flex h-full flex-col gap-4"
+                  className="gap-4 flex h-full flex-col"
                   onSubmit={(e) => {
                     e.preventDefault()
                     void handleCheckRegisterAvailability()
@@ -1317,7 +1283,7 @@ export function AuthShell({
               ) : (
                 <form
                   noValidate
-                  className="flex h-full flex-col justify-between gap-3"
+                  className="gap-3 flex h-full flex-col justify-between"
                   onSubmit={(e) => {
                     e.preventDefault()
                     void submitRegister()
@@ -1325,11 +1291,7 @@ export function AuthShell({
                 >
                   <div className="space-y-2.5">
                     <div>
-                      <AccountChip
-                        label={`${regUsername} · ${regEmail}`}
-                        onClick={() => goRegisterStep("account", "back")}
-                        disabled={isSubmitting}
-                      />
+                      <AccountChip label={`${regUsername} · ${regEmail}`} onClick={() => goRegisterStep("account", "back")} disabled={isSubmitting} />
                     </div>
 
                     <FieldGroup className="gap-2.5">
@@ -1359,16 +1321,11 @@ export function AuthShell({
                         </div>
                       </Field>
 
-                      <PasswordStrength
-                        strengthLabel={passwordEval.strengthLabel}
-                        score={passwordEval.score}
-                        maxScore={PASSWORD_RULE_COUNT}
-                        rules={passwordEval.rules}
-                      />
+                      <PasswordStrength strengthLabel={passwordEval.strengthLabel} score={passwordEval.score} maxScore={PASSWORD_RULE_COUNT} rules={passwordEval.rules} />
                     </FieldGroup>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-1">
+                  <div className="gap-2 pt-1 flex items-center justify-between">
                     <Button type="button" variant="ghost" onClick={() => goRegisterStep("account", "back")} disabled={isSubmitting}>
                       <IconArrowLeft className="rtl:rotate-180" />
                       Back
@@ -1390,13 +1347,7 @@ export function AuthShell({
           loginStep={loginStep}
           registerStep={registerStep}
           mfaMethod={selectedMfaMethod}
-          codeProgress={
-            selectedMfaMethod === "backup"
-              ? mfaCode.length / 8
-              : selectedMfaMethod === "totp" || selectedMfaMethod === "email"
-                ? mfaCode.length / 6
-                : 0
-          }
+          codeProgress={selectedMfaMethod === "backup" ? mfaCode.length / 8 : selectedMfaMethod === "totp" || selectedMfaMethod === "email" ? mfaCode.length / 6 : 0}
           passwordScore={passwordEval.score}
           passwordMaxScore={PASSWORD_RULE_COUNT}
           passwordRevealed={tab === "register" ? regPasswordRevealed : loginPasswordRevealed}

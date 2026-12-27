@@ -85,6 +85,9 @@
   }
 
   .eileithyia-crest svg * {
-    transition: opacity 150ms ease, stroke 150ms ease, fill 150ms ease !important;
+    transition:
+      opacity 150ms ease,
+      stroke 150ms ease,
+      fill 150ms ease !important;
   }
 }

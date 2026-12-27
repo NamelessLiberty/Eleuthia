@@ -259,7 +259,7 @@ export function InspectorPanel() {
           </div>
         </div>
 
-        <Button variant={picking ? "primary" : "outline"} onClick={() => setPicking((v) => !v)} className="h-auto py-2 justify-start font-mono">
+        <Button variant={picking ? "primary" : "outline"} onClick={() => setPicking((v) => !v)} className="py-2 h-auto justify-start font-mono">
           <IconClick className="size-4 shrink-0" />
           <div className="text-start">
             <div className="font-semibold">{picking ? "Picking..." : "Pick Element"}</div>
@@ -267,7 +267,7 @@ export function InspectorPanel() {
           </div>
         </Button>
 
-        <Button variant={dir === "rtl" ? "primary" : "outline"} onClick={toggleDir} className="h-auto py-2 justify-start font-mono">
+        <Button variant={dir === "rtl" ? "primary" : "outline"} onClick={toggleDir} className="py-2 h-auto justify-start font-mono">
           {dir === "rtl" ? <IconTextDirectionRtl className="size-4 shrink-0" /> : <IconTextDirectionLtr className="size-4 shrink-0" />}
           <div className="text-start">
             <div className="font-semibold">Dir: {dir.toUpperCase()}</div>
@@ -275,7 +275,7 @@ export function InspectorPanel() {
           </div>
         </Button>
 
-        <Button variant={outlinesOn ? "primary" : "outline"} onClick={() => setOutlinesOn((v) => !v)} className="h-auto py-2 justify-start font-mono">
+        <Button variant={outlinesOn ? "primary" : "outline"} onClick={() => setOutlinesOn((v) => !v)} className="py-2 h-auto justify-start font-mono">
           <IconBorderAll className="size-4 shrink-0" />
           <div className="text-start">
             <div className="font-semibold">Outlines</div>
@@ -325,7 +325,7 @@ export function InspectorPanel() {
                   <TooltipTrigger className="min-w-0 max-w-full">
                     <span className="truncate text-foreground">{v}</span>
                   </TooltipTrigger>
-                  <TooltipContent className="max-w-xs break-all font-mono text-[11px]">{v}</TooltipContent>
+                  <TooltipContent className="max-w-xs font-mono text-[11px] break-all">{v}</TooltipContent>
                 </Tooltip>
               </div>
             ))}
@@ -354,7 +354,6 @@ export function InspectorPanel() {
           ))}
         </div>
       </div>
-
     </div>
   )
 }

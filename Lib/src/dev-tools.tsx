@@ -1,22 +1,7 @@
 "use client"
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import {
-  IconActivity,
-  IconAlertTriangle,
-  IconBellRinging,
-  IconCpu,
-  IconDatabase,
-  IconLayoutDashboard,
-  IconMaximize,
-  IconMinimize,
-  IconNetwork,
-  IconSend,
-  IconSeo,
-  IconTerminal2,
-  IconTool,
-  IconX,
-} from "@NamelessLiberty/hephaestus/icons"
+import { IconActivity, IconAlertTriangle, IconBellRinging, IconCpu, IconDatabase, IconLayoutDashboard, IconMaximize, IconMinimize, IconNetwork, IconSend, IconSeo, IconTerminal2, IconTool, IconX } from "@NamelessLiberty/hephaestus/icons"
 import { Tooltip, TooltipContent, TooltipTrigger, cn } from "@NamelessLiberty/hephaestus"
 import { initDevInterceptors, useDevLogs } from "./dev/dev-interceptors"
 import { usePageMetadata } from "./dev/use-page-metadata"
@@ -375,9 +360,9 @@ export function EleuthiaDevTools({ appState }: EleuthiaDevToolsProps = {}) {
             >
               <IconTool className="size-5 text-zinc-200" />
               {totalErrors > 0 ? (
-                <span className="-end-1 -top-1 min-w-4 bg-rose-500 px-1 font-bold text-white shadow absolute flex items-center justify-center rounded-full text-[9px]">{totalErrors > 99 ? "99+" : totalErrors}</span>
+                <span className="-end-1 -top-1 min-w-4 bg-rose-500 px-1 font-bold shadow absolute flex items-center justify-center rounded-full text-[9px] text-white">{totalErrors > 99 ? "99+" : totalErrors}</span>
               ) : warnCount > 0 ? (
-                <span className="-end-1 -top-1 min-w-4 bg-amber-500 px-1 font-bold text-black shadow absolute flex items-center justify-center rounded-full text-[9px]">{warnCount}</span>
+                <span className="-end-1 -top-1 min-w-4 bg-amber-500 px-1 font-bold shadow absolute flex items-center justify-center rounded-full text-[9px] text-black">{warnCount}</span>
               ) : (
                 <span className="end-0.5 top-0.5 size-2.5 border-zinc-950 bg-emerald-500 absolute rounded-full border" />
               )}
@@ -418,7 +403,12 @@ export function EleuthiaDevTools({ appState }: EleuthiaDevToolsProps = {}) {
             <div className="gap-1 flex items-center">
               <Tooltip>
                 <TooltipTrigger>
-                  <button type="button" onClick={() => setIsMaximized((v) => !v)} aria-label={isMaximized ? "Restore window" : "Maximize window"} className="p-1 rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+                  <button
+                    type="button"
+                    onClick={() => setIsMaximized((v) => !v)}
+                    aria-label={isMaximized ? "Restore window" : "Maximize window"}
+                    className="p-1 rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  >
                     {isMaximized ? <IconMinimize className="size-3.5" /> : <IconMaximize className="size-3.5" />}
                   </button>
                 </TooltipTrigger>
@@ -449,7 +439,9 @@ export function EleuthiaDevTools({ appState }: EleuthiaDevToolsProps = {}) {
                 {tab.icon}
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && (
-                  <span className={cn("py-0.2 rounded px-1 font-bold text-[9px]", tab.badgeTone === "rose" ? "bg-rose-500/20 text-rose-400" : tab.badgeTone === "amber" ? "bg-amber-500/20 text-amber-400" : "bg-accent text-muted-foreground")}>
+                  <span
+                    className={cn("py-0.2 rounded px-1 font-bold text-[9px]", tab.badgeTone === "rose" ? "bg-rose-500/20 text-rose-400" : tab.badgeTone === "amber" ? "bg-amber-500/20 text-amber-400" : "bg-accent text-muted-foreground")}
+                  >
                     {tab.badge}
                   </span>
                 )}

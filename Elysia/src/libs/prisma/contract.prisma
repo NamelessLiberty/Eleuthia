@@ -1,0 +1,304 @@
+// use prisma-8
+
+model Users {
+  id                String    @id @map("_id")
+
+  username          String    @unique
+  email             String    @unique
+  emailVerified     Boolean
+  displayName       String?
+  pronouns          String?
+  status            String?
+  nameFont          String?
+  nameEffect        String?
+  aboutMe           String?
+  avatarUrl         String?
+  avatarFrame       String?
+  bannerUrl         String?
+  bannerFrame       String?
+  nameplate         String?
+  accentColor       String?
+  externalLinks     Json?
+  birthday          String?
+  country           String?
+  region            String?
+  timezone          String?
+  website           String?
+
+  passwordHash      String
+  passwordChangedAt DateTime?
+  securityVersion   Int
+  disabled          Boolean
+
+  publicKey         String
+  privateKey        String
+  keyVersion        Int
+
+  totpSecretEnc     String?
+  totpEnabled       Boolean
+  emailMfaEnabled   Boolean
+  backupCodeHashes  String[]
+
+  updatedAt         DateTime  @onUpdate(now())
+  createdAt         DateTime  @onCreate(now())
+
+  @@map("users")
+}
+
+model Sessions {
+  id                  String    @id @map("_id")
+  userId              String
+  familyId            String
+  refreshTokenHash    String    @unique
+  clientType          String
+  deviceName          String?
+  userAgent           String?
+  ipAddress           String?
+  authMethods         String[]
+  lastAuthenticatedAt DateTime
+  lastActiveAt        DateTime
+  expiresAt           DateTime
+  revokedAt           DateTime?
+  createdAt           DateTime  @onCreate(now())
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("sessions")
+}
+
+model Passkeys {
+  id           String    @id @map("_id")
+  userId       String
+  credentialId String    @unique
+  publicKey    String
+  counter      Int
+  transports   String[]
+  deviceType   String?
+  backedUp     Boolean
+  aaguid       String?
+  name         String
+  lastUsedAt   DateTime?
+  createdAt    DateTime  @onCreate(now())
+
+  @@index([userId])
+  @@map("passkeys")
+}
+
+model ApiKeys {
+  id          String    @id @map("_id")
+  userId      String
+  name        String
+  publicId    String    @unique
+  secretHash  String    @unique
+  scopes      String[]
+  allowedApps String[]
+  disabled    Boolean
+  expiresAt   DateTime?
+  lastUsedAt  DateTime?
+  lastUsedIp  String?
+  createdAt   DateTime  @onCreate(now())
+
+  @@index([userId])
+  @@map("api_keys")
+}
+
+model SigningKeys {
+  id            String    @id @map("_id")
+  kid           String    @unique
+  alg           String
+  publicJwk     Json
+  privateKeyEnc String
+  status        String
+  rotatedAt     DateTime?
+  createdAt     DateTime  @onCreate(now())
+
+  @@index([status])
+  @@map("signing_keys")
+}
+
+model OAuthClients {
+  id                     String   @id @map("_id")
+  clientId               String   @unique
+  clientSecretHash       String?
+  name                   String
+  description            String?
+  logoUri                String?
+  redirectUris           String[]
+  postLogoutRedirectUris String[]
+  grantTypes             String[]
+  allowedScopes          String[]
+  isPublic               Boolean
+  isFirstParty           Boolean
+  ownerId                String?
+  updatedAt              DateTime @onUpdate(now())
+  createdAt              DateTime @onCreate(now())
+
+  @@index([ownerId])
+  @@map("oauth_clients")
+}
+
+model OAuthConsents {
+  id        String   @id @map("_id")
+  userId    String
+  clientId  String
+  scopes    String[]
+  updatedAt DateTime @onUpdate(now())
+  createdAt DateTime @onCreate(now())
+
+  @@unique([userId, clientId])
+  @@map("oauth_consents")
+}
+
+model OAuthRefreshTokens {
+  id             String    @id @map("_id")
+  familyId       String
+  tokenHash      String    @unique
+  clientId       String
+  userId         String
+  scopes         String[]
+  sessionId      String?
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  replacedByHash String?
+  createdAt      DateTime  @onCreate(now())
+
+  @@index([userId, clientId])
+  @@index([familyId])
+  @@map("oauth_refresh_tokens")
+}
+
+model Roles {
+  id          String   @id @map("_id")
+  appId       String?
+  name        String
+  description String?
+  permissions String[]
+  updatedAt   DateTime @onUpdate(now())
+  createdAt   DateTime @onCreate(now())
+
+  @@unique([appId, name])
+  @@index([appId])
+  @@map("roles")
+}
+
+model UserRoles {
+  id        String   @id @map("_id")
+  userId    String
+  roleId    String
+  appId     String?
+  createdAt DateTime @onCreate(now())
+
+  @@unique([userId, roleId])
+  @@index([userId])
+  @@index([userId, appId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model AppConfig {
+  id        String   @id @map("_id")
+  settings  Json?
+  updatedAt DateTime @onUpdate(now())
+
+  @@map("config")
+}
+
+model Bookmark {
+  id        String   @id @map("_id")
+  userId    String
+  title     String
+  url       String
+  icon      String?
+  color     String?
+  pinned    Boolean
+  appId     String?
+  group     String?
+  order     Int
+  updatedAt DateTime @onUpdate(now())
+  createdAt DateTime @onCreate(now())
+
+  @@index([userId])
+  @@map("bookmarks")
+}
+
+model Notification {
+  id             String    @id @map("_id")
+  userId         String
+  appId          String
+  tag            String?
+  title          String
+  body           String?
+  icon           String?
+  image          String?
+  link           String?
+  priority       String
+  blocks         Json?
+  actionState    Json?
+  callbackAction String?
+  callbackPath   String?
+  read           Boolean
+  readAt         DateTime?
+  expiresAt      DateTime?
+  updatedAt      DateTime  @onUpdate(now())
+  createdAt      DateTime  @onCreate(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, appId, tag])
+  @@map("notifications")
+}
+
+model PushSubscription {
+  id        String   @id @map("_id")
+  userId    String
+  appId     String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  updatedAt DateTime @onUpdate(now())
+  createdAt DateTime @onCreate(now())
+
+  @@index([userId, appId])
+  @@map("push_subscriptions")
+}
+
+model NotificationPreference {
+  id           String    @id @map("_id")
+  userId       String
+  appId        String
+  inAppEnabled Boolean
+  toastEnabled Boolean
+  pushEnabled  Boolean
+  mutedUntil   DateTime?
+  updatedAt    DateTime  @onUpdate(now())
+
+  @@unique([userId, appId])
+  @@map("notification_preferences")
+}
+
+model Connection {
+  id                  String    @id @map("_id")
+  userId              String
+  provider            String
+  label               String?
+  isDefault           Boolean
+  apiUrl              String?
+  credentialsEnc      String
+  visibility          String
+  showOnProfile       Boolean
+  syncProfile         Boolean
+  externalId          String?
+  externalUsername    String?
+  externalDisplayName String?
+  externalAvatarUrl   String?
+  externalUrl         String?
+  metadata            Json?
+  settings            Json?
+  lastSyncedAt        DateTime?
+  updatedAt           DateTime  @onUpdate(now())
+  createdAt           DateTime  @onCreate(now())
+
+  @@index([userId])
+  @@index([userId, provider])
+  @@map("connections")
+}

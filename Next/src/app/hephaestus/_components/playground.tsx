@@ -1,13 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  AlertBus,
-  AlertBusProvider,
-  LanguageProvider,
-  TooltipProvider,
-  useTheme,
-} from "@NamelessLiberty/hephaestus"
+import { AlertBus, AlertBusProvider, LanguageProvider, TooltipProvider, useTheme } from "@NamelessLiberty/hephaestus"
 import type { CalendarSystemId, NumberFormatStyle, NumberingSystemId } from "@NamelessLiberty/hephaestus"
 
 import { BentoShowcase } from "./bento-showcase"
@@ -47,25 +41,19 @@ export function HephaestusPlayground() {
   }
 
   return (
-    <LanguageProvider
-      locale={locale}
-      numberFormat={numberFormat}
-      numberingSystem={numberingSystem}
-      calendarSystem={calendarSystem}
-      syncDocumentDir
-    >
+    <LanguageProvider locale={locale} numberFormat={numberFormat} numberingSystem={numberingSystem} calendarSystem={calendarSystem} syncDocumentDir>
       <TooltipProvider>
         <AlertBusProvider>
           <div className="relative min-h-screen w-full overflow-x-clip">
             <div
               aria-hidden="true"
-              className="pointer-events-none fixed inset-0 -z-10 opacity-45"
+              className="inset-0 pointer-events-none fixed -z-10 opacity-45"
               style={{
                 background:
                   "radial-gradient(600px circle at 14% 12%, color-mix(in srgb, var(--primary) 34%, transparent), transparent 60%), radial-gradient(540px circle at 86% 18%, color-mix(in srgb, var(--accent-color) 28%, transparent), transparent 58%), radial-gradient(620px circle at 52% 84%, color-mix(in srgb, var(--secondary) 22%, transparent), transparent 62%)",
               }}
             />
-            <main className="mx-auto min-h-screen w-full max-w-[1800px] px-3 py-4 sm:px-5 lg:px-6">
+            <main className="px-3 py-4 sm:px-5 lg:px-6 mx-auto min-h-screen w-full max-w-[1800px]">
               <PlaygroundToolbar
                 theme={theme ?? DEFAULT_THEME}
                 onThemeChange={setTheme}

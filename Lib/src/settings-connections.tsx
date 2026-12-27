@@ -34,6 +34,7 @@ import {
   Switch,
   toast,
 } from "@NamelessLiberty/hephaestus"
+import { createEleuthiaTreaty, extractTreatyErrorMessage } from "./treaty"
 
 type ConnectionVisibility = "private" | "friends" | "public"
 
@@ -63,7 +64,7 @@ interface ProviderInfo {
   name: string
   category: string
   description: string
-  authType: "oauth2" | "apiKey" | "credentials"
+  authType: string
   defaultApiUrl: string
   apiUrl: string
   supportsCustomApiUrl: boolean
@@ -94,9 +95,30 @@ interface ConnectionRecord {
   lastSyncedAt: string | null
 }
 
-const API_BASE = "/elysia/eleuthia/connections"
-
 export function EleuthiaConnectionsSettings() {
+  const api = React.useMemo(() => createEleuthiaTreaty("/elysia"), [])
+  // Eden Treaty intersects sibling dynamic params (`:id` and `:provider`) under `/connections`.
+  const connectionById = React.useCallback(
+    (id: string) =>
+      api.connections({ id } as unknown as { id: string; provider: string }) as unknown as {
+        patch: (body: Record<string, unknown>) => Promise<{ error: { status?: unknown; value?: unknown } | null }>
+        delete: () => Promise<{ error: { status?: unknown; value?: unknown } | null }>
+        sync: { post: () => Promise<{ error: { status?: unknown; value?: unknown } | null }> }
+      },
+    [api]
+  )
+  const connectionByProvider = React.useCallback(
+    (provider: string) =>
+      api.connections({ provider } as unknown as { id: string; provider: string }) as unknown as {
+        post: (body: { label?: string; apiUrl?: string; credentials: Record<string, string> }) => Promise<{ error: { status?: unknown; value?: unknown } | null }>
+        oauth: {
+          start: {
+            post: (body: { redirectUri: string }) => Promise<{ data: { authorizationUrl: string } | null; error: { status?: unknown; value?: unknown } | null }>
+          }
+        }
+      },
+    [api]
+  )
   const [providers, setProviders] = React.useState<ProviderInfo[]>([])
   const [connections, setConnections] = React.useState<ConnectionRecord[]>([])
   const [loading, setLoading] = React.useState(true)
@@ -121,24 +143,19 @@ export function EleuthiaConnectionsSettings() {
   const loadAll = React.useCallback(async () => {
     setLoading(true)
     try {
-      const [provRes, connRes] = await Promise.all([
-        fetch(`${API_BASE}/providers`, { credentials: "include" }),
-        fetch(`${API_BASE}`, { credentials: "include" }),
-      ])
-      if (provRes.ok) {
-        const pData = (await provRes.json()) as { providers?: ProviderInfo[] }
-        setProviders(pData.providers ?? [])
+      const [provRes, connRes] = await Promise.all([api.connections.providers.get(), api.connections.get()])
+      if (!provRes.error && provRes.data?.providers) {
+        setProviders(provRes.data.providers as unknown as ProviderInfo[])
       }
-      if (connRes.ok) {
-        const cData = (await connRes.json()) as { connections?: ConnectionRecord[] }
-        setConnections(cData.connections ?? [])
+      if (!connRes.error && connRes.data?.connections) {
+        setConnections(connRes.data.connections as unknown as ConnectionRecord[])
       }
     } catch {
       toast.error("Failed to load connections")
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [api])
 
   React.useEffect(() => {
     void loadAll()
@@ -166,21 +183,16 @@ export function EleuthiaConnectionsSettings() {
     if (!editState) return
     setBusyId(connId)
     try {
-      const res = await fetch(`${API_BASE}/${encodeURIComponent(connId)}`, {
-        method: "PATCH",
-        credentials: "include",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          label: editState.label.trim() || null,
-          isDefault: editState.isDefault,
-          apiUrl: editState.apiUrl.trim() || null,
-          visibility: editState.visibility,
-          showOnProfile: editState.showOnProfile,
-          syncProfile: editState.syncProfile,
-          settings: editState.settings,
-        }),
+      const { error } = await connectionById(connId).patch({
+        label: editState.label.trim() || null,
+        isDefault: editState.isDefault,
+        apiUrl: editState.apiUrl.trim() || null,
+        visibility: editState.visibility,
+        showOnProfile: editState.showOnProfile,
+        syncProfile: editState.syncProfile,
+        settings: editState.settings,
       })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (error) throw new Error(extractTreatyErrorMessage(error, `HTTP ${String(error.status)}`))
       toast.success("Connection updated")
       setEditingId(null)
       setEditState(null)
@@ -195,13 +207,9 @@ export function EleuthiaConnectionsSettings() {
   const handleSync = async (connId: string) => {
     setBusyId(connId)
     try {
-      const res = await fetch(`${API_BASE}/${encodeURIComponent(connId)}/sync`, {
-        method: "POST",
-        credentials: "include",
-      })
-      const data = (await res.json().catch(() => ({}))) as { error?: string }
-      if (!res.ok) {
-        toast.error(data.error ?? `Sync failed (${res.status})`)
+      const { error } = await connectionById(connId).sync.post()
+      if (error) {
+        toast.error(extractTreatyErrorMessage(error, `Sync failed (${String(error.status)})`))
         return
       }
       toast.success("Connection profile synced")
@@ -216,11 +224,8 @@ export function EleuthiaConnectionsSettings() {
   const handleDelete = async (connId: string) => {
     setBusyId(connId)
     try {
-      const res = await fetch(`${API_BASE}/${encodeURIComponent(connId)}`, {
-        method: "DELETE",
-        credentials: "include",
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const { error } = await connectionById(connId).delete()
+      if (error) throw new Error(extractTreatyErrorMessage(error, `HTTP ${String(error.status)}`))
       toast.success("Connection disconnected")
       if (editingId === connId) {
         setEditingId(null)
@@ -237,15 +242,11 @@ export function EleuthiaConnectionsSettings() {
   const handleStartOAuth = async (provider: ProviderInfo) => {
     setBusyId(provider.id)
     try {
-      const res = await fetch(`${API_BASE}/${encodeURIComponent(provider.id)}/oauth/start`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ redirectUri: window.location.href }),
+      const { data, error } = await connectionByProvider(provider.id).oauth.start.post({
+        redirectUri: window.location.href,
       })
-      const data = (await res.json()) as { authorizationUrl?: string; error?: string }
-      if (!res.ok || !data.authorizationUrl) {
-        toast.error(data.error ?? "OAuth provider is not configured")
+      if (error || !data?.authorizationUrl) {
+        toast.error(extractTreatyErrorMessage(error, "OAuth provider is not configured"))
         return
       }
       window.location.assign(data.authorizationUrl)
@@ -261,19 +262,13 @@ export function EleuthiaConnectionsSettings() {
     if (!addingProvider) return
     setBusyId(addingProvider.id)
     try {
-      const res = await fetch(`${API_BASE}/${encodeURIComponent(addingProvider.id)}`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          label: addLabel.trim() || undefined,
-          apiUrl: addApiUrl.trim() || undefined,
-          credentials: addCreds,
-        }),
+      const { error } = await connectionByProvider(addingProvider.id).post({
+        label: addLabel.trim() || undefined,
+        apiUrl: addApiUrl.trim() || undefined,
+        credentials: addCreds,
       })
-      const data = (await res.json().catch(() => ({}))) as { error?: string }
-      if (!res.ok) {
-        toast.error(data.error ?? "Failed to verify credentials")
+      if (error) {
+        toast.error(extractTreatyErrorMessage(error, "Failed to verify credentials"))
         return
       }
       toast.success(`Connected ${addingProvider.name}`)
@@ -291,24 +286,22 @@ export function EleuthiaConnectionsSettings() {
 
   if (loading) {
     return (
-      <div className="flex h-40 items-center justify-center">
+      <div className="h-40 flex items-center justify-center">
         <Spinner />
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col gap-4 pb-8">
+    <div className="gap-4 pb-8 flex flex-col">
       <Card effect="frost">
-        <CardHeader className="flex flex-row items-start justify-between gap-3">
+        <CardHeader className="gap-3 flex flex-row items-start justify-between">
           <div className="space-y-1">
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="gap-2 flex items-center">
               <IconLink className="size-4" />
               <span>Connected Accounts</span>
             </CardTitle>
-            <CardDescription>
-              Manage your linked external services, per-connection sync, privacy, and app settings.
-            </CardDescription>
+            <CardDescription>Manage your linked external services, per-connection sync, privacy, and app settings.</CardDescription>
           </div>
           <Dropdown>
             <DropdownTrigger size="s" variant="outline" className="shrink-0">
@@ -332,7 +325,7 @@ export function EleuthiaConnectionsSettings() {
                         setAddCreds({})
                       }
                     }}
-                    className="flex items-center justify-between gap-2"
+                    className="gap-2 flex items-center justify-between"
                   >
                     <span className="truncate">{provider.name}</span>
                     <Badge variant="outline" size="xs">
@@ -344,9 +337,9 @@ export function EleuthiaConnectionsSettings() {
             </DropdownContent>
           </Dropdown>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3">
+        <CardContent className="gap-3 flex flex-col">
           {addingProvider ? (
-            <form className="flex flex-col gap-3 rounded-xl border border-border bg-surface/50 p-3" onSubmit={(e) => void handleCreateCredential(e)}>
+            <form className="gap-3 rounded-xl p-3 flex flex-col border border-border bg-surface/50" onSubmit={(e) => void handleCreateCredential(e)}>
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold">Connect {addingProvider.name}</span>
                 <Button type="button" size="xs" variant="ghost" onClick={() => setAddingProvider(null)}>
@@ -360,23 +353,13 @@ export function EleuthiaConnectionsSettings() {
               {addingProvider.supportsCustomApiUrl ? (
                 <div className="space-y-1">
                   <Label size="s">API URL</Label>
-                  <Input
-                    value={addApiUrl}
-                    onChange={(e) => setAddApiUrl(e.target.value)}
-                    placeholder={addingProvider.apiUrl}
-                  />
+                  <Input value={addApiUrl} onChange={(e) => setAddApiUrl(e.target.value)} placeholder={addingProvider.apiUrl} />
                 </div>
               ) : null}
               {addingProvider.credentialFields.map((field) => (
                 <div key={field.key} className="space-y-1">
                   <Label size="s">{field.label}</Label>
-                  <Input
-                    type={field.secret ? "password" : "text"}
-                    value={addCreds[field.key] ?? ""}
-                    onChange={(e) => setAddCreds({ ...addCreds, [field.key]: e.target.value })}
-                    placeholder={field.placeholder}
-                    required={field.required}
-                  />
+                  <Input type={field.secret ? "password" : "text"} value={addCreds[field.key] ?? ""} onChange={(e) => setAddCreds({ ...addCreds, [field.key]: e.target.value })} placeholder={field.placeholder} required={field.required} />
                 </div>
               ))}
               <Button type="submit" size="s" disabled={busyId === addingProvider.id} className="self-start">
@@ -393,90 +376,57 @@ export function EleuthiaConnectionsSettings() {
               const isEditing = editingId === conn.id && editState !== null
               const isBusy = busyId === conn.id
               return (
-                <div key={conn.id} className="flex flex-col gap-3 rounded-xl border border-border bg-surface/50 p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2.5">
+                <div key={conn.id} className="gap-3 rounded-xl p-3 flex flex-col border border-border bg-surface/50">
+                  <div className="gap-2 flex flex-wrap items-center justify-between">
+                    <div className="min-w-0 gap-2.5 flex items-center">
                       <Avatar size="s">
                         {conn.externalAvatarUrl ? <AvatarImage src={conn.externalAvatarUrl} alt={conn.externalUsername ?? conn.provider} /> : null}
                         <AvatarFallback>{(adapter?.name[0] ?? conn.provider[0] ?? "C").toUpperCase()}</AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="gap-1.5 flex flex-wrap items-center">
                           <span className="text-sm font-semibold">{adapter?.name ?? conn.provider}</span>
                           {conn.label ? <Badge variant="outline">{conn.label}</Badge> : null}
                           {conn.isDefault ? <Badge>Default</Badge> : null}
                           <Badge variant="outline">{conn.visibility}</Badge>
                         </div>
-                        <p className="truncate text-xs text-muted-foreground">
+                        <p className="text-xs truncate text-muted-foreground">
                           {conn.externalDisplayName ?? conn.externalUsername ?? conn.externalId ?? "Connected"}
                           {conn.lastSyncedAt ? ` · Synced ${new Date(conn.lastSyncedAt).toLocaleDateString()}` : ""}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="gap-1 flex items-center">
                       {conn.externalUrl ? (
-                        <Button
-                          type="button"
-                          size="xs"
-                          variant="ghost"
-                          iconOnly
-                          onClick={() => window.open(conn.externalUrl!, "_blank", "noopener,noreferrer")}
-                          aria-label="Open external profile"
-                        >
+                        <Button type="button" size="xs" variant="ghost" iconOnly onClick={() => window.open(conn.externalUrl!, "_blank", "noopener,noreferrer")} aria-label="Open external profile">
                           <IconExternalLink className="size-3.5" />
                         </Button>
                       ) : null}
-                      <Button
-                        type="button"
-                        size="xs"
-                        variant="outline"
-                        disabled={isBusy}
-                        onClick={() => void handleSync(conn.id)}
-                      >
+                      <Button type="button" size="xs" variant="outline" disabled={isBusy} onClick={() => void handleSync(conn.id)}>
                         <IconRefresh className="size-3.5" />
                         <span>Sync</span>
                       </Button>
-                      <Button
-                        type="button"
-                        size="xs"
-                        variant="outline"
-                        onClick={() => startEdit(conn)}
-                      >
+                      <Button type="button" size="xs" variant="outline" onClick={() => startEdit(conn)}>
                         <IconSettings className="size-3.5" />
                         <span>Settings</span>
                       </Button>
-                      <Button
-                        type="button"
-                        size="xs"
-                        variant="destructive"
-                        iconOnly
-                        disabled={isBusy}
-                        onClick={() => void handleDelete(conn.id)}
-                        aria-label="Disconnect"
-                      >
+                      <Button type="button" size="xs" variant="destructive" iconOnly disabled={isBusy} onClick={() => void handleDelete(conn.id)} aria-label="Disconnect">
                         <IconTrash className="size-3.5" />
                       </Button>
                     </div>
                   </div>
 
                   {isEditing && editState ? (
-                    <div className="flex flex-col gap-3 border-t border-border pt-3">
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="gap-3 pt-3 flex flex-col border-t border-border">
+                      <div className="gap-3 sm:grid-cols-2 grid grid-cols-1">
                         <div className="space-y-1">
                           <Label size="s">Label</Label>
-                          <Input
-                            value={editState.label}
-                            onChange={(e) => setEditState({ ...editState, label: e.target.value })}
-                            placeholder="Account label"
-                          />
+                          <Input value={editState.label} onChange={(e) => setEditState({ ...editState, label: e.target.value })} placeholder="Account label" />
                         </div>
                         <div className="space-y-1">
                           <Label size="s">Privacy visibility</Label>
-                          <Select
-                            value={editState.visibility}
-                            onValueChange={(v) => setEditState({ ...editState, visibility: v as ConnectionVisibility })}
-                          >
+                          <Select value={editState.visibility} onValueChange={(v) => setEditState({ ...editState, visibility: v as ConnectionVisibility })}>
                             <SelectTrigger>
                               <SelectValue />
                             </SelectTrigger>
@@ -492,34 +442,21 @@ export function EleuthiaConnectionsSettings() {
                       {adapter?.supportsCustomApiUrl ? (
                         <div className="space-y-1">
                           <Label size="s">Custom API URL (optional)</Label>
-                          <Input
-                            value={editState.apiUrl}
-                            onChange={(e) => setEditState({ ...editState, apiUrl: e.target.value })}
-                            placeholder={adapter.apiUrl}
-                          />
+                          <Input value={editState.apiUrl} onChange={(e) => setEditState({ ...editState, apiUrl: e.target.value })} placeholder={adapter.apiUrl} />
                         </div>
                       ) : null}
 
-                      <div className="flex flex-wrap items-center gap-4">
-                        <div className="flex items-center gap-2">
-                          <Switch
-                            checked={editState.isDefault}
-                            onCheckedChange={(checked) => setEditState({ ...editState, isDefault: checked })}
-                          />
+                      <div className="gap-4 flex flex-wrap items-center">
+                        <div className="gap-2 flex items-center">
+                          <Switch checked={editState.isDefault} onCheckedChange={(checked) => setEditState({ ...editState, isDefault: checked })} />
                           <Label size="s">Default for {adapter?.name ?? conn.provider}</Label>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Switch
-                            checked={editState.showOnProfile}
-                            onCheckedChange={(checked) => setEditState({ ...editState, showOnProfile: checked })}
-                          />
+                        <div className="gap-2 flex items-center">
+                          <Switch checked={editState.showOnProfile} onCheckedChange={(checked) => setEditState({ ...editState, showOnProfile: checked })} />
                           <Label size="s">Show on profile</Label>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Switch
-                            checked={editState.syncProfile}
-                            onCheckedChange={(checked) => setEditState({ ...editState, syncProfile: checked })}
-                          />
+                        <div className="gap-2 flex items-center">
+                          <Switch checked={editState.syncProfile} onCheckedChange={(checked) => setEditState({ ...editState, syncProfile: checked })} />
                           <Label size="s">Auto-sync monthly</Label>
                         </div>
                       </div>
@@ -528,7 +465,7 @@ export function EleuthiaConnectionsSettings() {
                         const val = editState.settings[field.key] ?? field.defaultValue
                         if (field.type === "boolean") {
                           return (
-                            <div key={field.key} className="flex items-center justify-between gap-4">
+                            <div key={field.key} className="gap-4 flex items-center justify-between">
                               <Label size="s">{field.label}</Label>
                               <Switch
                                 checked={Boolean(val)}
@@ -558,7 +495,7 @@ export function EleuthiaConnectionsSettings() {
                         )
                       })}
 
-                      <div className="flex justify-end gap-2">
+                      <div className="gap-2 flex justify-end">
                         <Button type="button" size="xs" variant="ghost" onClick={() => setEditingId(null)}>
                           Cancel
                         </Button>

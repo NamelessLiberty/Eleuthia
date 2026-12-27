@@ -1,9 +1,25 @@
 import { Elysia } from "elysia"
 import { hasPermission, hasRole } from "./permissions"
 import type { RoleInfo, RoleInput, UserAccessInfo } from "./permissions"
+import {
+  ELEUTHIA_APP_ID,
+  ELEUTHIA_TARGET_APP_HEADER,
+  createEleuthiaTreaty,
+  extractTreatyErrorMessage,
+  type CreateEleuthiaTreatyOptions,
+  type EleuthiaTreatyClient,
+} from "./treaty"
 
 export { toSafeUser, type SafeUser, type SafeUserExternalLink } from "./safe-user"
 export { hasPermission, hasRole, type RoleInfo, type RoleInput, type UserAccessInfo } from "./permissions"
+export {
+  ELEUTHIA_APP_ID,
+  ELEUTHIA_TARGET_APP_HEADER,
+  createEleuthiaTreaty,
+  extractTreatyErrorMessage,
+  type CreateEleuthiaTreatyOptions,
+  type EleuthiaTreatyClient,
+}
 
 export type EleuthiaApp = Elysia
 
@@ -14,14 +30,18 @@ const HEADER_AUTHORIZATION = "authorization"
 const HEADER_API_KEY = "x-api-key"
 const HEADER_API_KEY_ALT = "apikey"
 const HEADER_SERVICE_SECRET = "x-service-secret"
-const COOKIE_ACCESS_TOKEN = "eleuthia_session"
+const COOKIE_ACCESS_TOKEN = "eleuthia_tk"
 
 export interface SessionUser {
   id: string
   username: string
   email: string | null
+  emailVerified?: boolean
+  displayName?: string | null
+  avatarUrl?: string | null
   totpEnabled: boolean
   emailMfaEnabled: boolean
+  securityVersion?: number
 }
 
 export type AuthKind = "session" | "apiKey" | "oauth" | "service" | null
@@ -41,12 +61,12 @@ export interface EleuthiaAuthPluginOptions {
   appId?: string
   serviceSecret?: string
   allowServiceBypass?: boolean
-  fetchFn?: (input: string | URL | Request, init?: RequestInit) => Promise<Response>
+  fetchFn?: typeof globalThis.fetch
 }
 
 export interface EleuthiaClientOptions {
   serviceSecret?: string
-  fetchFn?: (input: string | URL | Request, init?: RequestInit) => Promise<Response>
+  fetchFn?: typeof globalThis.fetch
 }
 
 function extractCredential(headers: Headers, cookieToken?: string): string | null {
@@ -60,157 +80,188 @@ function extractCredential(headers: Headers, cookieToken?: string): string | nul
   return null
 }
 
-function buildVerifyHeaders(serviceSecret?: string, incomingServiceSecret?: string | null): Record<string, string> {
-  const headers: Record<string, string> = {
-    "content-type": "application/json",
-  }
+function buildAuthHeaders(
+  token?: string | null,
+  serviceSecret?: string,
+  incomingServiceSecret?: string | null
+): Record<string, string> {
+  const headers: Record<string, string> = {}
   const secretToForward = incomingServiceSecret ?? serviceSecret
   if (secretToForward) {
     headers[HEADER_SERVICE_SECRET] = secretToForward
   }
+  if (token) {
+    headers[HEADER_AUTHORIZATION] = `${BEARER_PREFIX}${token}`
+  }
   return headers
 }
 
-function buildQuery(params: Record<string, string | boolean | undefined>): string {
-  const search = new URLSearchParams()
-  for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined) search.set(k, String(v))
+function unwrapOrThrow<T>(
+  path: string,
+  result: { data: T | null; error: { status?: unknown; value?: unknown } | null }
+): T {
+  if (result.error) {
+    const message = extractTreatyErrorMessage(result.error, `Eleuthia request failed (${String(result.error.status ?? "error")}) for ${path}`)
+    throw new Error(message)
   }
-  const qs = search.toString()
-  return qs ? `?${qs}` : ""
+  return result.data as T
 }
 
-export function createEleuthiaClient(baseUrl: string, options: EleuthiaClientOptions = {}) {
-  const normalizedBase = baseUrl.replace(/\/$/, "")
-  const fetcher = options.fetchFn ?? globalThis.fetch
+export interface EleuthiaClient {
+  treaty: EleuthiaTreatyClient
+  verify(token: string | null, incomingServiceSecret?: string | null, appId?: string): Promise<AuthVerifyResponse>
+  getSession(token: string): Promise<AuthVerifyResponse>
+  login(body: { identifier: string; password: string; clientType?: "web" | "extension" | "mobile" | "desktop" | "tv"; deviceName?: string }): Promise<unknown>
+  register(body: { username: string; email: string; password: string; displayName?: string; clientType?: "web" | "extension" | "mobile" | "desktop" | "tv"; deviceName?: string }): Promise<unknown>
+  refresh(refreshToken?: string): Promise<unknown>
+  logout(token?: string): Promise<unknown>
+  getMyAccess(token: string, appId?: string): Promise<UserAccessInfo>
+  getUserAccess(userId: string, appId?: string): Promise<UserAccessInfo>
+  checkPermission(userId: string, permission: string, appId?: string): Promise<{ allowed: boolean; appId: string | null; roles: string[]; permissions: string[] }>
+  listRoles(appId?: string, includeGlobal?: boolean): Promise<{ roles: RoleInfo[] }>
+  createRole(body: { appId?: string | null; name: string; description?: string | null; permissions: string[] }): Promise<{ role: RoleInfo }>
+  updateRole(roleId: string, body: { name?: string; description?: string | null; permissions?: string[] }): Promise<{ role: RoleInfo }>
+  deleteRole(roleId: string): Promise<{ ok: boolean }>
+  syncAppRoles(appId: string, roles: RoleInput[]): Promise<{ appId: string; roles: RoleInfo[] }>
+  assignRole(userId: string, roleId: string): Promise<{ ok: boolean; created: boolean; role: RoleInfo; access: UserAccessInfo }>
+  removeRole(userId: string, roleId: string): Promise<{ ok: boolean }>
+}
 
-  async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const headers = new Headers(init.headers)
-    if (!headers.has("content-type")) {
-      headers.set("content-type", "application/json")
-    }
-    if (options.serviceSecret && !headers.has(HEADER_SERVICE_SECRET)) {
-      headers.set(HEADER_SERVICE_SECRET, options.serviceSecret)
-    }
-
-    const res = await fetcher(`${normalizedBase}${path}`, {
-      ...init,
-      headers,
-    })
-
-    if (!res.ok) {
-      throw new Error(`Eleuthia request failed (${res.status}) for ${path}`)
-    }
-    return (await res.json()) as T
-  }
+export function createEleuthiaClient(baseUrl: string, options: EleuthiaClientOptions = {}): EleuthiaClient {
+  const baseHeaders: Record<string, string> = options.serviceSecret
+    ? { [HEADER_SERVICE_SECRET]: options.serviceSecret }
+    : {}
+  const api = createEleuthiaTreaty(baseUrl, {
+    headers: baseHeaders,
+    fetcher: options.fetchFn,
+  })
 
   return {
-    verify(token: string | null, incomingServiceSecret?: string | null, appId?: string) {
-      const payload: { token?: string; appId?: string } = {}
-      if (token) payload.token = token
-      if (appId) payload.appId = appId
-      return requestJson<AuthVerifyResponse>("/eleuthia/auth/verify", {
-        method: "POST",
-        headers: buildVerifyHeaders(options.serviceSecret, incomingServiceSecret),
-        body: JSON.stringify(payload),
-      })
+    treaty: api,
+    async verify(token: string | null, incomingServiceSecret?: string | null, appId?: string): Promise<AuthVerifyResponse> {
+      const headers = buildAuthHeaders(token, options.serviceSecret, incomingServiceSecret)
+      const { data, error } = await api.auth.me.get({ headers })
+      if (error || !data?.user) {
+        return {
+          valid: false,
+          authKind: null,
+          user: null,
+          sessionId: null,
+          isService: Boolean(incomingServiceSecret),
+          roles: [],
+          permissions: [],
+        }
+      }
+      let roles = data.roles ?? []
+      let permissions = data.permissions ?? []
+      if (appId) {
+        const accessRes = await api.roles.me.get({ query: { appId }, headers })
+        if (!accessRes.error && accessRes.data) {
+          roles = accessRes.data.roles
+          permissions = accessRes.data.permissions
+        }
+      }
+      return {
+        valid: true,
+        authKind: data.authKind,
+        user: data.user,
+        sessionId: data.sessionId,
+        isService: data.authKind === "service",
+        roles,
+        permissions,
+      }
     },
-    getSession(token: string) {
-      return requestJson<AuthVerifyResponse>("/eleuthia/auth/session", {
-        method: "GET",
-        headers: {
-          [HEADER_AUTHORIZATION]: `${BEARER_PREFIX}${token}`,
-        },
-      })
+    async getSession(token: string): Promise<AuthVerifyResponse> {
+      const data = unwrapOrThrow(
+        "/auth/me",
+        await api.auth.me.get({ headers: buildAuthHeaders(token, options.serviceSecret) })
+      )
+      return {
+        valid: true,
+        authKind: data.authKind,
+        user: data.user,
+        sessionId: data.sessionId,
+        isService: data.authKind === "service",
+        roles: data.roles,
+        permissions: data.permissions,
+      }
     },
-    login(body: { username: string; password: string; mfaCode?: string }) {
-      return requestJson<{ accessToken: string; refreshToken: string; expiresAt: string; user: SessionUser }>("/eleuthia/auth/login", {
-        method: "POST",
-        body: JSON.stringify(body),
-      })
+    async login(body: { identifier: string; password: string; clientType?: "web" | "extension" | "mobile" | "desktop" | "tv"; deviceName?: string }) {
+      return unwrapOrThrow("/auth/login", await api.auth.login.post(body))
     },
-    register(body: { username: string; email: string; password: string }) {
-      return requestJson<{ accessToken: string; refreshToken: string; expiresAt: string; user: SessionUser }>("/eleuthia/auth/register", {
-        method: "POST",
-        body: JSON.stringify(body),
-      })
+    async register(body: { username: string; email: string; password: string; displayName?: string; clientType?: "web" | "extension" | "mobile" | "desktop" | "tv"; deviceName?: string }) {
+      return unwrapOrThrow("/auth/register", await api.auth.register.post(body))
     },
-    refresh(refreshToken: string) {
-      return requestJson<{ accessToken: string; refreshToken: string; expiresAt: string; user: SessionUser }>("/eleuthia/auth/refresh", {
-        method: "POST",
-        body: JSON.stringify({ refreshToken }),
-      })
+    async refresh(refreshToken?: string) {
+      return unwrapOrThrow("/auth/refresh", await api.auth.refresh.post(refreshToken ? { refreshToken } : {}))
     },
-    logout(token: string) {
-      return requestJson<{ ok: boolean }>("/eleuthia/auth/logout", {
-        method: "POST",
-        headers: {
-          [HEADER_AUTHORIZATION]: `${BEARER_PREFIX}${token}`,
-        },
-      })
-    },
-    getMyAccess(token: string, appId?: string) {
-      return requestJson<UserAccessInfo>(`/eleuthia/roles/me${buildQuery({ appId })}`, {
-        method: "GET",
-        headers: {
-          [HEADER_AUTHORIZATION]: `${BEARER_PREFIX}${token}`,
-        },
-      })
-    },
-    getUserAccess(userId: string, appId?: string) {
-      return requestJson<UserAccessInfo>(`/eleuthia/roles/users/${encodeURIComponent(userId)}${buildQuery({ appId })}`, {
-        method: "GET",
-      })
-    },
-    checkPermission(userId: string, permission: string, appId?: string) {
-      return requestJson<{ allowed: boolean; appId: string | null; roles: string[]; permissions: string[] }>(
-        `/eleuthia/roles/users/${encodeURIComponent(userId)}/check${buildQuery({ permission, appId })}`,
-        { method: "GET" }
+    async logout(token?: string) {
+      return unwrapOrThrow(
+        "/auth/logout",
+        await api.auth.logout.post({}, { headers: buildAuthHeaders(token, options.serviceSecret) })
       )
     },
-    listRoles(appId?: string, includeGlobal?: boolean) {
-      return requestJson<{ roles: RoleInfo[] }>(`/eleuthia/roles${buildQuery({ appId, includeGlobal })}`, {
-        method: "GET",
-      })
-    },
-    createRole(body: { appId?: string | null; name: string; description?: string | null; permissions: string[] }) {
-      return requestJson<{ role: RoleInfo }>("/eleuthia/roles", {
-        method: "POST",
-        body: JSON.stringify(body),
-      })
-    },
-    updateRole(roleId: string, body: { name?: string; description?: string | null; permissions?: string[] }) {
-      return requestJson<{ role: RoleInfo }>(`/eleuthia/roles/${encodeURIComponent(roleId)}`, {
-        method: "PATCH",
-        body: JSON.stringify(body),
-      })
-    },
-    deleteRole(roleId: string) {
-      return requestJson<{ ok: boolean }>(`/eleuthia/roles/${encodeURIComponent(roleId)}`, {
-        method: "DELETE",
-      })
-    },
-    syncAppRoles(appId: string, roles: RoleInput[]) {
-      return requestJson<{ appId: string; roles: RoleInfo[] }>(`/eleuthia/roles/apps/${encodeURIComponent(appId)}`, {
-        method: "PUT",
-        body: JSON.stringify({ roles }),
-      })
-    },
-    assignRole(userId: string, roleId: string) {
-      return requestJson<{ ok: boolean; created: boolean; role: RoleInfo; access: UserAccessInfo }>(
-        `/eleuthia/roles/users/${encodeURIComponent(userId)}`,
-        {
-          method: "POST",
-          body: JSON.stringify({ roleId }),
-        }
+    async getMyAccess(token: string, appId?: string): Promise<UserAccessInfo> {
+      return unwrapOrThrow(
+        "/roles/me",
+        await api.roles.me.get({
+          query: appId ? { appId } : {},
+          headers: buildAuthHeaders(token, options.serviceSecret),
+        })
       )
     },
-    removeRole(userId: string, roleId: string) {
-      return requestJson<{ ok: boolean }>(
-        `/eleuthia/roles/users/${encodeURIComponent(userId)}/${encodeURIComponent(roleId)}`,
-        {
-          method: "DELETE",
-        }
+    async getUserAccess(userId: string, appId?: string): Promise<UserAccessInfo> {
+      return unwrapOrThrow(
+        `/internal/auth/user-access/${encodeURIComponent(userId)}`,
+        await api.internal.auth["user-access"]({ userId }).get({
+          query: appId ? { appId } : {},
+        })
+      )
+    },
+    async checkPermission(userId: string, permission: string, appId?: string) {
+      const access = await unwrapOrThrow(
+        `/internal/auth/user-access/${encodeURIComponent(userId)}`,
+        await api.internal.auth["user-access"]({ userId }).get({
+          query: appId ? { appId } : {},
+        })
+      )
+      return {
+        allowed: hasPermission(access.permissions, permission),
+        appId: access.appId,
+        roles: access.roles,
+        permissions: access.permissions,
+      }
+    },
+    async listRoles(appId?: string, includeGlobal?: boolean): Promise<{ roles: RoleInfo[] }> {
+      return unwrapOrThrow(
+        "/roles",
+        await api.roles.get({
+          query: {
+            ...(appId ? { appId } : {}),
+            ...(includeGlobal !== undefined ? { includeGlobal: includeGlobal ? "true" : "false" } : {}),
+          },
+        })
+      )
+    },
+    async createRole(body: { appId?: string | null; name: string; description?: string | null; permissions: string[] }): Promise<{ role: RoleInfo }> {
+      return unwrapOrThrow("/roles", await api.roles.post(body))
+    },
+    async updateRole(roleId: string, body: { name?: string; description?: string | null; permissions?: string[] }): Promise<{ role: RoleInfo }> {
+      return unwrapOrThrow(`/roles/${encodeURIComponent(roleId)}`, await api.roles({ id: roleId }).patch(body))
+    },
+    async deleteRole(roleId: string): Promise<{ ok: boolean }> {
+      return unwrapOrThrow(`/roles/${encodeURIComponent(roleId)}`, await api.roles({ id: roleId }).delete())
+    },
+    async syncAppRoles(appId: string, roles: RoleInput[]): Promise<{ appId: string; roles: RoleInfo[] }> {
+      return unwrapOrThrow(`/roles/apps/${encodeURIComponent(appId)}`, await api.roles.apps({ appId }).put({ roles }))
+    },
+    async assignRole(userId: string, roleId: string): Promise<{ ok: boolean; created: boolean; role: RoleInfo; access: UserAccessInfo }> {
+      return unwrapOrThrow(`/roles/users/${encodeURIComponent(userId)}`, await api.roles.users({ userId }).post({ roleId }))
+    },
+    async removeRole(userId: string, roleId: string): Promise<{ ok: boolean }> {
+      return unwrapOrThrow(
+        `/roles/users/${encodeURIComponent(userId)}/${encodeURIComponent(roleId)}`,
+        await api.roles.users({ userId })({ roleId }).delete()
       )
     },
   }
@@ -284,15 +335,7 @@ export function eleuthiaAuthPlugin(options: EleuthiaAuthPluginOptions) {
       requireAuth(enabled: boolean) {
         if (!enabled) return
         return {
-          beforeHandle({
-            session,
-            isService,
-            status,
-          }: {
-            session?: AuthVerifyResponse
-            isService?: boolean
-            status: (code: number, body: { error: string }) => unknown
-          }) {
+          beforeHandle({ session, isService, status }: { session?: AuthVerifyResponse; isService?: boolean; status: (code: number, body: { error: string }) => unknown }) {
             if (allowServiceBypass && isService) return
             if (!session?.valid || !session.user) {
               return status(HTTP_UNAUTHORIZED, { error: "Unauthorized" })
@@ -303,13 +346,7 @@ export function eleuthiaAuthPlugin(options: EleuthiaAuthPluginOptions) {
       requireService(enabled: boolean) {
         if (!enabled) return
         return {
-          beforeHandle({
-            isService,
-            status,
-          }: {
-            isService?: boolean
-            status: (code: number, body: { error: string }) => unknown
-          }) {
+          beforeHandle({ isService, status }: { isService?: boolean; status: (code: number, body: { error: string }) => unknown }) {
             if (!isService) {
               return status(HTTP_FORBIDDEN, { error: "Forbidden: internal service access required" })
             }
@@ -320,17 +357,7 @@ export function eleuthiaAuthPlugin(options: EleuthiaAuthPluginOptions) {
         const requiredRoles = Array.isArray(required) ? required : [required]
         if (requiredRoles.length === 0) return
         return {
-          beforeHandle({
-            session,
-            isService,
-            roles,
-            status,
-          }: {
-            session?: AuthVerifyResponse
-            isService?: boolean
-            roles?: string[]
-            status: (code: number, body: { error: string }) => unknown
-          }) {
+          beforeHandle({ session, isService, roles, status }: { session?: AuthVerifyResponse; isService?: boolean; roles?: string[]; status: (code: number, body: { error: string }) => unknown }) {
             if (allowServiceBypass && isService) return
             if (!session?.valid || !session.user) {
               return status(HTTP_UNAUTHORIZED, { error: "Unauthorized" })
@@ -346,17 +373,7 @@ export function eleuthiaAuthPlugin(options: EleuthiaAuthPluginOptions) {
         const requiredPermissions = Array.isArray(required) ? required : [required]
         if (requiredPermissions.length === 0) return
         return {
-          beforeHandle({
-            session,
-            isService,
-            permissions,
-            status,
-          }: {
-            session?: AuthVerifyResponse
-            isService?: boolean
-            permissions?: string[]
-            status: (code: number, body: { error: string }) => unknown
-          }) {
+          beforeHandle({ session, isService, permissions, status }: { session?: AuthVerifyResponse; isService?: boolean; permissions?: string[]; status: (code: number, body: { error: string }) => unknown }) {
             if (allowServiceBypass && isService) return
             if (!session?.valid || !session.user) {
               return status(HTTP_UNAUTHORIZED, { error: "Unauthorized" })
