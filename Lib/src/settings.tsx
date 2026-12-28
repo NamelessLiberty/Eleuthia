@@ -2,15 +2,36 @@
 
 import * as React from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, IconBell, IconKey, IconLink, IconLock, IconShield, IconUser } from "@NamelessLiberty/hephaestus"
-import { EleuthiaAdminConnectionsSettings } from "./settings-admin"
-import { EleuthiaAdminEmailSettings } from "./settings-email"
-import { EleuthiaApiKeysSettings } from "./settings-apikeys"
-import { EleuthiaConnectionsSettings } from "./settings-connections"
-import { AppNotificationsSettings } from "./settings-notifications"
-import { EleuthiaProfileSettings } from "./settings-profile"
-import { EleuthiaAdminRolesSettings } from "./settings-roles"
-import { EleuthiaSecuritySettings } from "./settings-security"
 import type { AppSettingsTab } from "./settings-types"
+
+const LazyEleuthiaProfileSettings = React.lazy(() =>
+  import("./settings-profile").then((m) => ({ default: m.EleuthiaProfileSettings })),
+)
+const LazyEleuthiaSecuritySettings = React.lazy(() =>
+  import("./settings-security").then((m) => ({ default: m.EleuthiaSecuritySettings })),
+)
+const LazyEleuthiaApiKeysSettings = React.lazy(() =>
+  import("./settings-apikeys").then((m) => ({ default: m.EleuthiaApiKeysSettings })),
+)
+const LazyEleuthiaConnectionsSettings = React.lazy(() =>
+  import("./settings-connections").then((m) => ({ default: m.EleuthiaConnectionsSettings })),
+)
+const LazyEleuthiaNotificationsSettings = React.lazy(() =>
+  import("./settings-notifications").then((m) => ({
+    default: function EleuthiaNotificationsTab() {
+      return <m.AppNotificationsSettings appId="eleuthia" appName="Eleuthia" />
+    },
+  })),
+)
+const LazyEleuthiaAdminConnectionsSettings = React.lazy(() =>
+  import("./settings-admin").then((m) => ({ default: m.EleuthiaAdminConnectionsSettings })),
+)
+const LazyEleuthiaAdminEmailSettings = React.lazy(() =>
+  import("./settings-email").then((m) => ({ default: m.EleuthiaAdminEmailSettings })),
+)
+const LazyEleuthiaAdminRolesSettings = React.lazy(() =>
+  import("./settings-roles").then((m) => ({ default: m.EleuthiaAdminRolesSettings })),
+)
 
 function EleuthiaPrivacySettings() {
   return (
@@ -21,6 +42,20 @@ function EleuthiaPrivacySettings() {
       </CardHeader>
       <CardContent className="text-muted-foreground">Privacy settings will appear here.</CardContent>
     </Card>
+  )
+}
+
+function EleuthiaAdminSettings() {
+  return (
+    <div className="gap-4 flex flex-col">
+      <div id="connection-providers" data-settings-section="connection-providers">
+        <LazyEleuthiaAdminConnectionsSettings />
+      </div>
+      <div id="emails" data-settings-section="emails">
+        <LazyEleuthiaAdminEmailSettings />
+      </div>
+      <LazyEleuthiaAdminRolesSettings />
+    </div>
   )
 }
 
@@ -35,7 +70,7 @@ export const settingsTabs: AppSettingsTab[] = [
       { id: "images", label: "Images" },
       { id: "personal-links", label: "Personal & Links" },
     ],
-    component: EleuthiaProfileSettings,
+    component: LazyEleuthiaProfileSettings,
   },
   {
     id: "security",
@@ -48,7 +83,7 @@ export const settingsTabs: AppSettingsTab[] = [
       { id: "quick-connect", label: "Quick Connect" },
       { id: "sessions", label: "Sessions" },
     ],
-    component: EleuthiaSecuritySettings,
+    component: LazyEleuthiaSecuritySettings,
   },
   {
     id: "privacy",
@@ -60,19 +95,19 @@ export const settingsTabs: AppSettingsTab[] = [
     id: "api-keys",
     label: "API Keys",
     icon: <IconKey className="size-4" />,
-    component: EleuthiaApiKeysSettings,
+    component: LazyEleuthiaApiKeysSettings,
   },
   {
     id: "connections",
     label: "Connections",
     icon: <IconLink className="size-4" />,
-    component: EleuthiaConnectionsSettings,
+    component: LazyEleuthiaConnectionsSettings,
   },
   {
     id: "notifications",
     label: "Notifications",
     icon: <IconBell className="size-4" />,
-    component: () => <AppNotificationsSettings appId="eleuthia" appName="Eleuthia" />,
+    component: LazyEleuthiaNotificationsSettings,
   },
   {
     id: "admin-eleuthia",
@@ -84,17 +119,7 @@ export const settingsTabs: AppSettingsTab[] = [
       { id: "emails", label: "Emails" },
       { id: "roles-permissions", label: "Roles & Permissions" },
     ],
-    component: () => (
-      <div className="gap-4 flex flex-col">
-        <div id="connection-providers" data-settings-section="connection-providers">
-          <EleuthiaAdminConnectionsSettings />
-        </div>
-        <div id="emails" data-settings-section="emails">
-          <EleuthiaAdminEmailSettings />
-        </div>
-        <EleuthiaAdminRolesSettings />
-      </div>
-    ),
+    component: EleuthiaAdminSettings,
   },
 ]
 

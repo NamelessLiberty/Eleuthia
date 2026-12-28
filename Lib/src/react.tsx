@@ -167,6 +167,7 @@ export function AppProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appId, ca
   const mergedLoaders = React.useMemo<Record<string, AppSettingsLoader>>(
     () => ({
       eleuthia: () => import("./settings"),
+      akaromi: () => import("./settings-akaromi").then((m) => ({ settingsTabs: m.akaromiSettingsTabs, default: m.akaromiSettingsTabs })),
       ...settingsLoaders,
     }),
     [settingsLoaders]

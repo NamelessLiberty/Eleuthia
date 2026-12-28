@@ -4,6 +4,7 @@ import * as React from "react"
 import QRCode from "qrcode/lib/browser"
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Label, PasswordInput, PasswordStrength, Spinner, toast, useAlertBus } from "@NamelessLiberty/hephaestus"
 import { useEleuthia } from "./eleuthia-provider"
+import { PASSWORD_RULE_COUNT, evaluatePasswordStrength } from "./password-strength"
 import { createEleuthiaTreaty } from "./treaty"
 
 interface PasskeyRow {
@@ -25,23 +26,7 @@ interface SessionRow {
   createdAt: string
 }
 
-const MIN_PASSWORD_LENGTH = 12
-const MIN_PASSWORD_NUMBERS = 2
-const PASSWORD_RULE_COUNT = 5
 const QR_SIZE_PX = 160
-
-function evaluatePasswordRules(pw: string) {
-  const numbers = (pw.match(/\d/g) ?? []).length
-  const rules = [
-    { key: "length", label: `At least ${MIN_PASSWORD_LENGTH} characters`, passed: pw.length >= MIN_PASSWORD_LENGTH },
-    { key: "numbers", label: `At least ${MIN_PASSWORD_NUMBERS} numbers`, passed: numbers >= MIN_PASSWORD_NUMBERS },
-    { key: "upper", label: "At least 1 uppercase letter", passed: /[A-Z]/.test(pw) },
-    { key: "lower", label: "At least 1 lowercase letter", passed: /[a-z]/.test(pw) },
-    { key: "special", label: "At least 1 special character", passed: /[^A-Za-z0-9]/.test(pw) },
-  ]
-  const score = rules.filter((r) => r.passed).length
-  return { rules, score, isValid: score === PASSWORD_RULE_COUNT }
-}
 
 function base64UrlToUint8Array(base64Url: string): Uint8Array<ArrayBuffer> {
   const padded = base64Url
@@ -96,7 +81,7 @@ function PasswordSection() {
   const [error, setError] = React.useState<string | null>(null)
   const [saving, setSaving] = React.useState(false)
 
-  const pwEval = React.useMemo(() => evaluatePasswordRules(newPassword), [newPassword])
+  const pwEval = React.useMemo(() => evaluatePasswordStrength(newPassword), [newPassword])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -152,7 +137,7 @@ function PasswordSection() {
             </div>
           </div>
           {pwFocused || newPassword.length > 0 ? (
-            <PasswordStrength score={pwEval.score} maxScore={PASSWORD_RULE_COUNT} strengthLabel={pwEval.score <= 2 ? "Weak" : pwEval.score < PASSWORD_RULE_COUNT ? "Good" : "Strong"} rules={pwEval.rules} />
+            <PasswordStrength score={pwEval.score} maxScore={PASSWORD_RULE_COUNT} strengthLabel={pwEval.strengthLabel} rules={pwEval.rules} />
           ) : null}
           <div className="flex justify-end">
             <Button type="submit" size="s" disabled={saving}>

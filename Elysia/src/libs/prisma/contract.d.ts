@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-mongo/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'69a8537658ff51d6a9b1cd55bcd24ba0ea080edf2f92d1e692c0b0edc8d58eef'>;
+  StorageHashBase<'a108c93ac3d1177d5005fdca7af2f240221672c4164ca4065d1b397007a7607a'>;
 export type ExecutionHash =
   ExecutionHashBase<'863415cfd6d1917dc99930af2b6de90503f903d976756effebde1710bc274fdf'>;
 export type ProfileHash =
@@ -270,15 +270,12 @@ export namespace Models {
     emailVerified: FieldOutputTypes['unbound']['Users']['emailVerified'];
     externalLinks: FieldOutputTypes['unbound']['Users']['externalLinks'];
     id: FieldOutputTypes['unbound']['Users']['id'];
-    keyVersion: FieldOutputTypes['unbound']['Users']['keyVersion'];
     nameEffect: FieldOutputTypes['unbound']['Users']['nameEffect'];
     nameFont: FieldOutputTypes['unbound']['Users']['nameFont'];
     nameplate: FieldOutputTypes['unbound']['Users']['nameplate'];
     passwordChangedAt: FieldOutputTypes['unbound']['Users']['passwordChangedAt'];
     passwordHash: FieldOutputTypes['unbound']['Users']['passwordHash'];
-    privateKey: FieldOutputTypes['unbound']['Users']['privateKey'];
     pronouns: FieldOutputTypes['unbound']['Users']['pronouns'];
-    publicKey: FieldOutputTypes['unbound']['Users']['publicKey'];
     region: FieldOutputTypes['unbound']['Users']['region'];
     securityVersion: FieldOutputTypes['unbound']['Users']['securityVersion'];
     status: FieldOutputTypes['unbound']['Users']['status'];
@@ -1206,15 +1203,12 @@ type ContractBase = Omit<
                         'null',
                       ];
                     };
-                    readonly keyVersion: { readonly bsonType: 'int' };
                     readonly nameEffect: { readonly bsonType: readonly ['null', 'string'] };
                     readonly nameFont: { readonly bsonType: readonly ['null', 'string'] };
                     readonly nameplate: { readonly bsonType: readonly ['null', 'string'] };
                     readonly passwordChangedAt: { readonly bsonType: readonly ['null', 'date'] };
                     readonly passwordHash: { readonly bsonType: 'string' };
-                    readonly privateKey: { readonly bsonType: 'string' };
                     readonly pronouns: { readonly bsonType: readonly ['null', 'string'] };
-                    readonly publicKey: { readonly bsonType: 'string' };
                     readonly region: { readonly bsonType: readonly ['null', 'string'] };
                     readonly securityVersion: { readonly bsonType: 'int' };
                     readonly status: { readonly bsonType: readonly ['null', 'string'] };
@@ -1233,10 +1227,7 @@ type ContractBase = Omit<
                     'email',
                     'emailMfaEnabled',
                     'emailVerified',
-                    'keyVersion',
                     'passwordHash',
-                    'privateKey',
-                    'publicKey',
                     'securityVersion',
                     'totpEnabled',
                     'updatedAt',
@@ -2344,10 +2335,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
               };
-              readonly keyVersion: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/int32@1' };
-              };
               readonly nameEffect: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
@@ -2368,16 +2355,8 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
               };
-              readonly privateKey: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
-              };
               readonly pronouns: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
-              };
-              readonly publicKey: {
-                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
               };
               readonly region: {
@@ -2438,15 +2417,12 @@ type ContractBase = Omit<
                 readonly emailVerified: { readonly field: 'emailVerified' };
                 readonly externalLinks: { readonly field: 'externalLinks' };
                 readonly id: { readonly field: '_id' };
-                readonly keyVersion: { readonly field: 'keyVersion' };
                 readonly nameEffect: { readonly field: 'nameEffect' };
                 readonly nameFont: { readonly field: 'nameFont' };
                 readonly nameplate: { readonly field: 'nameplate' };
                 readonly passwordChangedAt: { readonly field: 'passwordChangedAt' };
                 readonly passwordHash: { readonly field: 'passwordHash' };
-                readonly privateKey: { readonly field: 'privateKey' };
                 readonly pronouns: { readonly field: 'pronouns' };
-                readonly publicKey: { readonly field: 'publicKey' };
                 readonly region: { readonly field: 'region' };
                 readonly securityVersion: { readonly field: 'securityVersion' };
                 readonly status: { readonly field: 'status' };

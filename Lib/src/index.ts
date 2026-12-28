@@ -13,6 +13,14 @@ import {
 export { toSafeUser, type SafeUser, type SafeUserExternalLink } from "./safe-user"
 export { hasPermission, hasRole, type RoleInfo, type RoleInput, type UserAccessInfo } from "./permissions"
 export {
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_MIN_NUMBERS,
+  PASSWORD_RULE_COUNT,
+  evaluatePasswordStrength,
+  type PasswordStrengthEvaluation,
+  type PasswordStrengthRuleItem,
+} from "./password-strength"
+export {
   ELEUTHIA_APP_ID,
   ELEUTHIA_TARGET_APP_HEADER,
   createEleuthiaTreaty,

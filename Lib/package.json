@@ -56,6 +56,7 @@
   },
   "dependencies": {
     "@elysia/eden": "^2.0.0-rc.2",
+    "@noble/hashes": "^2.0.1",
     "@noble/post-quantum": "^0.8.1",
     "qrcode": "^1.5.4"
   }

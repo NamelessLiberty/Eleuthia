@@ -30,10 +30,6 @@ model Users {
   securityVersion   Int
   disabled          Boolean
 
-  publicKey         String
-  privateKey        String
-  keyVersion        Int
-
   totpSecretEnc     String?
   totpEnabled       Boolean
   emailMfaEnabled   Boolean

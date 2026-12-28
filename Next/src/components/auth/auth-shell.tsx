@@ -986,7 +986,6 @@ export function AuthShell({
                               id="eleuthia-login-password"
                               name="password"
                               maskStyle="pixel"
-                              fixedMaskLength={12}
                               placeholder="Enter your password"
                               autoComplete="current-password"
                               autoFocus
@@ -1303,7 +1302,6 @@ export function AuthShell({
                             id="eleuthia-register-password"
                             name="password"
                             maskStyle="pixel"
-                            fixedMaskLength={0}
                             placeholder="Create a strong password"
                             autoComplete="new-password"
                             autoFocus

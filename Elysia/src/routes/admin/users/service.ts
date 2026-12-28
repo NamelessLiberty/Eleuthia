@@ -1,6 +1,5 @@
 import {
     generateHexId,
-    generateUserPqeKeys,
     hashPassword,
     validatePasswordStrength,
     type RoleDto,
@@ -285,7 +284,6 @@ export async function createAdminUser(
     }
 
     const passwordHash = await hashPassword(body.password)
-    const pqeKeys = generateUserPqeKeys(body.password)
     const now = new Date()
     const created = await db.orm.users.create({
         id: generateHexId(),
@@ -298,9 +296,6 @@ export async function createAdminUser(
         passwordChangedAt: now,
         securityVersion: 1,
         disabled: false,
-        publicKey: pqeKeys.publicKey,
-        privateKey: pqeKeys.privateKey,
-        keyVersion: pqeKeys.keyVersion,
         totpSecretEnc: null,
         totpEnabled: false,
         emailMfaEnabled: false,

@@ -28,6 +28,7 @@ import { adminEmailRoutes } from "./routes/admin/email/index.ts"
 import { adminUserRoutes } from "./routes/admin/users/index.ts"
 import { notificationRoutes } from "./routes/notifications/index.ts"
 import { profileRoutes } from "./routes/profile/index.ts"
+import { internalUserRoutes } from "./routes/internal-users/index.ts"
 
 const serverLogger = logger.getChild("Elysia")
 
@@ -148,5 +149,6 @@ export const app = new Elysia({ name: defaultsConfig.name, abortSignal: true, st
     .use(assets.plugin)
     .use(notificationRoutes)
     .use(profileRoutes)
+    .use(internalUserRoutes)
 
 export type App = typeof app
