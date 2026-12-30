@@ -23,6 +23,16 @@ import { useEleuthiaI18n } from "./i18n"
 import { AppSelector } from "./app-selector"
 import { useEleuthia } from "./eleuthia-provider"
 import { NotificationBlocksRenderer } from "./notifications-blocks"
+
+function getSafeExternalUrl(raw: string): string | null {
+  if (typeof window === "undefined") return null
+  try {
+    const parsed = new URL(raw, window.location.origin)
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.toString() : null
+  } catch {
+    return null
+  }
+}
 import type { NotificationRecord } from "./notifications-types"
 import { resolveBrowserUrl, useApps } from "./react"
 import type { RegisteredAppInfo } from "./react"
@@ -105,7 +115,10 @@ function SwipeableNotificationItem({ item, app, onRead, onDelete, onAction, onNa
                   aria-label={t("notifications.openLink")}
                   onClick={() => {
                     onNavigate?.()
-                    window.open(item.link!, "_blank", "noopener,noreferrer")
+                    const safeUrl = getSafeExternalUrl(item.link!)
+                    if (safeUrl) {
+                      window.open(safeUrl, "_blank", "noopener,noreferrer")
+                    }
                   }}
                 >
                   <IconExternalLink className="size-3.5" />
