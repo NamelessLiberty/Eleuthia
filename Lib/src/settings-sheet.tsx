@@ -47,16 +47,9 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
   const [insetContainer, setInsetContainer] = React.useState<Element | null>(null)
   const scrollContainerRef = React.useRef<HTMLDivElement | null>(null)
 
-  const previousConfigRef = React.useRef<AppSidebarConfig | null>(null)
-  const wasOpenRef = React.useRef(false)
   const loadedKeysRef = React.useRef<Set<string>>(new Set())
-  const latestSidebarConfigRef = React.useRef<AppSidebarConfig>(appSidebar?.sidebarConfig ?? [])
-  const setSidebarConfigRef = React.useRef(appSidebar?.setSidebarConfig)
-
-  if (!wasOpenRef.current && appSidebar) {
-    latestSidebarConfigRef.current = appSidebar.sidebarConfig
-  }
-  setSidebarConfigRef.current = appSidebar?.setSidebarConfig
+  const setSidebarOverrideRef = React.useRef(appSidebar?.setSidebarOverride)
+  setSidebarOverrideRef.current = appSidebar?.setSidebarOverride
 
   React.useEffect(() => {
     if (typeof document !== "undefined") {
@@ -214,37 +207,21 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
     }
   }, [open, activeTabKey, settingsSidebarConfig])
 
-  // Swap sidebar config when opening/closing settings sheet without re-running on sidebarConfig identity changes
+  // Override visible sidebar while settings sheet is open so background app syncs update baseConfig safely
   React.useEffect(() => {
-    const setConfig = setSidebarConfigRef.current
-    if (!setConfig) return
-    if (open && !wasOpenRef.current) {
-      previousConfigRef.current = latestSidebarConfigRef.current
-      wasOpenRef.current = true
-      setConfig(settingsSidebarConfig)
-      return
-    }
-    if (open && wasOpenRef.current) {
-      setConfig(settingsSidebarConfig)
-      return
-    }
-    if (!open && wasOpenRef.current) {
-      wasOpenRef.current = false
-      if (previousConfigRef.current !== null) {
-        setConfig(previousConfigRef.current)
-        previousConfigRef.current = null
-      }
+    const setOverride = setSidebarOverrideRef.current
+    if (!setOverride) return
+    if (open) {
+      setOverride("settings-sheet", settingsSidebarConfig)
+    } else {
+      setOverride("settings-sheet", null)
     }
   }, [open, settingsSidebarConfig])
 
-  // Restore previous sidebar config only on true unmount
+  // Clear override on true unmount so latest baseConfig is revealed immediately
   React.useEffect(() => {
     return () => {
-      if (wasOpenRef.current && setSidebarConfigRef.current && previousConfigRef.current !== null) {
-        setSidebarConfigRef.current(previousConfigRef.current)
-        wasOpenRef.current = false
-        previousConfigRef.current = null
-      }
+      setSidebarOverrideRef.current?.("settings-sheet", null)
     }
   }, [])
 

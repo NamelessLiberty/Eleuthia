@@ -537,7 +537,6 @@ export function AuthShell({
     const pwd = opts?.passwordOverride ?? loginPassword
     setFieldError(null)
     setIsSubmitting(true)
-    setIsPasskeyActive(true)
     try {
       if (loginStep === "mfa") {
         if (!mfaTicket) {
@@ -1073,6 +1072,10 @@ export function AuthShell({
                     className="gap-4 flex h-full flex-col justify-between"
                     onSubmit={(e) => {
                       e.preventDefault()
+                      if (selectedMfaMethod === "passkey") {
+                        void handlePasskeyLogin({ fromMfa: true })
+                        return
+                      }
                       if (!mfaCode.trim()) {
                         triggerError("mfaCode", "Enter your verification code")
                         return
@@ -1098,7 +1101,16 @@ export function AuthShell({
                         ) : null}
                       </div>
 
-                      {selectedMfaMethod === "email" && !emailMfaSent ? (
+                      {selectedMfaMethod === "passkey" ? (
+                        <div className="space-y-3 p-4 rounded-(--radius-md) border border-border bg-surface-high">
+                          <p className="text-sm text-muted-foreground">Use your registered passkey or security key to finish signing in.</p>
+                          <InlineFieldError id="eleuthia-login-mfa-error" message={errorFor("mfaCode")} />
+                          <Button type="button" className="w-full" disabled={isSubmitting} onClick={() => void handlePasskeyLogin({ fromMfa: true })}>
+                            {isSubmitting ? <Spinner /> : <IconFingerprint className="size-4" />}
+                            {isSubmitting ? "Waiting for passkey..." : "Verify with Passkey"}
+                          </Button>
+                        </div>
+                      ) : selectedMfaMethod === "email" && !emailMfaSent ? (
                         <div className="space-y-3 p-4 rounded-(--radius-md) border border-border bg-surface-high">
                           <p className="text-sm text-muted-foreground">We&apos;ll send a 6-digit verification code to your registered email address.</p>
                           <InlineFieldError id="eleuthia-mfa-send-error" message={generalError} />
@@ -1210,11 +1222,13 @@ export function AuthShell({
                         <IconArrowLeft className="rtl:rotate-180" />
                         Back
                       </Button>
-                      <Button type="submit" disabled={isSubmitting || (selectedMfaMethod === "email" && !emailMfaSent)}>
-                        {isSubmitting ? <Spinner /> : null}
-                        {isSubmitting ? "Verifying..." : "Verify"}
-                        {isSubmitting ? null : <IconArrowRight className="rtl:rotate-180" />}
-                      </Button>
+                      {selectedMfaMethod === "passkey" ? null : (
+                        <Button type="submit" disabled={isSubmitting || (selectedMfaMethod === "email" && !emailMfaSent)}>
+                          {isSubmitting ? <Spinner /> : null}
+                          {isSubmitting ? "Verifying..." : "Verify"}
+                          {isSubmitting ? null : <IconArrowRight className="rtl:rotate-180" />}
+                        </Button>
+                      )}
                     </div>
                   </form>
                 )
