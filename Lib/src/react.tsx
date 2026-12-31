@@ -168,6 +168,7 @@ export function AppProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appId, ca
     () => ({
       eleuthia: () => import("./settings"),
       akaromi: () => import("./settings-akaromi").then((m) => ({ settingsTabs: m.akaromiSettingsTabs, default: m.akaromiSettingsTabs })),
+      kiroshi: () => import("./settings-kiroshi").then((m) => ({ settingsTabs: m.kiroshiSettingsTabs, default: m.kiroshiSettingsTabs })),
       ...settingsLoaders,
     }),
     [settingsLoaders]
