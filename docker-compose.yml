@@ -4,6 +4,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      additional_contexts:
+        shared: ../packages/shared
+        shared-connections: ../packages/connections
+        eleuthia-lib: ../Eleuthia/Lib
+        hephaestus: ../Hephaestus
     env_file:
       - Elysia/.env
     volumes:
@@ -12,4 +17,17 @@ services:
       # Bound to loopback; use a reverse proxy on the host or shared network for external access.
       - "127.0.0.1:10000:10000"
       - "127.0.0.1:11000:11000"
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const r = await fetch('http://127.0.0.1:11000/ready'); if (!r.ok) process.exit(1);"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     restart: unless-stopped
+    networks:
+      - namelessliberty
+
+networks:
+  namelessliberty:
+    name: namelessliberty
+    driver: bridge
