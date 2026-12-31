@@ -252,7 +252,15 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appI
       if (window.location.protocol === "http:") {
         return `${wsProtocol}//${window.location.hostname}:11000/notifications/ws`
       }
-      return `${wsProtocol}//${window.location.host}${base}/notifications/ws`
+      const host = window.location.host
+      const dotIdx = host.indexOf(".")
+      if (dotIdx > 0) {
+        const sub = host.slice(0, dotIdx)
+        const rest = host.slice(dotIdx)
+        const eleuthiaSub = sub.startsWith("dev-") ? "dev-eleuthia" : "eleuthia"
+        return `${wsProtocol}//${eleuthiaSub}${rest}${base}/notifications/ws`
+      }
+      return `${wsProtocol}//${host}${base}/notifications/ws`
     }
 
     const connect = async () => {

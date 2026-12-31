@@ -1,6 +1,6 @@
 services:
   eleuthia:
-    container_name: eleuthia
+    container_name: ${COMPOSE_CONTAINER_PREFIX:-}eleuthia
     build:
       context: .
       dockerfile: Dockerfile
