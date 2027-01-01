@@ -3,6 +3,7 @@
 import { argon2id } from "@noble/hashes/argon2.js"
 import { hkdf } from "@noble/hashes/hkdf.js"
 import { sha256 } from "@noble/hashes/sha2.js"
+import { fetchWithAuthRefresh } from "./auth-fetch"
 
 const AKAROMI_HEADERS = { "x-target-app": "akaromi" }
 const PIN_STORAGE_PREFIX = "akaromi.pin.v1."
@@ -280,7 +281,7 @@ async function akaromiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     ...(init?.body ? { "content-type": "application/json" } : {}),
     ...(init?.headers as Record<string, string> | undefined),
   }
-  const res = await fetch(`/elysia${path}`, {
+  const res = await fetchWithAuthRefresh(`/elysia${path}`, {
     ...init,
     headers,
     credentials: "include",

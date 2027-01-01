@@ -1,5 +1,6 @@
 import { treaty, type Treaty } from "@elysia/eden"
 import type { App as EleuthiaApp } from "../../Elysia/src/app"
+import { createAuthFetch } from "./auth-fetch"
 
 /** Discovery proxy header that routes `/elysia/*` requests to the Eleuthia backend. */
 export const ELEUTHIA_TARGET_APP_HEADER = "x-target-app"
@@ -8,6 +9,7 @@ export const ELEUTHIA_APP_ID = "eleuthia"
 export interface CreateEleuthiaTreatyOptions {
   headers?: Record<string, string>
   fetcher?: typeof globalThis.fetch
+  autoRefresh?: boolean
 }
 
 function resolveTreatyBaseUrl(baseUrl: string): string {
@@ -25,12 +27,18 @@ function resolveTreatyBaseUrl(baseUrl: string): string {
 export type EleuthiaTreatyClient = Treaty.Create<EleuthiaApp>
 
 export function createEleuthiaTreaty(baseUrl = "/elysia", options: CreateEleuthiaTreatyOptions = {}): EleuthiaTreatyClient {
-  return treaty<EleuthiaApp>(resolveTreatyBaseUrl(baseUrl), {
+  const resolvedBaseUrl = resolveTreatyBaseUrl(baseUrl)
+  const fetcher = createAuthFetch({
+    baseUrl: resolvedBaseUrl,
+    fetcher: options.fetcher,
+    autoRefresh: options.autoRefresh,
+  })
+  return treaty<EleuthiaApp>(resolvedBaseUrl, {
     headers: {
       [ELEUTHIA_TARGET_APP_HEADER]: ELEUTHIA_APP_ID,
       ...options.headers,
     },
-    ...(options.fetcher ? { fetcher: options.fetcher } : {}),
+    fetcher,
     fetch: {
       credentials: "include",
     },

@@ -28,6 +28,13 @@ export {
   type CreateEleuthiaTreatyOptions,
   type EleuthiaTreatyClient,
 }
+export {
+  SESSION_EXPIRED_EVENT,
+  createAuthFetch,
+  fetchWithAuthRefresh,
+  refreshAuthSession,
+  type AuthFetchOptions,
+} from "./auth-fetch"
 
 export type EleuthiaApp = Elysia
 

@@ -491,15 +491,7 @@ export function AuthShell({
     let active = true
     const loadSession = async () => {
       try {
-        let { data, error } = await api.auth.me.get()
-        if (error?.status === 401) {
-          const refreshed = await api.auth.refresh.post({})
-          if (!refreshed.error) {
-            const retry = await api.auth.me.get()
-            data = retry.data
-            error = retry.error
-          }
-        }
+        const { data, error } = await api.auth.me.get()
         if (active && !error && data?.user) setExistingUser(data.user)
       } catch {
         // Ignore offline errors

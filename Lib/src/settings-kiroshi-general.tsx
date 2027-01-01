@@ -3,12 +3,13 @@
 import * as React from "react"
 import { Button, IconBrowser, IconCheck, IconCopy, IconHistory, IconInfoCircle, IconTrash, Switch, toast } from "@NamelessLiberty/hephaestus"
 import { useEleuthiaI18n } from "./i18n"
+import { fetchWithAuthRefresh } from "./auth-fetch"
 import { resolveBrowserUrl, useApps } from "./react"
 
 const KIROSHI_HEADERS = { "x-target-app": "kiroshi" }
 
 async function kiroshiRemoteFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/elysia${path}`, {
+  const res = await fetchWithAuthRefresh(`/elysia${path}`, {
     ...init,
     headers: {
       ...KIROSHI_HEADERS,

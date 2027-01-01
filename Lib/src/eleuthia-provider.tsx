@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useAlertBus } from "@NamelessLiberty/hephaestus"
+import { SESSION_EXPIRED_EVENT } from "./auth-fetch"
 import { NotificationBlocksRenderer } from "./notifications-blocks"
 import type { NotificationPriority, NotificationRecord, NotificationStreamEvent } from "./notifications-types"
 import { hasPermission as checkHasPermission, hasRole as checkHasRole } from "./permissions"
@@ -58,26 +59,9 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appI
   const [notifications, setNotifications] = React.useState<NotificationRecord[]>([])
   const [unreadCount, setUnreadCount] = React.useState<number>(0)
   const wsRef = React.useRef<WebSocket | null>(null)
-  const refreshInFlightRef = React.useRef<Promise<boolean> | null>(null)
   const addAlertRef = React.useRef(addAlert)
   const triggerActionRef = React.useRef<((id: string, actionId: string, payload?: Record<string, unknown>) => Promise<void>) | null>(null)
   addAlertRef.current = addAlert
-
-  const tryRefreshSession = React.useCallback(async (): Promise<boolean> => {
-    if (refreshInFlightRef.current) return refreshInFlightRef.current
-    const pending = (async () => {
-      try {
-        const { error } = await api.auth.refresh.post({})
-        return !error
-      } catch {
-        return false
-      } finally {
-        refreshInFlightRef.current = null
-      }
-    })()
-    refreshInFlightRef.current = pending
-    return pending
-  }, [api])
 
   const refresh = React.useCallback(async () => {
     if (parent) {
@@ -85,15 +69,7 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appI
       return
     }
     try {
-      let { data: meData, error: meError } = await api.auth.me.get()
-      if (meError?.status === 401) {
-        const refreshed = await tryRefreshSession()
-        if (refreshed) {
-          const retry = await api.auth.me.get()
-          meData = retry.data
-          meError = retry.error
-        }
-      }
+      const { data: meData, error: meError } = await api.auth.me.get()
       if (meError || !meData?.user) {
         setUser(null)
         setRoles([])
@@ -124,7 +100,7 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appI
     } finally {
       setIsLoading(false)
     }
-  }, [api, appId, parent, tryRefreshSession])
+  }, [api, appId, parent])
 
   const sendWs = React.useCallback((payload: Record<string, unknown>): boolean => {
     const ws = wsRef.current
@@ -225,8 +201,17 @@ export function EleuthiaProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appI
     const onUpdated = () => {
       void refresh()
     }
+    const onExpired = () => {
+      setUser(null)
+      setRoles([])
+      setPermissions([])
+    }
     window.addEventListener("eleuthia:profile-updated", onUpdated)
-    return () => window.removeEventListener("eleuthia:profile-updated", onUpdated)
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired)
+    return () => {
+      window.removeEventListener("eleuthia:profile-updated", onUpdated)
+      window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired)
+    }
   }, [parent, refresh])
 
   const userId = user?.id ?? null

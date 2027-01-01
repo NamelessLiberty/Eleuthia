@@ -10,6 +10,10 @@
       "types": "./dist/Lib/src/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./auth-fetch": {
+      "types": "./dist/Lib/src/auth-fetch.d.ts",
+      "default": "./dist/auth-fetch.js"
+    },
     "./react": {
       "types": "./dist/Lib/src/react.d.ts",
       "default": "./dist/react.js"
@@ -30,7 +34,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "bun build src/index.ts src/react.tsx src/settings.tsx src/dev-tools.tsx --outdir dist --splitting --target bun --external elysia --external @elysia/eden --external @NamelessLiberty/hephaestus --external next --external react --external react-dom && bunx tsc -p tsconfig.build.json",
+    "build": "bun build src/index.ts src/auth-fetch.ts src/react.tsx src/settings.tsx src/dev-tools.tsx --outdir dist --splitting --target bun --external elysia --external @elysia/eden --external @NamelessLiberty/hephaestus --external next --external react --external react-dom && bunx tsc -p tsconfig.build.json",
     "check-types": "bunx tsc --noEmit"
   },
   "peerDependencies": {

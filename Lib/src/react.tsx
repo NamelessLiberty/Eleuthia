@@ -168,6 +168,7 @@ export function AppProvider({ children, apiBaseUrl = DEFAULT_API_BASE, appId, ca
     () => ({
       eleuthia: () => import("./settings"),
       akaromi: () => import("./settings-akaromi").then((m) => ({ settingsTabs: m.akaromiSettingsTabs, default: m.akaromiSettingsTabs })),
+      borealis: () => import("./settings-borealis").then((m) => ({ settingsTabs: m.borealisSettingsTabs, default: m.borealisSettingsTabs })),
       kiroshi: () => import("./settings-kiroshi").then((m) => ({ settingsTabs: m.kiroshiSettingsTabs, default: m.kiroshiSettingsTabs })),
       reliquary: () => import("./settings-reliquary").then((m) => ({ settingsTabs: m.reliquarySettingsTabs, default: m.reliquarySettingsTabs })),
       ...settingsLoaders,
@@ -238,3 +239,10 @@ export {
   type CreateEleuthiaTreatyOptions,
   type EleuthiaTreatyClient,
 } from "./treaty"
+export {
+  SESSION_EXPIRED_EVENT,
+  createAuthFetch,
+  fetchWithAuthRefresh,
+  refreshAuthSession,
+  type AuthFetchOptions,
+} from "./auth-fetch"
